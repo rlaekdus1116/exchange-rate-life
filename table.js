@@ -2,6 +2,7 @@
   const X=window.EX, teacher=location.pathname.endsWith('/teacher.html'), guest=location.hash.startsWith('#r=');
   const app=document.querySelector('#app'),dialog=document.querySelector('#dialog'),esc=X.esc;
   const names=['미국 유학생','가족에게 송금하는 노동자','미국 주식 투자자','스마트폰 수입업자','달러 대출을 갚는 사람','스마트폰 수출업자','미국에서 일하는 개발자','한국 주식 투자자'];
+  const expanded=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('expanded'));
   const title=c=>names[c.id-1],fan=()=>'<div class="fan" aria-hidden="true">'+Array.from({length:17},(_,i)=>'<i style="--i:'+i+';--angle:'+((i-8)*4.7)+'deg"></i>').join('')+'</div>';
   let store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
@@ -55,13 +56,13 @@
     else if(ph==='play')main='<h2>당신의 인생을 선택하세요</h2><p>'+picked+' / '+Object.keys(players).length+'명 선택 완료</p>'+button('announce','환율 결과 발표',busy)+deck(false);
     else if(ph==='news'&&n)main=spotlight(n,true);
     else main='<div class="hosthero"><div><h2>최종 순위</h2><p>세 번의 인생 선택이 끝났습니다.</p>'+button('reset','새 수업 시작')+'</div>'+fan()+'</div>';
-    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('fullscreen','전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
   }
   function render(){
-    const h=teacher?teacherView():'<nav class="studentFull">'+button('fullscreen',document.fullscreenElement?'전체화면 종료':'전체화면')+'</nav>'+student();
+    const h=teacher?teacherView():'<nav class="studentFull">'+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</nav>'+student();
     if(h!==last){const name=document.querySelector('#nm')?.value||'';app.innerHTML=h;last=h;if(name&&document.querySelector('#nm'))document.querySelector('#nm').value=name;}
     if(teacher&&!document.querySelector('.qrsmall')){const b=document.createElement('button');b.className='qrsmall';b.dataset.action='qr';b.append(qr(100),'재입장 QR · 확대');document.body.append(b)}
   }
@@ -97,7 +98,13 @@
     }
     if(action==='close'){dialog.close();return}
     if(action==='qr'){dialog.innerHTML='<h2>학생 입장 · 재접속</h2><div id="code"></div><p><a class="control" target="_blank" rel="noopener" href="'+esc(store.url)+'">학생 화면 열기</a> '+button('close','닫기')+'</p>';dialog.querySelector('#code').append(qr(440));dialog.showModal();return}
-    if(action==='fullscreen'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('브라우저 메뉴에서 전체화면을 선택해 줘.')}schedule();return}
+    if(action==='fullscreen'){
+      const root=document.documentElement;
+      if(document.body.classList.contains('expanded'))document.body.classList.remove('expanded');
+      else if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      else try{await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch{document.body.classList.add('expanded')}
+      schedule();return;
+    }
     if(action==='export'){csv();return}
     if(guest||busy)return;
     if(action==='start')await store.setState({phase:'play',round:1});
