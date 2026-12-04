@@ -95,11 +95,15 @@ window.EX = (function () {
   }
   const rateOf = (_,news) => RATE[news.dir];
   function roundScore(rr,news,round) {
+    if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return 0;
     return outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0;
   }
   function total(p, hist) {
     let s = 0; for (let r = 1; r <= ROUNDS; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
     return s;
+  }
+  function balance(id,p,state){
+    return total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
   }
   const wins = (p, hist) => { let n = 0; for (let r = 1; r <= ROUNDS; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
 
@@ -172,7 +176,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : '❔'}</span>`;
   const OUT = { win: { e: '😄', t: '대박', col: '#2fbf71' }, same: { e: '😐', t: '본전', col: '#8a94a6' }, lose: { e: '😭', t: '망함', col: '#ff5a6e' } };
 
-  return { BASE, RATE, ROUNDS, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { balance, BASE, RATE, ROUNDS, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();

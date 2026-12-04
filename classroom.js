@@ -19,7 +19,8 @@ window.Classroom = (() => {
   async function open(local,onStatus,isHost) {
     const args=new URLSearchParams(location.hash.slice(1));
     if(!isHost&&!args.has('r'))return local('exchangeRateDemo:');
-    const self=await identity(isHost?'exlife.host.v3':'exlife.device.v3');
+    const classId=new URLSearchParams(location.search).get('class')||'default';
+    const self=await identity(isHost?'exlife.host.v3:'+classId:'exlife.device.v3');
     const room=isHost?self.id:args.get('r');
     if(!/^[\w-]{22}$/.test(room))throw Error('잘못된 수업 주소');
     const url=base+room, cache=new Map(), prefix='exlife.v3:'+room+':';
@@ -50,7 +51,7 @@ window.Classroom = (() => {
       store.onState(s=>{state=s;version++});store.onPlayers(a=>{players=a;version++});
       function snapshot(id){
         const roster={};
-        for(const [k,p] of Object.entries(players))roster[k]=k===id?p:{name:p.name,score:EX.total(p,state.hist||{})};
+        for(const [k,p] of Object.entries(players))roster[k]=k===id?p:{name:p.name,currentChoice:p.r?.[state.round||1]?.c||null,score:EX.balance(k,p,state)};
         return {state,players:roster,ack:ack.get(id),epoch,version,at:Date.now()};
       }
       async function receive(ticket,packet){
@@ -63,6 +64,11 @@ window.Classroom = (() => {
           const p=msg.value,existing=players[id],r=state.round||1;
           if(!existing&&typeof p?.name==='string'&&p.name.trim().length>=2)
             await store.setPlayer(id,{name:p.name.trim().slice(0,30),t:Date.now()});
+          else if(existing&&p?.gift){
+            const g=p.gift;
+            if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
+              await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});
+          }
           else if(existing&&state.phase==='play'&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
             await store.setPlayer(id,{r:{[r]:{c:p.r[r].c}}});
         }catch{/* Ignore malformed or stale messages. */}
