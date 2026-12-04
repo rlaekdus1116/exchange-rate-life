@@ -5,6 +5,8 @@ window.EX = (function () {
   const BASE = 1000;                 // 시작 환율: 1달러 = 1,000원
   const RATE = { up: 2000, down: 500 };
   const ROUNDS = 3;                  // 3회차는 '운명의 속보' (점수 2배)
+  const BONUS_ROUND = ROUNDS + 1;
+  const directionFor = r => r === 1 ? 'up' : r === 2 ? 'down' : Math.random() < .5 ? 'up' : 'down';
   const MULT = r => (r === ROUNDS ? 2 : 1);
 
   /* ───────── 점수 ───────── */
@@ -107,13 +109,13 @@ window.EX = (function () {
     return outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0;
   }
   function total(p, hist) {
-    let s = 0; for (let r = 1; r <= ROUNDS; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
+    let s = 0; for (let r = 1; r <= BONUS_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
     return s;
   }
   function balance(id,p,state){
     return total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
   }
-  const wins = (p, hist) => { let n = 0; for (let r = 1; r <= ROUNDS; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
+  const wins = (p, hist) => { let n = 0; for (let r = 1; r <= BONUS_ROUND; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
 
   /* 계산 문제 보기 4개 (학생마다 순서는 다르지만 다시 열어도 같은 순서) */
   function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
@@ -184,7 +186,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : '❔'}</span>`;
   const OUT = { win: { e: '😄', t: '대박', col: '#2fbf71' }, same: { e: '😐', t: '본전', col: '#8a94a6' }, lose: { e: '😭', t: '망함', col: '#ff5a6e' } };
 
-  return { balance, BASE, RATE, ROUNDS, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { balance, BASE, RATE, ROUNDS, BONUS_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();

@@ -22,10 +22,18 @@
   function waiting(text) {
     return '<section class="waiting"><img src="img/tarot.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
   }
+  function playedRounds(s){
+    const count=s.round===X.BONUS_ROUND||s.hist?.[X.BONUS_ROUND]?X.BONUS_ROUND:X.ROUNDS;
+    return Array.from({length:count},(_,i)=>i+1);
+  }
+  function endRoundControls(){
+    if(round()<X.ROUNDS)return button('next','다음 회차 시작');
+    return button('next','최종 순위 발표')+(round()===X.ROUNDS?button('bonus','한 판 더 · 보너스 4회차'):'');
+  }
   function spotlight(n,controls){
     const i=state.focus||0, c=X.cById(i),rate=X.RATE[n.dir];
     const change=n.dir==='up'?'비싸졌어':'싸졌어';
-    const next=controls?(i<8?button('reveal',i?'다음 인생 공개':'첫 번째 인생 공개'):button('next',round()<3?'다음 회차 시작':'최종 순위 발표')):'';
+    const next=controls?(i<8?button('reveal',i?'다음 인생 공개':'첫 번째 인생 공개'):endRoundControls()):'';
     if(!c)return '<div class="panel"><section class="news '+n.dir+'"><small>우리 반 환율 뉴스</small><h2>달러가 '+change+'!</h2><p>아까는 1달러를 살 때 1,000원을 냈어.<br>지금은 1달러를 살 때 '+X.comma(rate)+'원을 내.</p></section>'+next+'</div>';
     const selected=Object.values(players).filter(p=>(p.r?.[round()]?.c??p.currentChoice)===c.id);
     const tags=selected.map(p=>'<strong>'+esc(p.name)+'</strong>').join('');
@@ -38,7 +46,7 @@
     const c=choice(my()),ph=phase(),total=X.balance(myId(),my(),state);
     const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(ph==='news'?'발표를 듣는 시간':'누적 '+total+'점')+'</span>'+(guest&&ph!=='news'?button('donate','기부하기'):'')+'</header>';
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+fan()+'</section>';
-    if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+[1,2,3].map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+'</section>'}
+    if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+'</section>'}
     if(!c&&ph==='play')return header+'<section class="stage"><h2>당신의 인생을 선택하세요</h2><p>이번 회차에 살아 볼 사례 한 장을 골라.</p>'+deck(true)+'</section>';
     return header+waiting(c?'선택을 마쳤어!':'선생님이 발표하고 있어');
   }
@@ -52,7 +60,7 @@
     if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2><p>재입장 QR을 눌러 크게 보여 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
     else if(ph==='play')main='<h2>당신의 인생을 선택하세요</h2><p>'+picked+' / '+Object.keys(players).length+'명 선택 완료</p>'+button('announce','환율 결과 발표',busy)+deck(false);
     else if(ph==='news'&&n)main=spotlight(n,true);
-    else main='<div class="hosthero"><div><h2>최종 순위</h2><p>세 번의 인생 선택이 끝났습니다.</p>'+button('reset','새 수업 시작')+'</div>'+fan()+'</div>';
+    else main='<div class="hosthero"><div><h2>최종 순위</h2><p>'+r+'회차까지 마쳤습니다.</p>'+button('reset','새 수업 시작')+'</div>'+fan()+'</div>';
     return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
   function qr(size){
@@ -65,7 +73,7 @@
     if(teacher&&!document.querySelector('.qrsmall')){const b=document.createElement('button');b.className='qrsmall';b.dataset.action='qr';b.append(qr(100),'재입장 QR · 확대');document.body.append(b)}
   }
   const archives=()=>JSON.parse(localStorage.getItem('exlife.archive:'+classId)||'[]');
-  function csv(archive){const quote=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const savedState=archive?.state||state,savedPlayers=archive?.players||players;const rankedRows=Object.entries(savedPlayers).map(([id,p])=>({p,score:X.balance(id,p,savedState)})).sort((a,b)=>b.score-a.score);const rows=[['반','별명','1회차 사례','점수','2회차 사례','점수','3회차 사례','점수','총점'],...rankedRows.map(({p,score})=>[className(),p.name,...[1,2,3].flatMap(r=>[choice(p,r)?title(choice(p,r)):'',X.roundScore(p.r?.[r],savedState.hist?.[r],r)]),score])];rows.push([],['기부 회차','보낸 학생','받은 학생','점수']);
+  function csv(archive){const quote=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const savedState=archive?.state||state,savedPlayers=archive?.players||players;const rankedRows=Object.entries(savedPlayers).map(([id,p])=>({p,score:X.balance(id,p,savedState)})).sort((a,b)=>b.score-a.score);const rows=[['반','별명',...playedRounds(savedState).flatMap(r=>[r+'회차 사례',r+'회차 점수']),'총점'],...rankedRows.map(({p,score})=>[className(),p.name,...playedRounds(savedState).flatMap(r=>[choice(p,r)?title(choice(p,r)):'',X.roundScore(p.r?.[r],savedState.hist?.[r],r)]),score])];rows.push([],['기부 회차','보낸 학생','받은 학생','점수']);
     for(const g of Object.values(savedState.gifts||{}))rows.push([g.round,savedPlayers[g.from]?.name||'',savedPlayers[g.to]?.name||'',g.amount]);
     const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=className()+'_환율인생게임.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
   document.addEventListener('submit',async e=>{if(e.target.id==='newClass'&&teacher){
@@ -106,12 +114,13 @@
     if(action==='export'&&teacher){csv();return}
     if(!teacher||busy)return;
     if(action==='start')await store.setState({phase:'play',round:1});
-    if(action==='announce'&&phase()==='play'&&!hist()[round()]){busy=true;try{const dir=Math.random()<.5?'up':'down';const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{}}}});X.Snd.ding()}finally{busy=false;schedule()}}
+    if(action==='announce'&&phase()==='play'&&!hist()[round()]){busy=true;try{const dir=X.directionFor(round());const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{}}}});X.Snd.ding()}finally{busy=false;schedule()}}
     if(action==='reveal'&&phase()==='news'&&(state.focus||0)<8){
       const i=(state.focus||0)+1;await store.setState({focus:i,hist:{[round()]:{opened:{[i]:true}}}});X.Snd.flip();
     }
     if(action==='previous'&&phase()==='news'&&state.focus>1)await store.setState({focus:state.focus-1});
-    if(action==='next'&&phase()==='news'&&state.focus===8)await store.setState(round()<3?{phase:'play',round:round()+1}:{phase:'final'});
+    if(action==='next'&&phase()==='news'&&state.focus===8)await store.setState(round()<X.ROUNDS?{phase:'play',round:round()+1,focus:0}:{phase:'final'});
+    if(action==='bonus'&&phase()==='news'&&state.focus===8&&round()===X.ROUNDS)await store.setState({phase:'play',round:X.BONUS_ROUND,focus:0});
     if(action==='reset'&&(!teacher||confirm('이 수업을 반별 기록에 저장하고 새 수업을 시작할까요?'))){if(teacher&&Object.keys(players).length)localStorage.setItem('exlife.archive:'+classId,JSON.stringify([{at:Date.now(),state,players},...archives()]));await store.clearPlayers();await store.putState({phase:'lobby',round:1})}
   });
   document.addEventListener('fullscreenchange',schedule);
