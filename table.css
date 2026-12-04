@@ -30,3 +30,13 @@ button.tarot:hover,button.tarot:focus-visible{translate:0 -8px;filter:brightness
 .studentFull{position:relative;z-index:2;display:flex;justify-content:flex-end;min-height:34px;margin-bottom:4px}.studentFull .control{font-size:14px;padding:6px 12px}.studentFull~.portal{min-height:calc(100svh - 112px)}.studentFull~.stage{min-height:calc(100svh - 130px)}.classList{display:flex;flex-wrap:wrap;gap:8px}#dialog form{display:grid;gap:14px;padding:18px 0;text-align:left}#dialog input,#dialog select{max-width:100%;color:#122d2b;padding:8px;border-radius:7px}.toolbar .control{white-space:nowrap}
 
 body.expanded{position:fixed;inset:0;overflow:auto;z-index:1000}body.expanded .wrap{width:100%;max-width:none;padding:8px}
+/* Keep the scene and the story separately visible on a small screen. */
+.spread.cases .case{padding:0;height:auto;min-height:0;display:flex;flex-direction:column;background:#0d302f;justify-content:flex-start}
+.spread.cases .case img{position:static;display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:19svh;object-fit:contain;background:#102927}
+.spread.cases .case span{position:static;display:block;width:100%;padding:9px 12px 12px;background:none}
+.spread.cases .case small{font-size:clamp(13px,1vw,17px);line-height:1.45;color:#f4f0e3;word-break:keep-all;overflow-wrap:break-word}
+.spread.cases .case b{line-height:1.25;word-break:keep-all}
+.review>img{height:auto;max-height:58vh;width:100%;object-fit:contain;background:#0c2b2d}
+.waiting{min-height:67svh;display:grid;place-content:center;justify-items:center;text-align:center;padding:18px;gap:14px}.waiting img{width:clamp(72px,10vw,135px);height:auto;border-radius:8px}.waiting h2{font-size:clamp(30px,4vw,66px);margin:0}.waiting p{font-size:clamp(16px,1.6vw,25px);margin:0}
+.comparison{background:#183d37;border:1px solid #a78f5b;border-radius:12px;padding:12px 16px}.comparison h3{margin:0;font-size:clamp(16px,1.6vw,25px)}.comparison>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.comparison p{color:#e0dcc1}.comparison strong{display:block;color:#ffe2a1;font-size:clamp(19px,2.4vw,38px)}.review p.explain{font-weight:700;color:#ffedc8}.review p.award{font-size:16px}.review p.rateLine{color:#e3cf9d}
+@media(max-width:700px){.spread.cases .case span{padding:8px}.spread.cases .case img{max-height:none}.spread.cases .case small{font-size:13px}.review>img{height:auto;max-height:32vh}.stage{justify-content:stretch}}
