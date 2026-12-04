@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>환율 인생게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff6ee; --card:#fff; --ink:#3b3240; --dim:#8b7f92; --pink:#ff8fab; --mint:#5fd3a5; --sky:#7cc4ff; --yel:#ffd56b; --red:#ff5a6e; --blue:#4d8dff; --line:#f1e4da; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif; font-size:17px; line-height:1.5; }
+  html.fate { --bg:#1d1630; --card:#2a2142; --ink:#f4eefc; --dim:#b4a7c9; --line:#3c3160; }
+  h1,h2,h3,.jua { font-family:'Jua','Pretendard',sans-serif; font-weight:400; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+  input { font:inherit; }
+  .wrap { max-width:560px; margin:0 auto; padding:14px 14px 40px; }
+  .top { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .chip { background:var(--card); border:2px solid var(--line); border-radius:99px; padding:4px 12px; font-weight:800; font-size:15px; white-space:nowrap; }
+  .chip.me { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .chip.r3 { background:#6b3cff; color:#fff; border-color:#6b3cff; }
+  .card { background:var(--card); border-radius:26px; padding:18px; box-shadow:0 6px 0 var(--line); border:2px solid var(--line); margin-bottom:14px; }
+  .big { font-size:26px; line-height:1.25; margin:0 0 6px; }
+  .dim { color:var(--dim); }
+  .center { text-align:center; }
+  .btn { display:block; width:100%; padding:16px; border-radius:20px; font-weight:900; font-size:19px; background:var(--yel); color:#4a3500; box-shadow:0 5px 0 #e5b53e; margin-top:10px; }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #e5b53e; }
+  .btn.ghost { background:var(--card); color:var(--ink); box-shadow:0 5px 0 var(--line); border:2px solid var(--line); }
+  .opt { display:block; width:100%; text-align:left; padding:14px 16px; border-radius:18px; border:3px solid var(--line); background:var(--card); font-weight:800; font-size:18px; margin-top:10px; }
+  .opt.on { border-color:var(--pink); background:#ffeef3; color:#3b3240; }
+  .opt.ok { border-color:var(--mint); background:#e7fbf2; color:#1d5b42; }
+  .opt.no { border-color:var(--red); background:#ffecef; color:#7a1f2c; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row2 .opt { text-align:center; margin-top:0; }
+  input.name { width:100%; padding:16px; border-radius:18px; border:3px solid var(--line); font-size:21px; text-align:center; background:#fff; color:#3b3240; }
+  /* 뒤집힌 카드 */
+  .deck { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .back { aspect-ratio:3/4; border-radius:18px; background:repeating-linear-gradient(45deg,#ffb3c7 0 12px,#ffc8d6 12px 24px); display:grid; place-items:center; font-family:'Jua',sans-serif; font-size:34px; color:#fff; text-shadow:0 2px 0 #e0779a; box-shadow:0 5px 0 #e9a3b8; transition:transform .15s; }
+  .back:active { transform:scale(.95); }
+  .flip { animation:flip .7s ease-out both; }
+  @keyframes flip { 0% { transform:rotateY(90deg) scale(.6); opacity:0; } 60% { transform:rotateY(-12deg) scale(1.05); opacity:1; } 100% { transform:none; } }
+  .life { display:flex; gap:14px; align-items:center; }
+  .face { width:92px; height:92px; flex:none; border-radius:24px; display:grid; place-items:center; }
+  .cemo { font-size:54px; line-height:1; } .cimg { width:100%; height:100%; object-fit:contain; border-radius:20px; }
+  .sit { background:#fff9f3; border-radius:16px; padding:10px 12px; margin-top:12px; color:#3b3240; }
+  html.fate .sit { background:#362b55; color:var(--ink); }
+  .ask { font-weight:900; margin:16px 0 6px; font-size:18px; }
+  .note { font-size:14px; color:var(--dim); margin-top:6px; }
+  .done { background:#e7fbf2; color:#1d5b42; border-radius:16px; padding:12px; font-weight:800; margin-top:14px; text-align:center; }
+  /* 속보 */
+  .alarm { position:fixed; inset:0; display:grid; place-items:center; text-align:center; background:#ff2d48; color:#fff; animation:blink .5s steps(2) infinite; z-index:5; padding:20px; }
+  @keyframes blink { 50% { background:#b3001b; } }
+  .news { border-radius:26px; color:#fff; padding:16px 18px; margin-bottom:14px; }
+  .news.up { background:linear-gradient(135deg,#ff4d5e,#ff8a5c); } .news.down { background:linear-gradient(135deg,#3d7bff,#5fc3ff); }
+  .news .tag { display:inline-block; background:#fff; color:#d11a2a; font-weight:900; border-radius:8px; padding:2px 8px; font-size:14px; }
+  .news.down .tag { color:#2457d6; }
+  .rate { font-family:'Jua',sans-serif; font-size:30px; margin-top:6px; }
+  .res { text-align:center; }
+  .res .em { font-size:70px; line-height:1.1; animation:pop .6s ease-out both; }
+  @keyframes pop { 0% { transform:scale(.2); } 70% { transform:scale(1.2); } 100% { transform:none; } }
+  .line { font-size:19px; font-weight:800; margin:6px 0; }
+  .kv { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:16px; }
+  .kv b { text-align:right; }
+  .score { font-family:'Jua',sans-serif; font-size:40px; color:#ff6f91; }
+  .spot { animation:glow 1s ease-in-out infinite alternate; }
+  @keyframes glow { from { box-shadow:0 0 0 0 #ffd56b; } to { box-shadow:0 0 0 10px #ffd56b88; } }
+  table.sum { width:100%; border-collapse:collapse; font-size:15px; } table.sum td:first-child { white-space:nowrap; } table.sum td,table.sum th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .lives { display:grid; gap:8px; }
+  .mini { display:flex; align-items:center; gap:10px; background:#fff9f3; border-radius:16px; padding:8px 10px; color:#3b3240; }
+  html.fate .mini { background:#362b55; color:var(--ink); }
+  .mini .cemo { font-size:32px; }
+  .conn { text-align:center; font-size:12px; color:var(--dim); padding:0 0 14px; }
+
+  .news.up { --studio:url('img/news_up.webp'); }
+  .news.down { --studio:url('img/news_down.webp'); }
+  .news.up,.news.down { background:linear-gradient(90deg,rgba(9,17,31,.95),rgba(9,17,31,.8) 52%,rgba(9,17,31,.38)),var(--studio) center 42%/cover; }
+  .face { overflow:hidden; }
+
+  .life .face { width:clamp(104px,22vw,172px); height:auto; aspect-ratio:1; }
+  .mini .cimg { width:48px; height:48px; border-radius:10px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="over"></div>
+<div class="conn" id="conn"></div>
+<script src="shared.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const X = window.EX, $ = s => document.querySelector(s), esc = X.esc;
+  let store, state = {}, all = {}, me = null, online = true, flipping = 0, lastPhaseKey = '';
+  try { me = JSON.parse(sessionStorage.getItem('exMe') || localStorage.getItem('exMe') || 'null'); } catch (e) { me = null; }
+
+  const phase = () => state.phase || 'lobby';
+  const round = () => state.round || 1;
+  const hist = () => state.hist || {};
+  const my = () => (me && all[me.id]) || null;
+  const myR = r => ((my() || {}).r || {})[r || round()] || null;
+  const save = (r, patch) => store.setPlayer(me.id, { r: { [r]: patch } });
+
+  function ranking() {
+    return Object.keys(all).map(id => ({ id, s: X.total(all[id], hist()) })).sort((a, b) => b.s - a.s);
+  }
+  function myRank() { const L = ranking(), s = X.total(my(), hist()); return { n: L.filter(x => x.s > s).length + 1, of: L.length, s }; }
+
+  /* ───── 입장 ───── */
+  function entryHTML() {
+    return `<div class="card center" style="margin-top:8vh">
+      <div style="font-size:60px">💱</div>
+      <h1 class="big">환율 인생게임</h1>
+      <p class="dim" style="margin:0 0 14px">오늘 너의 인생은 환율이 결정한다</p>
+      <input class="name" id="nm" placeholder="학번 이름 (예: 20301 김다연)" value="${esc(me ? me.name : '')}" autocomplete="off">
+      <button class="btn" id="go">입장하기</button>
+      <p class="note">튕겨도 같은 학번 이름으로 들어오면 이어서 할 수 있어요</p></div>`;
+  }
+  async function join() {
+    const name = $('#nm').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) { $('#nm').focus(); return; }
+    const id = X.pid(name);
+    me = { id, name }; localStorage.setItem('exMe', JSON.stringify(me)); sessionStorage.setItem('exMe', JSON.stringify(me));
+    const old = await store.getPlayer(id);
+    if (!old) await store.setPlayer(id, { name, t: Date.now() });
+    X.Snd.ding(); render();
+  }
+
+  function topHTML() {
+    const r = round(), fate = r === X.ROUNDS && phase() !== 'lobby';
+    return `<div class="top"><span class="chip me">🙋 ${esc(me.name)}</span>
+      ${phase() !== 'lobby' && phase() !== 'final' ? `<span class="chip ${fate ? 'r3' : ''}">${fate ? '🔮 운명 ×2' : r + '회차'}</span>` : ''}
+      <span style="margin-left:auto" class="chip">⭐ ${X.comma(X.total(my(), hist()))}</span></div>`;
+  }
+
+  /* ───── 인생 선택 + 결정 ───── */
+  function deckHTML() {
+    return `<div class="card center"><h2 class="big">당신의 운명은…?</h2><p class="dim" style="margin:0 0 14px">카드 한 장을 골라 뒤집어 봐</p>
+      <div class="deck">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="back" data-pick="${n}">${n}</button>`).join('')}</div></div>`;
+  }
+  function lifeHead(c, anim) {
+    return `<div class="life ${anim ? 'flip' : ''}"><div class="face" style="background:${c.color}">${X.face(c)}</div>
+      <div><div class="dim" style="font-size:14px">당신의 운명은</div><h2 class="big" style="margin:0">${esc(c.name)}</h2></div></div>`;
+  }
+  function playHTML() {
+    const rr = myR();
+    if (!rr || !rr.c) return deckHTML();
+    const c = X.cById(rr.c), anim = flipping === round();
+    const both = rr.pred && rr.act;
+    return `<div class="card">${lifeHead(c, anim)}
+      <div class="sit"><b>할 일:</b> ${esc(c.sit)}</div>
+      <p class="ask">① 환율이 오르면(1달러 = 1,000원 → 2,000원) 나는?</p>
+      <div class="row2"><button class="opt ${rr.pred === 'good' ? 'on' : ''}" data-pred="good">😄 좋아</button><button class="opt ${rr.pred === 'bad' ? 'on' : ''}" data-pred="bad">😭 망해</button></div>
+      <p class="ask">② 지금 환율은 1달러 = 1,000원. 언제 할래?</p>
+      <button class="opt ${rr.act === 'now' ? 'on' : ''}" data-act="now">⏱️ ${esc(c.now)}<div class="note" style="margin:2px 0 0">1,000원으로 확정 → 무조건 본전</div></button>
+      <button class="opt ${rr.act === 'later' ? 'on' : ''}" data-act="later">📺 ${esc(c.later)}<div class="note" style="margin:2px 0 0">속보에 따라 대박 아니면 망함</div></button>
+      ${both ? `<div class="done">다 골랐어! 화면 앞 속보를 기다려 📺<div class="note" style="color:#1d5b42">속보 전까지는 바꿀 수 있어</div></div>` : ''}</div>`;
+  }
+
+  /* ───── 속보 + 결과 + 문제 ───── */
+  function newsBanner(n) {
+    const it = X.NEWS[n.dir][n.idx] || {};
+    return `<div class="news ${n.dir}"><span class="tag">속보</span>
+      <div class="jua" style="font-size:24px;line-height:1.25;margin-top:6px">${esc(it.t)}</div>
+      <div class="rate">1달러 = 1,000원 → ${X.comma(X.RATE[n.dir])}원 ${n.dir === 'up' ? '📈' : '📉'}</div>
+      <div style="opacity:.9;font-size:15px">환율 ${n.dir === 'up' ? '상승! 달러 값이 올랐어' : '하락! 달러 값이 내렸어'}</div></div>`;
+  }
+  function resultHTML(r, withQuiz) {
+    const rr = myR(r), n = hist()[r];
+    if (!n) return '';
+    if (!rr || !rr.c) return `<div class="card center"><p class="big">👀</p><p>이번 회차는 인생 카드를 못 골랐어. 다음 회차에 같이 하자!</p></div>`;
+    const c = X.cById(rr.c), o = X.outcome(rr, n), O = X.OUT[o], rate = X.rateOf(rr, n);
+    const predOk = rr.pred ? (rr.pred === 'good') === c.upGood : null;
+    let h = `<div class="card res"><div class="face" style="background:${c.color};margin:0 auto 6px;width:72px;height:72px">${X.face(c)}</div>
+      <div class="dim" style="font-size:14px">${esc(c.name)}</div>
+      <div class="em">${O.e}</div><div class="jua" style="font-size:30px;color:${O.col}">${O.t}!</div>
+      <p class="line">"${esc(c[o])}"</p>
+      <div style="text-align:left;margin-top:8px">
+        <div class="kv"><span>내 선택</span><b>${(rr.act || 'now') === 'now' ? '지금 바로 (1,000원)' : '속보 보고 (' + X.comma(rate) + '원)'}${rr.act ? '' : ' · 시간 초과'}</b></div>
+        <div class="kv"><span>${esc(c.what)}</span><b>${c.fmt(c.f(rate))}</b></div>
+        <div class="kv"><span>환율 오르면 나는?</span><b>${rr.pred ? (rr.pred === 'good' ? '😄 좋아' : '😭 망해') + (predOk ? ' ✅' : ' ❌') : '안 고름'}</b></div>
+      </div>
+      ${predOk === false ? `<p class="note">환율이 오르면 ${esc(c.name)}은(는) ${c.upGood ? '<b>좋아</b> — 달러를 받아서 원화로 바꾸니까 더 많이 받아' : '<b>망해</b> — 원화를 달러로 바꿔야 하는데, 같은 1달러를 사려면 원화를 더 내야 하니까'}</p>` : ''}</div>`;
+    if (withQuiz) h += quizHTML(r, rr, c, n);
+    return h;
+  }
+  function quizHTML(r, rr, c, n) {
+    const Q = X.quiz(c, n.dir, me.id + ':' + r);
+    const answered = rr.qa != null;
+    return `<div class="card"><p class="ask" style="margin-top:0">🧮 계산 문제</p><p style="margin:0 0 4px;font-weight:700">${esc(Q.q)}</p>
+      ${Q.opts.map(o => { let cls = ''; if (answered) { if (o === Q.ans) cls = 'ok'; else if (o === rr.qa) cls = 'no'; } return `<button class="opt ${cls}" data-qa="${esc(o)}" ${answered ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}
+      ${answered ? `<p class="line center" style="color:${rr.qok ? '#2fbf71' : '#ff5a6e'}">${rr.qok ? '정답! +100' : '아쉬워! 정답은 ' + esc(Q.ans)}</p><p class="note center">${esc(Q.hint)}</p>`
+        : rr.hint ? `<p class="note">💡 힌트: ${esc(Q.hint)} (−30점)</p>` : `<button class="btn ghost" id="hintBtn" style="font-size:16px;padding:10px">💡 힌트 보기 (−30점)</button>`}
+      ${answered ? `<div class="center" style="margin-top:6px"><span class="dim">이번 회차 점수</span><div class="score">+${X.comma(X.roundScore(rr, n, r))}${X.MULT(r) > 1 ? ' <span style="font-size:20px">(×2)</span>' : ''}</div></div>` : ''}</div>`;
+  }
+
+  /* ───── 최종 ───── */
+  function livesHTML() {
+    const p = my() || {}, H = hist();
+    return `<div class="lives">${[1, 2, 3].map(r => { const rr = (p.r || {})[r], n = H[r]; if (!rr || !rr.c || !n) return `<div class="mini"><span class="cemo">❔</span><span>${r}회차 · 참여 안 함</span></div>`;
+      const c = X.cById(rr.c), o = X.outcome(rr, n); return `<div class="mini">${X.face(c)}<div style="flex:1"><b>${r}회차 · ${esc(c.name)}</b><div class="note" style="margin:0">${X.OUT[o].e} ${X.OUT[o].t} · ${n.dir === 'up' ? '환율 상승' : '환율 하락'}</div></div><b>+${X.comma(X.roundScore(rr, n, r))}</b></div>`; }).join('')}</div>`;
+  }
+  function wrapHTML() {
+    return `<div class="card"><h2 class="big">📝 오늘의 정리</h2>
+      <table class="sum"><tr><th></th><th>😄 웃는 사람</th><th>😭 우는 사람</th></tr>
+      <tr><td><b>환율 상승</b><br><span class="dim">달러 값 ↑</span></td><td>수출하는 회사, 달러로 돈 버는 사람, 한국에 투자하는 외국인</td><td>수입하는 회사, 유학·해외여행 가는 사람, 달러 빚 있는 사람</td></tr>
+      <tr><td><b>환율 하락</b><br><span class="dim">달러 값 ↓</span></td><td>수입하는 회사, 유학·해외여행 가는 사람, 달러 빚 있는 사람</td><td>수출하는 회사, 달러로 돈 버는 사람</td></tr></table>
+      <p class="line" style="margin-top:12px">달러를 <u>받는</u> 쪽은 환율이 오르면 웃고, 달러를 <u>내는</u> 쪽은 운다. 내리면 반대!</p>
+      <p class="note">게임에서는 환율이 하루에 두 배가 됐지만, 실제 환율은 이렇게 크게 움직이지 않아.</p>
+      <div class="sit" style="font-weight:800">🤔 그럼 우리나라 경제에는 환율이 오르는 게 좋을까, 내리는 게 좋을까?</div></div>`;
+  }
+
+  /* ───── 화면 ───── */
+  function render() {
+    const ph = phase();
+    document.documentElement.classList.toggle('fate', round() === X.ROUNDS && !['lobby', 'final'].includes(ph));
+    $('#conn').textContent = store ? (store.mode === 'firebase' ? (online ? '' : '연결이 끊겼어요 — 잠깐 기다리면 다시 붙어요') : '체험 모드 (이 기기만)') : '';
+    const ov = ph === 'spin' && me && my() ? `<div class="alarm"><div><div style="font-size:80px">📺</div><div class="jua" style="font-size:40px">속보 들어오는 중!</div><div style="font-size:20px;margin-top:8px">앞 화면을 봐!</div></div></div>` : '';
+    if ($('#over')._h !== ov) { $('#over').innerHTML = ov; $('#over')._h = ov; }
+    if (!me || !my()) { if ($('#nm')) return; $('#app')._h = ''; $('#app').innerHTML = entryHTML(); $('#go').onclick = join; $('#nm').onkeydown = e => { if (e.key === 'Enter') join(); }; return; }
+    let body = '';
+    const r = round();
+    if (ph === 'lobby') body = `<div class="card center"><div style="font-size:64px">⏳</div><h2 class="big">입장 완료!</h2><p class="dim">선생님이 시작하면 인생 카드를 뽑을 수 있어</p></div>`;
+    else if (ph === 'play') body = playHTML();
+    else if (ph === 'spin') body = playSummary();
+    else if (ph === 'news' && hist()[r]) body = newsBanner(hist()[r]) + resultHTML(r, true);
+    else if (ph === 'reveal' && hist()[r]) {
+      const focus = state.focus === me.id;
+      body = (focus ? `<div class="card center spot" style="background:#fff3c4;color:#4a3500"><div style="font-size:48px">📺</div><h2 class="big">지금 TV에 너의 인생이 공개 중!</h2></div>` : `<div class="card center"><p style="margin:0">👀 선생님이 인생을 한 명씩 열어 보는 중</p></div>`)
+        + resultHTML(r, true);
+    }
+    else if (ph === 'rank') { const k = myRank(); body = `<div class="card center"><p class="dim" style="margin:0">${r}회차까지 내 점수</p><div class="score">${X.comma(k.s)}</div><p class="line">${k.of}명 중 <b>${k.n}등</b></p>${r < X.ROUNDS ? `<p class="note">${r + 1 === X.ROUNDS ? '다음은 🔮 운명의 속보! 점수 2배' : '다음 회차를 기다려'}</p>` : '<p class="note">곧 최종 발표!</p>'}</div>` + resultHTML(r, true); }
+    else if (ph === 'final') { const k = myRank(); body = `<div class="card center"><div style="font-size:52px">🏁</div><p class="dim" style="margin:0">최종 점수</p><div class="score">${X.comma(k.s)}</div><p class="line">${k.of}명 중 <b>${k.n}등</b></p></div><div class="card"><h3 style="margin:0 0 10px">내가 살아 본 인생 3개</h3>${livesHTML()}</div>` + ((state.fstep || 0) >= 6 ? wrapHTML() : ''); }
+    else body = `<div class="card center"><p>잠깐만 기다려 줘…</p></div>`;
+    const h = topHTML() + body, app = $('#app');
+    if (app._h !== h) { app.innerHTML = h; app._h = h; }
+    bind();
+  }
+  function playSummary() { const rr = myR(); if (!rr || !rr.c) return `<div class="card center"><p>이번 회차는 구경!</p></div>`; const c = X.cById(rr.c); return `<div class="card">${lifeHead(c)}</div>`; }
+
+  function bind() {
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = async () => {
+      if (phase() !== 'play' || (myR() || {}).c) return;
+      const c = X.pickChar(all, round(), me.id);
+      flipping = round(); X.Snd.flip();
+      await save(round(), { c, pick: +b.dataset.pick });
+      setTimeout(() => { flipping = 0; }, 900);
+    });
+    document.querySelectorAll('[data-pred]').forEach(b => b.onclick = () => { if (phase() !== 'play') return; X.Snd.tap(); save(round(), { pred: b.dataset.pred }); });
+    document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { if (phase() !== 'play') return; X.Snd.tap(); save(round(), { act: b.dataset.act }); });
+    document.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => {
+      const r = round(), rr = myR(r), n = hist()[r]; if (!rr || !rr.c || !n || rr.qa != null) return;
+      const Q = X.quiz(X.cById(rr.c), n.dir, me.id + ':' + r), ok = b.dataset.qa === Q.ans;
+      ok ? X.Snd.ding() : X.Snd.bad();
+      save(r, { qa: b.dataset.qa, qok: ok });
+    });
+    const hb = $('#hintBtn'); if (hb) hb.onclick = () => save(round(), { hint: true });
+  }
+
+  /* 단계가 바뀔 때 효과음 */
+  function cue() {
+    const key = phase() + ':' + round();
+    if (key === lastPhaseKey) return; const prev = lastPhaseKey; lastPhaseKey = key; if (!prev) return;
+    if (phase() === 'spin') X.Snd.alarm();
+    if (phase() === 'news') { const rr = myR(), n = hist()[round()]; const o = X.outcome(rr, n); if (o === 'win') X.Snd.win(); else if (o === 'lose') X.Snd.lose(); else X.Snd.ding(); }
+  }
+
+  let pend = false;
+  const schedule = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; cue(); render(); }); };
+  store = await X.makeStore(ok => { if (online !== ok) { online = ok; schedule(); } });
+  store.onState(s => { state = s || {}; schedule(); });
+  store.onPlayers(a => { all = a || {}; schedule(); });
+  schedule();
+})();
+</script>
+</body>
+</html>
