@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════
-   환율 인생게임 — 공통 파일 (학생용·진행판이 같이 씀)
-   ① Firebase 열쇠와 ② 진행판 암호는 이 파일에서만 고치면 됩니다.
-   캐릭터·속보·점수 규칙도 전부 이 파일에 있어요.
-   ═══════════════════════════════════════════════════════════ */
 window.EX = (function () {
   'use strict';
 
@@ -94,22 +89,13 @@ window.EX = (function () {
 
   /* ───────── 계산 ───────── */
   // 이번 회차 결과: 'win' | 'same' | 'lose' | null(카드 없음)
-  function outcome(rr, news) {
-    if (!rr || !rr.c || !news) return null;
-    const c = cById(rr.c), act = rr.act || 'now';
-    if (act === 'now') return 'same';
-    const good = (news.dir === 'up') === c.upGood;
-    return good ? 'win' : 'lose';
+  function outcome(rr,news) {
+    if (!cById(rr?.c) || !news) return null;
+    return cById(rr.c).upGood === (news.dir === 'up') ? 'win' : 'lose';
   }
-  const rateOf = (rr, news) => (!rr || (rr.act || 'now') === 'now') ? BASE : RATE[news.dir];
-  function roundScore(rr, news, round) {
-    if (!rr || !rr.c || !news) return 0;
-    const c = cById(rr.c), o = outcome(rr, news);
-    let s = PTS[o];
-    if (rr.pred && (rr.pred === 'good') === c.upGood) s += PTS.pred;
-    if (rr.qok) s += PTS.quiz;
-    if (rr.hint) s += PTS.hint;
-    return Math.max(0, s) * MULT(round);
+  const rateOf = (_,news) => RATE[news.dir];
+  function roundScore(rr,news,round) {
+    return outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0;
   }
   function total(p, hist) {
     let s = 0; for (let r = 1; r <= ROUNDS; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
@@ -159,7 +145,7 @@ window.EX = (function () {
       async clearPlayers() { write('players', {}); }
     };
   }
-  async function makeStore() { return makeLocalStore(); }
+  async function makeStore(onStatus,teacher=false) { return Classroom.open(makeLocalStore,onStatus,teacher); }
   /* ───────── 소리 (코드로 만든 효과음) ───────── */
   const Snd = (() => {
     let ac = null, on = true;
