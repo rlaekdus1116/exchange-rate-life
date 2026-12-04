@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행판 · 환율 인생게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fff6ee; --card:#fff; --ink:#3b3240; --dim:#8b7f92; --pink:#ff8fab; --mint:#2fbf71; --yel:#ffd56b; --red:#ff5a6e; --line:#f1e4da; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif; font-size:18px; line-height:1.45; }
+  html.fate { --bg:#1d1630; --card:#2a2142; --ink:#f4eefc; --dim:#b4a7c9; --line:#3c3160; }
+  h1,h2,h3,.jua { font-family:'Jua','Pretendard',sans-serif; font-weight:400; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+  .top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 18px; background:var(--card); border-bottom:2px solid var(--line); position:sticky; top:0; z-index:5; }
+  .top h1 { font-size:24px; margin:0 6px 0 0; }
+  .steps { display:flex; gap:4px; flex-wrap:wrap; } .steps span { padding:4px 10px; border-radius:99px; font-size:14px; font-weight:800; background:var(--bg); color:var(--dim); } .steps span.on { background:var(--pink); color:#fff; }
+  .btn { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:9px 15px; font-weight:800; }
+  .btn.pri { background:var(--yel); border-color:#e5b53e; color:#4a3500; box-shadow:0 4px 0 #e5b53e; }
+  .btn.go { background:#6b3cff; color:#fff; border-color:#6b3cff; box-shadow:0 4px 0 #4a22c9; font-size:21px; padding:12px 22px; }
+  .btn.danger { background:#ffecef; border-color:#ffb3bd; color:#a1162a; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .wrap { padding:18px; max-width:1500px; margin:0 auto; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:26px; padding:18px; box-shadow:0 6px 0 var(--line); }
+  .dim { color:var(--dim); }
+  .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+  .bar .sp { flex:1; }
+  .hero { font-size:46px; margin:0; line-height:1.15; }
+  .stats { display:flex; gap:28px; flex-wrap:wrap; } .stats div span { display:block; font-size:15px; color:var(--dim); } .stat { font-family:'Jua',sans-serif; font-size:48px; line-height:1.1; }
+  .names { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .names span { padding:6px 14px; border-radius:99px; background:var(--bg); font-weight:800; font-size:17px; border:2px solid var(--line); } .names span.ok { background:#e7fbf2; border-color:#9fe5c1; color:#1d5b42; } .names span.half { background:#fff3c4; border-color:#f3d77a; color:#4a3500; }
+  .lobby { display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center; }
+  #qrSlot { background:#fff; padding:16px; border-radius:20px; } #qrSlot img, #qrSlot canvas { display:block; }
+  .url { font-weight:800; font-size:20px; word-break:break-all; margin-top:8px; }
+  /* 속보 */
+  .news { border-radius:30px; color:#fff; padding:28px 32px 64px; position:relative; overflow:hidden; }
+  .news.up { background:linear-gradient(135deg,#ff4d5e,#ff8a5c); } .news.down { background:linear-gradient(135deg,#3d7bff,#5fc3ff); } .news.spin { background:#ff2d48; animation:blink .4s steps(2) infinite; }
+  @keyframes blink { 50% { background:#b3001b; } }
+  .news .tag { display:inline-block; background:#fff; color:#d11a2a; font-weight:900; border-radius:10px; padding:4px 14px; font-size:22px; }
+  .news.down .tag { color:#2457d6; }
+  .news .head { font-family:'Jua',sans-serif; font-size:64px; line-height:1.15; margin:12px 0 8px; }
+  .news .rate { font-family:'Jua',sans-serif; font-size:52px; }
+  .news .why { font-size:22px; opacity:.95; }
+  .ticker { position:absolute; left:0; right:0; bottom:0; background:#0006; padding:6px 0; white-space:nowrap; font-weight:800; font-size:18px; }
+  .ticker span { display:inline-block; padding-left:100%; animation:tick 14s linear infinite; } @keyframes tick { to { transform:translateX(-100%); } }
+  .pop { animation:pop .5s ease-out both; } @keyframes pop { 0% { transform:scale(.6); opacity:0; } 70% { transform:scale(1.05); } 100% { transform:none; opacity:1; } }
+  .g2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:18px; margin-top:18px; align-items:start; } @media (max-width:1000px) { .g2 { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; } th,td { padding:9px 8px; border-bottom:2px solid var(--line); text-align:left; vertical-align:middle; } th { color:var(--dim); font-size:15px; }
+  .out { display:flex; gap:14px; } .out div { flex:1; text-align:center; border-radius:20px; padding:12px 6px; background:var(--bg); } .out .e { font-size:46px; line-height:1.1; } .out b { font-family:'Jua',sans-serif; font-size:42px; display:block; }
+  .pct { display:inline-block; min-width:64px; text-align:right; font-weight:900; }
+  .meter { height:12px; border-radius:6px; background:var(--bg); overflow:hidden; } .meter i { display:block; height:100%; background:var(--mint); }
+  /* 인생 카드 */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .lc { border-radius:20px; aspect-ratio:4/5; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; font-weight:800; border:3px solid transparent; }
+  .lc.closed { background:repeating-linear-gradient(45deg,#ffb3c7 0 12px,#ffc8d6 12px 24px); color:#fff; text-shadow:0 2px 0 #c9607f; font-size:20px; cursor:pointer; box-shadow:0 5px 0 #e9a3b8; }
+  .lc.closed:hover { transform:translateY(-3px); }
+  .lc.open { background:var(--card); border-color:var(--line); cursor:pointer; color:var(--ink); }
+  .lc .cemo { font-size:46px; line-height:1.1; } .lc .cimg { width:64px; height:64px; object-fit:contain; }
+  .lc small { font-weight:700; color:var(--dim); font-size:13px; }
+  .lc.none { background:var(--bg); color:var(--dim); border:2px dashed var(--line); }
+  .modal { position:fixed; inset:0; background:#1d163099; z-index:30; display:grid; place-items:center; padding:20px; }
+  .big { background:#fff; color:#3b3240; border-radius:34px; padding:28px 34px; width:min(760px,94vw); text-align:center; animation:flipin .7s ease-out both; }
+  @keyframes flipin { 0% { transform:rotateY(90deg) scale(.6); opacity:0; } 60% { transform:rotateY(-10deg) scale(1.03); opacity:1; } 100% { transform:none; } }
+  .big .face { width:130px; height:130px; border-radius:32px; display:grid; place-items:center; margin:0 auto 8px; } .big .face .cemo { font-size:84px; } .big .face .cimg { width:100%; height:100%; object-fit:contain; }
+  .big .em { font-size:90px; line-height:1; margin-top:6px; } .big .line { font-size:30px; font-weight:900; margin:8px 0 14px; }
+  .big .kv { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:2px dashed #f1e4da; font-size:21px; text-align:left; } .big .kv b { text-align:right; }
+  .rank li { display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:16px; margin-bottom:8px; background:var(--bg); font-size:24px; font-weight:800; }
+  .rank ol { list-style:none; padding:0; margin:0; } .rank .n { font-family:'Jua',sans-serif; width:52px; font-size:30px; color:var(--pink); } .rank .s { margin-left:auto; font-family:'Jua',sans-serif; font-size:30px; } .rank .d { color:var(--mint); font-size:18px; margin-left:10px; }
+  .pod { display:flex; flex-direction:column-reverse; gap:12px; max-width:900px; margin:0 auto; }
+  .pod div { display:flex; align-items:center; gap:18px; border-radius:24px; padding:16px 24px; background:var(--card); border:3px solid var(--line); font-size:30px; font-weight:900; animation:pop .6s ease-out both; }
+  .pod .p1 { background:#fff3c4; border-color:#f3c84a; font-size:40px; color:#4a3500; }
+  .pod .n { font-family:'Jua',sans-serif; width:90px; color:var(--pink); }
+  .pod .s { margin-left:auto; font-family:'Jua',sans-serif; }
+  .sum { font-size:22px; } .sum td,.sum th { padding:14px 10px; }
+  .gate { max-width:380px; margin:16vh auto; text-align:center; } .gate input { width:100%; padding:14px; border-radius:16px; border:3px solid var(--line); font-size:24px; text-align:center; }
+  #miniQR { position:fixed; right:14px; bottom:14px; z-index:20; background:#fff; padding:8px; border-radius:16px; box-shadow:0 4px 14px #0003; cursor:pointer; text-align:center; font-size:12px; font-weight:800; color:#3b3240; }
+  #miniQR img, #miniQR canvas { display:block; width:110px; height:110px; }
+  #miniQR.hide { display:none; }
+  .conf { position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden; } .conf i { position:absolute; top:-20px; width:12px; height:18px; animation:fall 2.8s linear forwards; } @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+
+  .news.up { --studio:url('img/news_up.webp'); }
+  .news.down { --studio:url('img/news_down.webp'); }
+  .news.up,.news.down { background:linear-gradient(90deg,rgba(9,17,31,.95),rgba(9,17,31,.8) 52%,rgba(9,17,31,.38)),var(--studio) center 42%/cover; }
+  .face { overflow:hidden; }
+
+  .big .face { width:clamp(130px,19vh,200px); height:auto; aspect-ratio:1; }
+  .lc .cimg,.role-thumb .cimg { border-radius:10px; }
+  .role-thumb .cimg { width:38px; height:38px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="fx"></div>
+<div id="miniQR" title="누르면 크게"></div>
+<script src="shared.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const X = window.EX, $ = s => document.querySelector(s), esc = X.esc;
+  let store, state = {}, all = {}, tab = 'run', online = true, armed = false, spinning = false, spinTxt = null, qrNode = null, shownFocus = '';
+  const animated = {};
+
+  const studentURL = () => location.href.replace(/teacher\.html.*$/, '').replace(/[?#].*$/, '') + 'index.html';
+  const phase = () => state.phase || 'lobby';
+  const round = () => state.round || 1;
+  const hist = () => state.hist || {};
+  const list = () => Object.keys(all).map(id => Object.assign({ id }, all[id])).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+  const rr = (p, r) => ((p.r || {})[r || round()]) || null;
+  const opened = () => ((state.opened || {})[round()]) || {};
+  const ranked = () => list().map(p => ({ p, s: X.total(p, hist()) })).sort((a, b) => b.s - a.s || (a.p.name || '').localeCompare(b.p.name || '', 'ko'));
+
+  /* ───── 머리 ───── */
+  const STEPS = [['lobby', '입장'], ['play', '인생 선택'], ['spin', '속보'], ['news', '결과·문제'], ['reveal', '인생 열기'], ['rank', '순위'], ['final', '최종 발표']];
+  function header() {
+    const ph = phase() === 'spin' ? 'spin' : phase();
+    return `<div class="top"><h1>💱 환율 인생게임</h1>
+      <div class="steps">${STEPS.map(([k, t]) => `<span class="${k === ph ? 'on' : ''}">${t}</span>`).join('')}</div>
+      <span class="dim">${store.mode === 'firebase' ? (online ? '🟢 연결됨' : '🔴 연결 끊김') : '🟡 체험 모드'} · 입장 ${list().length}명</span>
+      <span style="margin-left:auto"></span>
+      <button class="btn" id="qrBtn">QR</button>
+      <button class="btn" id="tabBtn">${tab === 'run' ? '⚙️ 기록·설정' : '◀ 진행으로'}</button></div>`;
+  }
+  const roundTitle = r => r === X.ROUNDS ? `🔮 ${r}회차 · 운명의 속보 <span style="font-size:.6em">(점수 ×2)</span>` : `${r}회차`;
+
+  /* ───── 입장 ───── */
+  function lobbyHTML() {
+    const L = list();
+    return `<div class="card lobby"><div id="qrSlot"></div>
+      <div><p class="dim" style="margin:0;font-size:22px">같은 브라우저에서 <a href="./index.html" target="_blank">학생 화면 열기</a> · 이 기기 체험용</p>
+      <h2 class="hero">오늘 너의 인생은<br>환율이 결정한다 💱</h2>
+      <div class="url">${esc(studentURL())}</div>
+      <div class="stats" style="margin-top:14px"><div><span>입장</span><b class="stat">${L.length}</b></div></div>
+      <div class="bar" style="margin:14px 0 0"><button class="btn go" id="startBtn" ${L.length ? '' : 'disabled'}>1회차 시작 ▶</button></div></div></div>
+      <div class="card" style="margin-top:18px"><div class="names">${L.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="dim">아직 아무도 없어요</span>'}</div></div>`;
+  }
+
+  /* ───── 인생 선택 ───── */
+  function playHTML() {
+    const L = list(), r = round();
+    const picked = L.filter(p => (rr(p) || {}).c).length, done = L.filter(p => { const x = rr(p) || {}; return x.c && x.pred && x.act; }).length;
+    return `<div class="bar"><h2 class="hero">${roundTitle(r)} · 인생 선택</h2><span class="sp"></span><button class="btn go" id="spinBtn">📺 속보 뽑기</button></div>
+      <div class="card"><div class="stats"><div><span>카드 뽑음</span><b class="stat">${picked}<span style="font-size:24px" class="dim"> / ${L.length}</span></b></div><div><span>예측·결정까지 끝</span><b class="stat" style="color:var(--mint)">${done}<span style="font-size:24px" class="dim"> / ${L.length}</span></b></div></div>
+      <p class="dim" style="margin:10px 0 0">학생 화면: 카드 뒤집기 → ① 환율 오르면 나는? ② 지금 할래, 속보 보고 할래?</p>
+      <div class="names">${L.map(p => { const x = rr(p) || {}; return `<span class="${x.c && x.pred && x.act ? 'ok' : x.c ? 'half' : ''}">${esc(p.name)}</span>`; }).join('')}</div></div>`;
+  }
+
+  /* ───── 속보 ───── */
+  function spinHTML() {
+    if (!spinning) return `<div class="news spin"><span class="tag">속보</span><div class="head">속보 수신 중…</div><p class="why">새로고침해서 멈췄어요. 다시 뽑아 주세요.</p><button class="btn pri" id="spinBtn">📺 속보 다시 뽑기</button></div>`;
+    return `<div class="news spin"><span class="tag">속보</span><div class="head" id="spinHead">${esc(spinTxt || '…')}</div><div class="rate">1달러 = <span id="spinRate">1,000</span>원 ?</div></div>`;
+  }
+  async function doSpin() {
+    if (spinning) return;
+    spinning = true; await store.setState({ phase: 'spin', focus: '' }); X.Snd.alarm();
+    const pool = X.NEWS.up.map(n => n.t).concat(X.NEWS.down.map(n => n.t));
+    const t0 = Date.now(), dur = 3200;
+    await new Promise(res => {
+      const step = () => {
+        const k = Date.now() - t0; spinTxt = pool[Math.floor(Math.random() * pool.length)];
+        const h = $('#spinHead'), rt = $('#spinRate');
+        if (h) h.textContent = spinTxt; if (rt) rt.textContent = X.comma([500, 1000, 1500, 2000][Math.floor(Math.random() * 4)]);
+        X.Snd.tick();
+        if (k < dur) setTimeout(step, 60 + k / 18); else res();
+      };
+      step();
+    });
+    const dir = state.force === 'up' || state.force === 'down' ? state.force : (Math.random() < .5 ? 'up' : 'down');
+    const used = Object.values(hist()).filter(h => h && h.dir === dir).map(h => h.idx);
+    let cand = X.NEWS[dir].map((_, i) => i).filter(i => !used.includes(i)); if (!cand.length) cand = X.NEWS[dir].map((_, i) => i);
+    const idx = cand[Math.floor(Math.random() * cand.length)];
+    spinning = false;
+    await store.setState({ phase: 'news', hist: { [round()]: { dir, idx } }, force: '' });
+  }
+  function newsCard(n, r) {
+    const it = X.NEWS[n.dir][n.idx] || {};
+    return `<div class="news ${n.dir} pop"><span class="tag">속보</span>
+      <div class="head">${esc(it.t)}</div>
+      <div class="rate">1달러 = 1,000원 → <span id="rateNum" data-to="${X.RATE[n.dir]}">${X.comma(X.RATE[n.dir])}</span>원 ${n.dir === 'up' ? '📈 환율 상승' : '📉 환율 하락'}</div>
+      <div class="why">왜? ${esc(it.why)}</div>
+      <div class="ticker"><span>${n.dir === 'up' ? '달러 값이 올랐습니다 · 같은 1달러를 사려면 원화가 더 필요합니다 · 달러를 받는 사람은 웃고, 달러를 내야 하는 사람은 웁니다' : '달러 값이 내렸습니다 · 같은 1달러를 사는 데 원화가 덜 듭니다 · 달러를 내야 하는 사람은 웃고, 달러를 받는 사람은 웁니다'}</span></div></div>`;
+  }
+  function newsHTML() {
+    const r = round(), n = hist()[r]; if (!n) return spinHTML();
+    const L = list(), cnt = { win: 0, same: 0, lose: 0, none: 0 };
+    L.forEach(p => { const o = X.outcome(rr(p), n); cnt[o || 'none']++; });
+    const rows = X.CHARS.map(c => {
+      const ps = L.filter(p => (rr(p) || {}).c === c.id), ans = ps.filter(p => rr(p).qa != null), ok = ans.filter(p => rr(p).qok).length;
+      const Q = X.quiz(c, n.dir, 'teacher'), pct = ans.length ? Math.round(ok / ans.length * 100) : null;
+      return `<tr><td style="white-space:nowrap"><span class="role-thumb">${X.face(c)}</span> <b>${esc(c.name)}</b><br><span class="dim" style="font-size:14px">${c.upGood ? '환율↑ 웃는 쪽' : '환율↑ 우는 쪽'} · ${ps.length}명</span></td>
+        <td style="font-size:16px">${esc(c.q)}<br><b style="color:var(--mint)">정답 ${esc(Q.ans)}</b> <span class="dim" style="font-size:14px">(${esc(Q.hint)})</span></td>
+        <td style="width:150px"><span class="pct">${pct == null ? '-' : pct + '%'}</span> <span class="dim" style="font-size:14px">${ans.length}/${ps.length}</span><div class="meter"><i style="width:${pct || 0}%"></i></div></td></tr>`;
+    }).join('');
+    return newsCard(n, r) + `<!--SPLIT--><div class="g2"><div class="card"><h3 style="margin:0 0 10px">이번 속보로…</h3>
+        <div class="out"><div><span class="e">😄</span><b style="color:var(--mint)">${cnt.win}</b>대박</div><div><span class="e">😐</span><b class="dim">${cnt.same}</b>본전</div><div><span class="e">😭</span><b style="color:var(--red)">${cnt.lose}</b>망함</div></div>
+        ${cnt.none ? `<p class="dim" style="margin:10px 0 0">카드 안 뽑음 ${cnt.none}명</p>` : ''}
+        <p class="dim" style="margin:12px 0 0;font-size:16px">본전 = '지금 바로'를 고른 사람 (1,000원으로 확정)</p>
+        <div class="bar" style="margin:16px 0 0"><button class="btn go" id="toReveal">🃏 인생 열어보기 ▶</button></div></div>
+      <div class="card"><h3 style="margin:0 0 6px">🧮 계산 문제 정답률 <span class="dim" style="font-size:16px">(환율 1달러 = ${X.comma(X.RATE[n.dir])}원)</span></h3><table>${rows}</table></div></div>`;
+  }
+
+  /* ───── 인생 열기 ───── */
+  function revealHTML() {
+    const r = round(), n = hist()[r], L = list(), op = opened();
+    const players = L.filter(p => (rr(p) || {}).c), shown = players.filter(p => op[p.id]).length;
+    const repDone = X.CHARS.filter(c => players.some(p => rr(p).c === c.id && op[p.id])).length, repAll = X.CHARS.filter(c => players.some(p => rr(p).c === c.id)).length;
+    const cards = L.map(p => {
+      const x = rr(p);
+      if (!x || !x.c) return `<div class="lc none"><span>👀</span>${esc(p.name)}<small>이번엔 구경</small></div>`;
+      if (!op[p.id]) return `<button class="lc closed" data-open="${p.id}">${esc(p.name)}</button>`;
+      const c = X.cById(x.c), o = X.outcome(x, n);
+      return `<button class="lc open" data-open="${p.id}">${X.face(c)}<div>${esc(p.name)}</div><small>${esc(c.name)}</small><div style="font-size:22px">${X.OUT[o].e} +${X.comma(X.roundScore(x, n, r))}</div></button>`;
+    }).join('');
+    return `<div class="bar"><h2 class="hero" style="font-size:38px">${roundTitle(r)} · 인생 열어보기</h2><span class="sp"></span>
+        <span class="dim">${shown}/${players.length} 공개</span>
+        <button class="btn pri" id="rndBtn" ${shown >= players.length ? 'disabled' : ''}>🎲 랜덤 한 명</button>
+        <button class="btn pri" id="repBtn" ${repDone >= repAll ? 'disabled' : ''}>👑 캐릭터별 대표 (${repDone}/${repAll})</button>
+        <button class="btn" id="allBtn" ${shown >= players.length ? 'disabled' : ''}>나머지 한 번에 열기</button>
+        <button class="btn go" id="toRank">🏆 순위 보기 ▶</button></div>
+      <div class="card"><div class="grid">${cards || '<p class="dim">아직 아무도 없어요</p>'}</div></div>`;
+  }
+  function focusHTML(id) {
+    const p = all[id]; if (!p) return '';
+    const r = round(), n = hist()[r], x = rr(p, r); if (!x || !x.c || !n) return '';
+    const c = X.cById(x.c), o = X.outcome(x, n), O = X.OUT[o], rate = X.rateOf(x, n), predOk = x.pred ? (x.pred === 'good') === c.upGood : null;
+    return `<div class="modal" id="fm"><div class="big">
+      <div class="face" style="background:${c.color}">${X.face(c)}</div>
+      <div style="font-size:22px;font-weight:800">${esc(p.name)}의 ${r}회차 인생</div>
+      <h2 style="margin:2px 0 0;font-size:40px">${esc(c.name)}</h2>
+      <div class="em">${O.e}</div><div class="jua" style="font-size:40px;color:${O.col}">${O.t}!</div>
+      <p class="line">"${esc(c[o])}"</p>
+      <div class="kv"><span>할 일</span><b>${esc(c.task)}</b></div>
+      <div class="kv"><span>선택</span><b>${(x.act || 'now') === 'now' ? '⏱️ 지금 바로 (1,000원)' : '📺 속보 보고 (' + X.comma(rate) + '원)'}</b></div>
+      <div class="kv"><span>${esc(c.what)}</span><b>${c.fmt(c.f(rate))}</b></div>
+      <div class="kv"><span>"환율 오르면 나는?"</span><b>${x.pred ? (x.pred === 'good' ? '😄 좋아' : '😭 망해') + (predOk ? ' ✅ 정답' : ' ❌ 오답') : '안 고름'}</b></div>
+      <div class="kv"><span>이번 회차 점수</span><b style="color:#ff6f91;font-size:28px">+${X.comma(X.roundScore(x, n, r))}${X.MULT(r) > 1 ? ' (×2)' : ''}</b></div>
+      <p class="dim" style="margin:12px 0 0">누르면 닫혀요</p></div></div>`;
+  }
+  function openOne(id) { X.Snd.flip(); store.setState({ focus: id, opened: { [round()]: { [id]: true } } }); }
+
+  /* ───── 순위 ───── */
+  function rankHTML() {
+    const r = round(), n = hist()[r], R = ranked().slice(0, 10);
+    const nextBtn = r < X.ROUNDS ? `<button class="btn go" id="nextRound">${r + 1 === X.ROUNDS ? '🔮 3회차 · 운명의 속보 ▶' : (r + 1) + '회차 시작 ▶'}</button>` : `<button class="btn go" id="toFinal">🏆 최종 발표 ▶</button>`;
+    return `<div class="bar"><h2 class="hero" style="font-size:40px">${r}회차까지 순위 TOP 10</h2><span class="sp"></span>${nextBtn}</div>
+      <div class="card rank"><ol>${R.map((x, i) => { const d = X.roundScore(rr(x.p, r), n, r); return `<li><span class="n">${i + 1}</span>${esc(x.p.name)}<span class="d">${d ? '+' + X.comma(d) : ''}</span><span class="s">${X.comma(x.s)}</span></li>`; }).join('') || '<p class="dim">아직 없어요</p>'}</ol>
+      <p class="dim" style="margin:6px 0 0">내 순위는 각자 화면에서 볼 수 있어요.${r + 1 === X.ROUNDS ? ' <b>다음 회차는 점수 2배 — 역전 가능!</b>' : ''}</p></div>`;
+  }
+
+  /* ───── 최종 발표 ───── */
+  function finalHTML() {
+    const st = state.fstep || 0, R = ranked(), H = hist();
+    let body = '';
+    if (st === 0) {
+      const w = list().map(p => ({ p, w: X.wins(p, H) })).filter(x => x.w > 0), max = Math.max(0, ...w.map(x => x.w)), kings = w.filter(x => x.w === max);
+      body = `<div class="card" style="text-align:center"><div style="font-size:80px">💰</div><h2 class="hero">환율 수혜왕</h2><p class="dim" style="font-size:22px">3회차 동안 '대박'을 가장 많이 낸 사람</p>
+        <div class="names" style="justify-content:center">${kings.slice(0, 8).map(x => `<span class="ok" style="font-size:28px;padding:10px 22px">${esc(x.p.name)} · 대박 ${x.w}번</span>`).join('') || '<span>대박이 한 번도 없었어요!</span>'}</div>
+        ${kings.length > 8 ? `<p class="dim">외 ${kings.length - 8}명</p>` : ''}</div>`;
+    } else if (st <= 5) {
+      const top = R.slice(0, 5), show = top.slice(Math.max(0, 5 - st));
+      body = `<h2 class="hero" style="text-align:center;margin-bottom:18px">🏆 최종 순위</h2><div class="pod">${show.slice().reverse().map(x => { const i = top.indexOf(x); return `<div class="${i === 0 ? 'p1' : ''}"><span class="n">${i + 1}위</span>${esc(x.p.name)}<span class="s">${X.comma(x.s)}점</span></div>`; }).join('')}</div>`;
+    } else {
+      body = `<div class="card"><h2 class="hero" style="margin-bottom:12px">📝 오늘의 정리</h2>
+        <table class="sum"><tr><th></th><th>😄 웃는 사람</th><th>😭 우는 사람</th></tr>
+        <tr><td><b>환율 상승</b><br><span class="dim">달러 값 ↑</span></td><td>수출하는 회사 · 달러로 돈 버는 사람 · 한국에 투자하는 외국인</td><td>수입하는 회사 · 유학·해외여행 가는 사람 · 달러 빚 있는 사람</td></tr>
+        <tr><td><b>환율 하락</b><br><span class="dim">달러 값 ↓</span></td><td>수입하는 회사 · 유학·해외여행 가는 사람 · 달러 빚 있는 사람</td><td>수출하는 회사 · 달러로 돈 버는 사람</td></tr></table>
+        <p style="font-size:28px;font-weight:900;margin:18px 0 6px">달러를 <u>받는</u> 쪽은 환율이 오르면 웃고, 달러를 <u>내는</u> 쪽은 운다. 내리면 반대!</p>
+        <p class="dim">'지금 바로'를 고르면 환율이 어떻게 되든 결과가 정해져요 → 환율 위험을 피하려고 미리 환전하는 이유</p>
+        <p class="dim">게임에서는 환율이 하루에 두 배가 됐지만, 실제 환율은 이렇게 크게 움직이지 않아요.</p>
+        <div style="background:var(--bg);border-radius:20px;padding:16px 20px;font-size:28px;font-weight:900;margin-top:12px">🤔 그럼 우리나라 경제에는 환율이 오르는 게 좋을까, 내리는 게 좋을까?</div></div>`;
+    }
+    const label = st === 0 ? '5위 공개 ▶' : st < 5 ? (5 - st) + '위 공개 ▶' : st === 5 ? '📝 정리 ▶' : '';
+    return `<div class="bar"><span class="sp"></span>${st > 0 ? `<button class="btn" id="fBack">◀</button>` : ''}${label ? `<button class="btn go" id="fNext">${label}</button>` : ''}</div>` + body;
+  }
+
+  /* ───── 기록·설정 ───── */
+  function toolHTML() {
+    return `<div class="card" style="max-width:760px"><h2 style="margin-top:0">기록·설정</h2>
+      <p><button class="btn pri" id="csvBtn">📥 엑셀(CSV)로 내려받기</button></p>
+      <p class="dim">학생별로 회차마다 캐릭터, 예측, 선택, 결과, 계산 문제 정답, 점수가 들어 있어요.</p>
+      <hr style="border:0;border-top:2px solid var(--line)">
+      <p><b>다음 속보 방향</b> <span class="dim">(학생 화면에는 안 보여요 · 한 번 쓰면 다시 랜덤)</span></p>
+      <p>${[['', '🎲 랜덤'], ['up', '📈 상승 고정'], ['down', '📉 하락 고정']].map(([k, t]) => `<button class="btn ${(state.force || '') === k ? 'pri' : ''}" data-force="${k}" style="margin-right:6px">${t}</button>`).join('')}</p>
+      <hr style="border:0;border-top:2px solid var(--line)">
+      <p><b>단계 바로가기</b> <span class="dim">(실수로 넘겼을 때)</span></p>
+      <p>${STEPS.filter(s => s[0] !== 'spin').map(([k, t]) => `<button class="btn" data-jump="${k}" style="margin:0 6px 6px 0">${t}</button>`).join('')}</p>
+      <p>회차: ${[1, 2, 3].map(r => `<button class="btn ${round() === r ? 'pri' : ''}" data-round="${r}" style="margin-right:6px">${r}회차</button>`).join('')}</p>
+      <hr style="border:0;border-top:2px solid var(--line)">
+      <p><button class="btn danger" id="resetBtn">${armed ? '정말 지울까요? 한 번 더 누르면 지워져요' : '🧹 새 반 시작 (기록 지우기)'}</button></p>
+      <p class="dim">모든 학생 기록이 지워지고 학생 화면은 입장 화면으로 돌아가요. 먼저 CSV를 받아 두세요.</p>
+      <hr style="border:0;border-top:2px solid var(--line)">
+      <p><button class="btn" id="sndBtn">${X.Snd.on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button></p>
+      <p class="dim">학생 주소: <b style="color:var(--ink)">${esc(studentURL())}</b></p></div>`;
+  }
+  function csv() {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', H = hist();
+    const head = ['이름'].concat([1, 2, 3].flatMap(r => [`${r}회차 캐릭터`, `${r}회차 예측`, `${r}회차 선택`, `${r}회차 결과`, `${r}회차 문제`, `${r}회차 힌트`, `${r}회차 점수`]), ['총점', '대박 수']);
+    const rows = ranked().map(({ p, s }) => [p.name].concat([1, 2, 3].flatMap(r => {
+      const x = rr(p, r), n = H[r]; if (!x || !x.c) return ['', '', '', '', '', '', ''];
+      const c = X.cById(x.c), o = n ? X.outcome(x, n) : null, pOk = x.pred ? (x.pred === 'good') === c.upGood : null;
+      return [c.name, x.pred ? (x.pred === 'good' ? '좋아' : '망해') + (pOk ? '(O)' : '(X)') : '', (x.act || 'now') === 'now' ? '지금' : '속보 보고', o ? X.OUT[o].t : '', x.qa == null ? '' : x.qok ? 'O' : 'X', x.hint ? 'O' : '', n ? X.roundScore(x, n, r) : ''];
+    }), [s, X.wins(p, H)]));
+    const blob = new Blob(['﻿' + [head].concat(rows).map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '환율인생게임_기록.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /* ───── QR ───── */
+  function makeQR(size, cb) {
+    const box = document.createElement('div');
+    const draw = () => { try { new QRCode(box, { text: studentURL(), width: size, height: size }); } catch (e) { box.textContent = '(QR을 만들지 못했어요 — 주소를 알려 주세요)'; } cb(box); };
+    if (window.QRCode) draw(); else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'; s.onload = draw; s.onerror = () => { box.textContent = '(QR을 만들지 못했어요 — 주소를 알려 주세요)'; cb(box); }; document.head.appendChild(s); }
+  }
+  function showQR() {
+    $('#modal').innerHTML = `<div class="modal" id="qrM"><div class="big" style="animation:none"><div id="qrc" style="display:inline-block"></div><div class="url">${esc(studentURL())}</div><p class="dim">화면을 누르면 닫혀요</p></div></div>`;
+    $('#qrM').onclick = () => { $('#modal').innerHTML = ''; shownFocus = ''; render(); };
+    makeQR(420, b => { const s = $('#qrc'); if (s) s.appendChild(b); });
+  }
+  function confetti() {
+    const cols = ['#ff8fab', '#ffd56b', '#5fd3a5', '#7cc4ff', '#c9b8ff'];
+    $('#fx').innerHTML = `<div class="conf">${Array.from({ length: 90 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * 1.2}s"></i>`).join('')}</div>`;
+    setTimeout(() => $('#fx').innerHTML = '', 4500);
+  }
+
+  /* ───── 그리기 ───── */
+  let pend = false, lastKey = '';
+  function render() {
+    if (pend) return; pend = true;
+    requestAnimationFrame(() => {
+      pend = false;
+      const ph = phase(), r = round();
+      document.documentElement.classList.toggle('fate', r === X.ROUNDS && !['lobby', 'final'].includes(ph));
+      let main;
+      if (tab === 'tool') main = toolHTML();
+      else if (ph === 'lobby') main = lobbyHTML();
+      else if (ph === 'play') main = playHTML();
+      else if (ph === 'spin') main = spinHTML();
+      else if (ph === 'news') main = newsHTML();
+      else if (ph === 'reveal') main = revealHTML();
+      else if (ph === 'rank') main = rankHTML();
+      else main = finalHTML();
+      // 바뀐 부분만 다시 그리기 (애니메이션이 끊기지 않게)
+      if (!$('#hd')) $('#app').innerHTML = `<div id="hd"></div><div class="wrap"><div id="pa"></div><div id="pb"></div></div>`;
+      const [pa, pb] = main.split('<!--SPLIT-->');
+      const put = (id, h) => { const el = document.getElementById(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } };
+      put('hd', header()); put('pa', pa); put('pb', pb || '');
+      const want = ph === 'reveal' && state.focus && tab === 'run' ? state.focus : '';
+      if (!$('#qrM') && want !== shownFocus) {
+        shownFocus = want; $('#modal').innerHTML = want ? focusHTML(want) : '';
+        const fm = $('#fm'); if (fm) fm.onclick = () => store.setState({ focus: '' });
+      }
+      bind();
+      // 환율 숫자 올라가기/내려가기 (회차마다 한 번)
+      const rn = $('#rateNum');
+      if (rn && !animated['n' + r]) {
+        animated['n' + r] = true; const to = +rn.dataset.to, t0 = performance.now(); rn.textContent = '1,000';
+        const go = t => { const k = Math.min(1, (t - t0) / 1400); const el = $('#rateNum'); if (el) el.textContent = X.comma(1000 + (to - 1000) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(go); };
+        requestAnimationFrame(go);
+      }
+      const mq = $('#miniQR'); mq.classList.toggle('hide', ph === 'lobby' && tab === 'run');
+      if (!mq._done) { mq._done = true; makeQR(220, b => { mq.appendChild(b); const t = document.createElement('div'); t.textContent = '입장·재접속 QR'; mq.appendChild(t); }); mq.onclick = showQR; }
+      if (ph === 'lobby' && tab === 'run') {
+        const slot = $('#qrSlot');
+        if (qrNode) slot.appendChild(qrNode); else makeQR(300, b => { qrNode = b; const s = $('#qrSlot'); if (s) s.appendChild(b); });
+      }
+      const key = ph + ':' + r + ':' + (state.fstep || 0);
+      if (key !== lastKey) { const prev = lastKey; lastKey = key; if (prev && ph === 'final' && state.fstep === 5) { confetti(); X.Snd.win(); } if (prev && ph === 'news') X.Snd.ding(); }
+    });
+  }
+  function bind() {
+    const on = (s, f) => { const e = $(s); if (e) e.onclick = f; };
+    on('#qrBtn', showQR);
+    on('#tabBtn', () => { tab = tab === 'run' ? 'tool' : 'run'; armed = false; render(); });
+    on('#startBtn', () => store.setState({ phase: 'play', round: 1, focus: '', fstep: 0 }));
+    on('#spinBtn', doSpin);
+    on('#toReveal', () => store.setState({ phase: 'reveal', focus: '' }));
+    document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openOne(b.dataset.open));
+    on('#rndBtn', () => { const c = list().filter(p => (rr(p) || {}).c && !opened()[p.id]); if (c.length) openOne(c[Math.floor(Math.random() * c.length)].id); });
+    on('#repBtn', () => {
+      const op = opened(), ps = list().filter(p => (rr(p) || {}).c);
+      const c = X.CHARS.find(ch => ps.some(p => rr(p).c === ch.id) && !ps.some(p => rr(p).c === ch.id && op[p.id]));
+      if (!c) return; const cand = ps.filter(p => rr(p).c === c.id && !op[p.id]); openOne(cand[Math.floor(Math.random() * cand.length)].id);
+    });
+    on('#allBtn', () => { const m = {}; list().forEach(p => { if ((rr(p) || {}).c) m[p.id] = true; }); X.Snd.flip(); store.setState({ focus: '', opened: { [round()]: m } }); });
+    on('#toRank', () => store.setState({ phase: 'rank', focus: '' }));
+    on('#nextRound', () => store.setState({ phase: 'play', round: round() + 1, focus: '' }));
+    on('#toFinal', () => store.setState({ phase: 'final', fstep: 0, focus: '' }));
+    on('#fNext', () => store.setState({ fstep: (state.fstep || 0) + 1 }));
+    on('#fBack', () => store.setState({ fstep: Math.max(0, (state.fstep || 0) - 1) }));
+    on('#csvBtn', csv);
+    on('#sndBtn', () => { X.Snd.toggle(); render(); });
+    document.querySelectorAll('[data-force]').forEach(b => b.onclick = () => store.setState({ force: b.dataset.force }));
+    document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => store.setState({ phase: b.dataset.jump, focus: '' }));
+    document.querySelectorAll('[data-round]').forEach(b => b.onclick = () => store.setState({ round: +b.dataset.round }));
+    on('#resetBtn', async () => {
+      if (!armed) { armed = true; render(); return; } armed = false;
+      await store.clearPlayers(); await store.putState({ phase: 'lobby', round: 1, fstep: 0, focus: '', force: '' }); Object.keys(animated).forEach(k => delete animated[k]); tab = 'run'; render();
+    });
+  }
+
+  store = await X.makeStore(ok => { if (online !== ok) { online = ok; render(); } });
+  store.onState(s => { state = s || {}; render(); });
+  store.onPlayers(a => { all = a || {}; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

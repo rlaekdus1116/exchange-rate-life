@@ -90,7 +90,7 @@
   'use strict';
   const X = window.EX, $ = s => document.querySelector(s), esc = X.esc;
   let store, state = {}, all = {}, me = null, online = true, flipping = 0, lastPhaseKey = '';
-  try { me = JSON.parse(sessionStorage.getItem('exMe') || localStorage.getItem('exMe') || 'null'); } catch (e) { me = null; }
+  try { me = JSON.parse(sessionStorage.getItem('exchangeRatePreviewMe') || localStorage.getItem('exchangeRatePreviewMe') || 'null'); } catch (e) { me = null; }
 
   const phase = () => state.phase || 'lobby';
   const round = () => state.round || 1;
@@ -110,15 +110,15 @@
       <div style="font-size:60px">💱</div>
       <h1 class="big">환율 인생게임</h1>
       <p class="dim" style="margin:0 0 14px">오늘 너의 인생은 환율이 결정한다</p>
-      <input class="name" id="nm" placeholder="학번 이름 (예: 20301 김다연)" value="${esc(me ? me.name : '')}" autocomplete="off">
+      <input class="name" id="nm" placeholder="체험용 별명" value="${esc(me ? me.name : '')}" autocomplete="off">
       <button class="btn" id="go">입장하기</button>
-      <p class="note">튕겨도 같은 학번 이름으로 들어오면 이어서 할 수 있어요</p></div>`;
+      <p class="note">같은 브라우저에서 <a href="./teacher.html" target="_blank">체험 진행판</a>을 열면 함께 진행할 수 있어요.</p></div>`;
   }
   async function join() {
     const name = $('#nm').value.trim().replace(/\s+/g, ' ');
     if (name.length < 2) { $('#nm').focus(); return; }
     const id = X.pid(name);
-    me = { id, name }; localStorage.setItem('exMe', JSON.stringify(me)); sessionStorage.setItem('exMe', JSON.stringify(me));
+    me = { id, name }; localStorage.setItem('exchangeRatePreviewMe', JSON.stringify(me)); sessionStorage.setItem('exchangeRatePreviewMe', JSON.stringify(me));
     const old = await store.getPlayer(id);
     if (!old) await store.setPlayer(id, { name, t: Date.now() });
     X.Snd.ding(); render();
@@ -212,7 +212,7 @@
   function render() {
     const ph = phase();
     document.documentElement.classList.toggle('fate', round() === X.ROUNDS && !['lobby', 'final'].includes(ph));
-    $('#conn').textContent = store ? (store.mode === 'firebase' ? (online ? '' : '연결이 끊겼어요 — 잠깐 기다리면 다시 붙어요') : '체험 모드 (이 기기만)') : '';
+    $('#conn').textContent = '체험 모드 · 이 브라우저에만 저장';
     const ov = ph === 'spin' && me && my() ? `<div class="alarm"><div><div style="font-size:80px">📺</div><div class="jua" style="font-size:40px">속보 들어오는 중!</div><div style="font-size:20px;margin-top:8px">앞 화면을 봐!</div></div></div>` : '';
     if ($('#over')._h !== ov) { $('#over').innerHTML = ov; $('#over')._h = ov; }
     if (!me || !my()) { if ($('#nm')) return; $('#app')._h = ''; $('#app').innerHTML = entryHTML(); $('#go').onclick = join; $('#nm').onkeydown = e => { if (e.key === 'Enter') join(); }; return; }
