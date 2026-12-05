@@ -7,6 +7,8 @@ window.Classroom = (() => {
   const random = n => b64(crypto.getRandomValues(new Uint8Array(n)));
   const ec = {name:'ECDH',namedCurve:'P-256'};
   const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+  // 구형 아이패드(iOS 15 이하)에는 AbortSignal.timeout이 없어 모든 통신이 실패했다.
+  const timeout = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
   async function identity(key) {
     let saved=JSON.parse(localStorage.getItem(key)||'null');
     if(!saved){
@@ -41,7 +43,7 @@ window.Classroom = (() => {
       return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv),additionalData:enc.encode(room+label)},key,bytes(msg))));
     }
     async function io(path,method='GET',value){
-      const res=await fetch(url+'/'+path+'.json',{method,cache:'no-store',body:value===undefined?undefined:JSON.stringify(value),signal:AbortSignal.timeout(7000)});
+      const res=await fetch(url+'/'+path+'.json',{method,cache:'no-store',body:value===undefined?undefined:JSON.stringify(value),signal:timeout(7000)});
       if(!res.ok)throw Error('연결 실패');return res.json();
     }
     if(isHost){
@@ -59,12 +61,17 @@ window.Classroom = (() => {
         try{
           const pub=packet.pub,id='p_'+pub,key=await channel(pub);
           const msg=await decode(key,'request/'+ticket,packet.body);
-          if(!Number.isFinite(msg.at)||Math.abs(Date.now()-msg.at)>120000)return;
+          // 기기 시계는 학교 태블릿마다 다르므로 시각 차이로 거르지 않는다. 같은 요청이 다시 와도 결과가 같다(이름·선택·기부 모두 한 번만 반영).
+          if(!Number.isFinite(msg.at))return;
           peers.add(pub);ack.set(id,ticket);sent.delete(pub);
           const p=msg.value,existing=players[id],r=state.round||1;
-          if(!existing&&typeof p?.name==='string'&&p.name.trim().length>=2)
-            await store.setPlayer(id,{name:p.name.trim().slice(0,30),t:Date.now()});
-          else if(existing&&p?.gift){
+          if(!existing&&typeof p?.name==='string'&&p.name.trim().length>=2){
+            const taken=new Set(Object.values(players).map(x=>x.name));
+            const base=p.name.trim().slice(0,28);let name=base,n=2;
+            while(taken.has(name))name=base+n++;
+            await store.setPlayer(id,{name,t:Date.now()});
+          }
+          else if(existing&&p?.gift&&!['news','compare'].includes(state.phase)){
             const g=p.gift;
             if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
               await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});
@@ -90,7 +97,7 @@ window.Classroom = (() => {
       return {...store,mode:'host',url:join.href};
     }
     const key=await channel(args.get('v')),id='p_'+self.pub,ss=[],ps=[],pending=new Map();
-    let state={},players={},stamp='',nextHello=0,seen=0;
+    let state={},players={},stamp='',nextHello=0,seen=0,heard=0,epoch='';
     async function send(value){
       const ticket=random(12),body=await encode(key,'request/'+ticket,{value,at:Date.now()});
       await io('in/'+ticket,'PUT',{pub:self.pub,body});return ticket;
@@ -101,13 +108,14 @@ window.Classroom = (() => {
         const raw=await io('out/'+self.pub);
         if(raw&&raw!==stamp){
           const m=await decode(key,'response',raw);
-          if(Date.now()-m.at<50000){
-            state=m.state;players=m.players;seen=m.at;stamp=raw;
+          // 교사 시계 기준으로 새 소식만 받는다(학생 기기 시계와 비교하지 않음). 교사 화면을 새로 열면 epoch가 바뀐다.
+          if(m.epoch!==epoch||m.at>=seen){
+            state=m.state;players=m.players;seen=m.at;epoch=m.epoch;stamp=raw;heard=Date.now();
             if(m.ack&&pending.has(m.ack)){pending.get(m.ack)();pending.delete(m.ack)}
             ss.forEach(f=>f(state));ps.forEach(f=>f(players));
           }
         }
-        onStatus?.(Date.now()-seen<42000);
+        onStatus?.(Date.now()-heard<42000);
       }catch{onStatus?.(false)}await wait(900);
     }})();
     return {mode:'guest',id,onState(cb){ss.push(cb);cb(state)},onPlayers(cb){ps.push(cb);cb(players)},async setPlayer(_,value){
