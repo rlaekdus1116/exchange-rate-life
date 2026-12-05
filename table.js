@@ -57,6 +57,10 @@
     return button('next','최종 순위 발표')+(round()===X.ROUNDS?button('bonus','한 판 더 · 보너스 4회차'):'');
   }
   const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'⬆ 달러 비싸짐':'⬇ 달러 싸짐');
+  function answerLine(n){
+    const all=Object.values(players),right=all.filter(p=>p.r?.[round()]?.g===n.dir).length;
+    return '<p class="answer">정답은 <b>환율 '+(n.dir==='up'?'상승 ⬆':'하락 ⬇')+'</b> · 맞힌 친구 '+right+'명 / '+all.length+'명</p>';
+  }
   function newsCard(n){
     const item=newsOf(n);
     return fate(round())+'<section class="news '+n.dir+'"><span class="tag">속보</span><h2>'+esc(item.t)+'</h2><p class="why">'+esc(item.why)+'</p><p class="rateBig">1달러 = '+X.comma(X.BASE)+'원 → <b>'+X.comma(X.RATE[n.dir])+'원</b></p></section>';
@@ -84,9 +88,16 @@
     const o=document.createElement('div');o.className='doomOverlay';o.innerHTML='<span>띠로리~</span>'+Array.from({length:40},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(.6+Math.random()*.5)+'s"></i>').join('');
     document.body.append(o);setTimeout(()=>{o.remove();document.body.classList.remove('doom')},3200);
   }
+  const guessing=n=>n?.revealed===false;
+  const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">⬆ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">⬇ 환율 하락<small>1달러가 더 싸져</small></button></div>';
+  function guessHead(n){return fate(round())+'<section class="news guess"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 +'+X.PTS.pred+'점</small></h3>'}
   function spotlight(n){
+    if(guessing(n)){
+      const all=Object.values(players),up=all.filter(p=>p.r?.[round()]?.g==='up').length,down=all.filter(p=>p.r?.[round()]?.g==='down').length;
+      return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="up">⬆ 상승<b>'+up+'</b></p><p class="down">⬇ 하락<b>'+down+'</b></p><p>아직<b>'+(all.length-up-down)+'</b></p></div><div class="toolbar">'+button('reveal','정답 공개 📢')+'</div></div>';
+    }
     const c=X.cById(state.focus||0);
-    if(!state.lives)return '<div class="panel">'+newsCard(n)+'<div class="toolbar">'+button('lives','인생 살펴보기 →')+'</div></div>';
+    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+'<div class="toolbar">'+button('lives','인생 살펴보기 →')+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
     return newsBar(n)+picker+'<p class="ask">누구 인생을 열어 볼까?</p>'+next+(c?lifePop(c,n,false,true):'');
   }
@@ -100,7 +111,9 @@
     if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+'<h2>당신의 인생을 선택하세요</h2><p>지금은 <b>1달러 = 1,000원</b>. 곧 속보가 나오면 달러 값이 바뀌어. 이번 회차에 살아 볼 인생 한 장을 골라.</p>'+deck(true)+'</section>';
     const n=hist()[round()];
     if(ph==='news'&&n){
-      if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'</section>';
+      const g=my().r?.[round()]?.g;
+      if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ⬆':'하락 ⬇')+'</b><br>선생님이 정답을 공개할 때까지 기다려!</p>':guessBtns)+'</section>';
+      if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'🎯 정답! +'+X.PTS.pred+'점':'😵 아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror">'+newsBar(n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?.id===f.id,false):'');
     }
@@ -132,7 +145,7 @@
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
   }
-  let newsKey,played='';
+  let newsKey,played='',revealedRound;
   function breaking(){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const d=document.createElement('div');d.className='breaking';d.innerHTML='<b>속보</b><span>달러 값이 움직였다!</span>';document.body.append(d);X.Snd.alarm();setTimeout(()=>d.remove(),2200);
@@ -142,6 +155,9 @@
     if(newsKey!==undefined&&k&&k!==newsKey)breaking();
     newsKey=k;state=s;
     const c=guest&&choice(players[myId()]),n=hist()[round()];
+    const rv=s.phase==='news'&&s.hist?.[s.round]?.revealed===true?s.round:0,mg=guest&&players[myId()]?.r?.[s.round]?.g;
+    if(rv&&rv!==revealedRound&&revealedRound!==undefined&&mg)(mg===s.hist[s.round].dir?X.Snd.win:X.Snd.lose)();
+    revealedRound=rv;
     const f=X.cById(s.focus),key=s.phase==='news'&&s.lives&&f?round()+'/'+f.id:'';
     if(key&&key!==played){
       played=key;const good=f.upGood===(n.dir==='up'),loud=teacher||c?.id===f.id,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -195,6 +211,8 @@
     if(e.target.id!=='entry'||!guest)return;e.preventDefault();const name=document.querySelector('#nm').value.trim();if(name.length<2)return;await store.setPlayer(myId(),{name,t:Date.now()});schedule()});
   document.addEventListener('click',async e=>{
     const c=e.target.closest('[data-card]'),action=e.target.closest('[data-action]')?.dataset.action;
+    const gb=e.target.closest('[data-guess]');
+    if(guest&&gb&&!busy&&phase()==='news'&&guessing(hist()[round()])&&!my()?.r?.[round()]?.g){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{g:gb.dataset.guess}}})}finally{busy=false;schedule()}return}
     if(guest&&c&&!busy&&phase()==='play'&&!choice(my())){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{c:Number(c.dataset.card)}}})}finally{busy=false;schedule()}return}
     if(action==='classes'&&teacher){
       dialog.innerHTML='<h2>반별 수업 기록</h2><div class="classList">'+Object.entries(classes()).map(([key,label])=>'<a class="control" href="?class='+encodeURIComponent(key)+'">'+esc(label)+'</a>').join('')+'</div><form id="newClass"><label>새 반 이름 <input name="label" required maxlength="28" placeholder="예: 3학년 1반"></label><button class="control">반 만들기</button></form>'+'<h3>'+esc(className())+' · 이전 수업</h3>'+archives().map((a,i)=>'<button class="control" data-history="'+i+'">'+esc(new Date(a.at).toLocaleString('ko-KR'))+' CSV</button>').join(' ')+button('close','닫기');dialog.showModal();return;
@@ -219,7 +237,7 @@
     if(action==='announce'&&phase()==='play'&&!hist()[round()]){
       const all=Object.keys(players).length,picked=Object.values(players).filter(p=>choice(p)).length;
       if(picked<all&&!confirm('아직 '+(all-picked)+'명이 인생을 고르지 않았어요. 발표하면 이 학생들은 이번 회차 0점입니다. 발표할까요?'))return;
-      busy=true;try{const dir=X.directionFor(round());const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,lives:false,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{}}}});X.Snd.ding()}finally{busy=false;schedule()}}
+      busy=true;try{const dir=X.directionFor(round());const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,lives:false,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{},revealed:false}}});X.Snd.ding()}finally{busy=false;schedule()}}
     const roleId=Number(e.target.closest('[data-role]')?.dataset.role);
     if(X.cById(roleId)){
       if(phase()==='compare')await store.setState({compareRole:roleId});
@@ -229,6 +247,7 @@
       }
       return;
     }
+    if(action==='reveal'&&phase()==='news'&&guessing(hist()[round()])){await store.setState({hist:{[round()]:{revealed:true}}});X.Snd.ding()}
     if(action==='closeLife'&&phase()==='news')await store.setState({focus:0});
     if(action==='lives'&&phase()==='news')await store.setState({lives:true,focus:0});
     if(action==='next'&&phase()==='news'&&!remaining()){

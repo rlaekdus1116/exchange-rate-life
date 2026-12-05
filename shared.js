@@ -106,9 +106,12 @@ window.EX = (function () {
     return cById(rr.c).upGood === (news.dir === 'up') ? 'win' : 'lose';
   }
   const rateOf = (_,news) => RATE[news.dir];
+  // 속보 보고 상승·하락 맞히기: 정답 공개 뒤 +100점
+  const guessScore = (rr,news) => news?.revealed === true && rr?.g && rr.g === news.dir ? PTS.pred : 0;
   function roundScore(rr,news,round) {
-    if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return 0;
-    return outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0;
+    const g = guessScore(rr,news);
+    if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return g;
+    return g + (outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0);
   }
   function total(p, hist) {
     let s = 0; for (let r = 1; r <= BONUS_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);

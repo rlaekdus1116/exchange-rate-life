@@ -76,6 +76,8 @@ window.Classroom = (() => {
             if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
               await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});
           }
+          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
+            await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});
           else if(existing&&state.phase==='play'&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
             await store.setPlayer(id,{r:{[r]:{c:p.r[r].c}}});
         }catch{/* Ignore malformed or stale messages. */}

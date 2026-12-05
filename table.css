@@ -124,3 +124,15 @@ body.doom .lifeBox{animation:shake .5s ease-in-out 2}
 @keyframes rain{to{transform:translateY(130vh)}}@keyframes sink{0%{opacity:0;transform:translate(-50%,-30px)}15%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,40px) rotate(-6deg)}}
 @keyframes doomFade{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
 .doomOverlay span{top:auto;bottom:6%}
+/* v17: 속보 보고 환율 상승·하락 맞히기 */
+.news.guess{text-align:center;padding:4vw 4vw 4.5vw!important}.news.guess h2{font-size:clamp(26px,4vw,60px)!important}
+.guessQ{text-align:center;font-size:clamp(22px,3vw,44px);margin:14px 0 10px}.guessQ small{display:block;font-size:.55em;color:#ffd66e}
+.guessBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.guessBtns button{border:0;border-radius:20px;padding:22px 10px;font:inherit;font-weight:900;font-size:clamp(24px,4.4vw,48px);color:#fff;cursor:pointer;box-shadow:0 6px 0 #0006;touch-action:manipulation}
+.guessBtns button:active{transform:translateY(4px);box-shadow:0 2px 0 #0006}
+.guessBtns .up{background:#d2344b}.guessBtns .down{background:#2f6fd0}
+.guessBtns small{display:block;font-size:.45em;font-weight:700;opacity:.9;margin-top:6px}
+.guessCount{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.guessCount p{margin:0;border-radius:14px;padding:12px;text-align:center;background:#173d3b;font-weight:800;font-size:clamp(18px,2vw,28px)}.guessCount b{display:block;font-size:2em}
+.guessCount .up{background:#5a1d28}.guessCount .down{background:#1c3d66}
+p.answer{text-align:center;font-weight:800;font-size:clamp(20px,2.6vw,36px);margin:14px 0;word-break:keep-all}p.answer.ok{color:#9ff0c4}p.answer.no{color:#ff9fae}
+@media(max-width:520px){.guessBtns{grid-template-columns:1fr}}
