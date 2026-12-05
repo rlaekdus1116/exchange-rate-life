@@ -26,25 +26,50 @@
     const count=s.round===X.BONUS_ROUND||s.hist?.[X.BONUS_ROUND]?X.BONUS_ROUND:X.ROUNDS;
     return Array.from({length:count},(_,i)=>i+1);
   }
+  const listening=()=>['news','compare'].includes(phase());
+  const chosenStudents=id=>Object.values(players).filter(p=>choice(p)?.id===id);
+  const opened=id=>Boolean(hist()[round()]?.opened?.[id]);
+  const remaining=()=>X.CHARS.filter(c=>chosenStudents(c.id).length&&!opened(c.id)).length;
+  function rolePicker(comparing=false){
+    const active=comparing?state.compareRole||4:state.focus;
+    return '<section class="rolePicker" aria-label="인생 고르기"><h3>'+(comparing?'어떤 인생을 비교할까?':'어떤 인생을 발표할까?')+'</h3><div>'+X.CHARS.map(c=>{
+      const count=chosenStudents(c.id).length;
+      const status=comparing?'':('<small>'+count+'명 · '+(opened(c.id)?'발표함':count?'발표 전':'건너뛰기 가능')+'</small>');
+      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'">'+esc(c.name)+status+'</button>';
+    }).join('')+'</div></section>';
+  }
+  function roundComparison(){
+    const c=X.cById(state.compareRole)||X.cById(4);
+    const panels=[1,2].map(r=>{
+      const dir=hist()[r]?.dir,rate=X.RATE[dir];
+      if(!rate)return '<article><h3>'+r+'회차</h3><p>환율 기록이 없어.</p></article>';
+      const amount=c.f(rate);
+      const cargo=c.id===4?'<div class="truck" aria-hidden="true"><span class="load">'+('<i></i>'.repeat(amount/100))+'</span><span class="cab"></span></div>':'';
+      return '<article><h3>'+r+'회차 · 달러가 '+(dir==='up'?'비싸졌어':'싸졌어')+'</h3><p>1달러 = '+X.comma(rate)+'원</p>'+cargo+'<strong>'+esc(c.fmt(amount))+'</strong><p>'+esc(c.report[dir])+'</p></article>';
+    }).join('');
+    return '<h2>같은 사람의 두 회차를 비교해 봐</h2>'+rolePicker(true)+'<h2>'+esc(c.name)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+'</h3><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 휴대폰 100대가 들어 있어.</p>':'')+button('third','3회차 시작');
+  }
   function endRoundControls(){
-    if(round()<X.ROUNDS)return button('next','다음 회차 시작');
+    const left=remaining();
+    if(left)return '<p>선택한 학생이 있는 인생 '+left+'개를 더 발표해 줘.</p>';
+    if(round()<X.ROUNDS)return button('next',round()===2?'두 회차 비교하기':'다음 회차 시작');
     return button('next','최종 순위 발표')+(round()===X.ROUNDS?button('bonus','한 판 더 · 보너스 4회차'):'');
   }
-  function spotlight(n,controls){
+  function spotlight(n){
     const i=state.focus||0, c=X.cById(i),rate=X.RATE[n.dir];
     const change=n.dir==='up'?'비싸졌어':'싸졌어';
-    const next=controls?(i<8?button('reveal',i?'다음 인생 공개':'첫 번째 인생 공개'):endRoundControls()):'';
-    if(!c)return '<div class="panel"><section class="news '+n.dir+'"><small>우리 반 환율 뉴스</small><h2>달러가 '+change+'!</h2><p>아까는 1달러를 살 때 1,000원을 냈어.<br>지금은 1달러를 살 때 '+X.comma(rate)+'원을 내.</p></section>'+next+'</div>';
-    const selected=Object.values(players).filter(p=>(p.r?.[round()]?.c??p.currentChoice)===c.id);
+    const picker=rolePicker(),next=endRoundControls();
+    if(!c)return '<div class="panel"><section class="news '+n.dir+'"><small>우리 반 환율 뉴스</small><h2>달러가 '+change+'!</h2><p>아까는 1달러를 살 때 1,000원을 냈어.<br>지금은 1달러를 살 때 '+X.comma(rate)+'원을 내.</p></section>'+picker+next+'</div>';
+    const selected=chosenStudents(c.id);
     const tags=selected.map(p=>'<strong>'+esc(p.name)+'</strong>').join('');
     const favorable=c.upGood===(n.dir==='up');
-    return '<section class="selectionBanner"><b>이 인생을 선택한 학생 · '+selected.length+'명</b><div>'+ (tags||'선택한 학생 없음')+'</div></section><section class="resultScene review"><img src="'+c.img+'" alt="'+title(c)+'"><div><small>'+i+' / 8 · '+round()+'회차</small><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><p class="rateLine">1달러 값이 1,000원에서 '+X.comma(rate)+'원으로 바뀌었어.</p><section class="comparison"><h3>'+esc(c.measure)+'</h3><div><p>바뀌기 전<strong>'+esc(c.fmt(c.f(X.BASE)))+'</strong></p><p>바뀐 뒤<strong>'+esc(c.fmt(c.f(rate)))+'</strong></p></div></section><p class="explain">'+esc(c.report[n.dir])+'</p><p class="award">'+(favorable?'이 역할을 고른 친구는 +'+X.roundScore({c:i},n,round())+'점':'이 역할을 고른 친구는 이번에 0점')+'</p><div class="toolbar">'+(controls&&i>1?button('previous','이전 인생'):'')+next+'</div></div></section>';
+    return picker+'<section class="selectionBanner"><b>이 인생을 선택한 학생 · '+selected.length+'명</b><div>'+ (tags||'선택한 학생 없음')+'</div></section><section class="resultScene review"><img src="'+c.img+'" alt="'+title(c)+'"><div><small>'+round()+'회차</small><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><p class="rateLine">1달러 값이 1,000원에서 '+X.comma(rate)+'원으로 바뀌었어.</p><section class="comparison"><h3>'+esc(c.measure)+'</h3><div><p>바뀌기 전<strong>'+esc(c.fmt(c.f(X.BASE)))+'</strong></p><p>바뀐 뒤<strong>'+esc(c.fmt(c.f(rate)))+'</strong></p></div></section><p class="explain">'+esc(c.report[n.dir])+'</p><p class="award">'+(favorable?'이 역할을 고른 친구는 +'+X.roundScore({c:i},n,round())+'점':'이 역할을 고른 친구는 이번에 0점')+'</p><div class="toolbar">'+next+'</div></div></section>';
   }
   function student(){
     if(!guest)return '<section class="stage"><h2>우리 반 수업에 들어가려면</h2><p>선생님 화면에 있는 QR을 찍어 줘.</p>'+deck(false)+'</section>';
     if(!my())return entry();
     const c=choice(my()),ph=phase(),total=X.balance(myId(),my(),state);
-    const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(ph==='news'?'발표를 듣는 시간':'누적 '+total+'점')+'</span>'+(guest&&ph!=='news'?button('donate','기부하기'):'')+'</header>';
+    const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'발표를 듣는 시간':'누적 '+total+'점')+'</span>'+(guest&&!listening()?button('donate','기부하기'):'')+'</header>';
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+fan()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+'</section>'}
     if(!c&&ph==='play')return header+'<section class="stage"><h2>당신의 인생을 선택하세요</h2><p>이번 회차에 살아 볼 사례 한 장을 골라.</p>'+deck(true)+'</section>';
@@ -52,14 +77,15 @@
   }
   function board(){
     const rows=standings();let rank=0,previous;
-    return '<aside class="scores"><h2>실시간 순위</h2><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
+    return '<aside class="scores"><h2>실시간 순위</h2><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li data-rank-id="'+esc(x.id)+'" data-score="'+x.score+'"><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
   }
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
     if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2><p>재입장 QR을 눌러 크게 보여 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
     else if(ph==='play')main='<h2>당신의 인생을 선택하세요</h2><p>'+picked+' / '+Object.keys(players).length+'명 선택 완료</p>'+button('announce','환율 결과 발표',busy)+deck(false);
-    else if(ph==='news'&&n)main=spotlight(n,true);
+    else if(ph==='news'&&n)main=spotlight(n);
+    else if(ph==='compare')main=roundComparison();
     else main='<div class="hosthero"><div><h2>최종 순위</h2><p>'+r+'회차까지 마쳤습니다.</p>'+button('reset','새 수업 시작')+'</div>'+fan()+'</div>';
     return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
@@ -67,9 +93,28 @@
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
   }
   function render(){
-    if(!teacher&&phase()==='news'&&dialog.open)dialog.close();
+    if(!teacher&&listening()&&dialog.open)dialog.close();
     const h=teacher?teacherView():'<nav class="studentFull">'+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</nav>'+student();
-    if(h!==last){const name=document.querySelector('#nm')?.value||'';app.innerHTML=h;last=h;if(name&&document.querySelector('#nm'))document.querySelector('#nm').value=name;}
+    if(h!==last){
+      const name=document.querySelector('#nm')?.value||'';
+      const before=new Map();
+      if(teacher&&phase()==='news'){
+        for(const row of app.querySelectorAll('[data-rank-id]'))before.set(row.dataset.rankId,{top:row.getBoundingClientRect().top,score:Number(row.dataset.score)});
+      }
+      app.innerHTML=h;last=h;
+      if(name&&document.querySelector('#nm'))document.querySelector('#nm').value=name;
+      for(const row of before.size?app.querySelectorAll('[data-rank-id]'):[]){
+        const old=before.get(row.dataset.rankId);
+        if(!old)continue;
+        const gain=Number(row.dataset.score)-old.score;
+        if(gain>0){
+          const badge=document.createElement('small');badge.className='rankGain';badge.textContent='+'+gain;
+          row.lastElementChild.prepend(badge);setTimeout(()=>badge.remove(),2200);
+        }
+        const dy=old.top-row.getBoundingClientRect().top;
+        if(dy&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate?.([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:550,easing:'ease-out'});
+      }
+    }
     if(teacher&&!document.querySelector('.qrsmall')){const b=document.createElement('button');b.className='qrsmall';b.dataset.action='qr';b.append(qr(100),'재입장 QR · 확대');document.body.append(b)}
   }
   const archives=()=>JSON.parse(localStorage.getItem('exlife.archive:'+classId)||'[]');
@@ -98,7 +143,7 @@
       dialog.innerHTML='<h2>반별 수업 기록</h2><div class="classList">'+Object.entries(classes()).map(([key,label])=>'<a class="control" href="?class='+encodeURIComponent(key)+'">'+esc(label)+'</a>').join('')+'</div><form id="newClass"><label>새 반 이름 <input name="label" required maxlength="28" placeholder="예: 3학년 1반"></label><button class="control">반 만들기</button></form>'+'<h3>'+esc(className())+' · 이전 수업</h3>'+archives().map((a,i)=>'<button class="control" data-history="'+i+'">'+esc(new Date(a.at).toLocaleString('ko-KR'))+' CSV</button>').join(' ')+button('close','닫기');dialog.showModal();return;
     }
     const past=e.target.closest('[data-history]');if(teacher&&past){const a=archives()[Number(past.dataset.history)];if(a)csv(a);return}
-    if(action==='donate'&&guest&&phase()!=='news'){
+    if(action==='donate'&&guest&&!listening()){
       const targets=standings().filter(x=>x.id!==myId()),balance=X.balance(myId(),my(),state);
       dialog.innerHTML='<h2>친구에게 점수 기부</h2><p>보유 '+balance+'점</p>'+(targets.length&&balance>0?'<form id="giftForm"><label>받는 친구 <select name="who">'+targets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.p.name)+'</option>').join('')+'</select></label><label>기부 점수 <input type="number" name="amount" min="1" max="'+balance+'" step="1" required value="'+Math.min(100,balance)+'"></label><button class="control">선택한 친구에게 보내기</button></form>':'<p>같은 반 친구와 기부할 점수가 있으면 보낼 수 있어.</p>')+button('close','닫기');dialog.showModal();return;
     }
@@ -115,12 +160,21 @@
     if(!teacher||busy)return;
     if(action==='start')await store.setState({phase:'play',round:1});
     if(action==='announce'&&phase()==='play'&&!hist()[round()]){busy=true;try{const dir=X.directionFor(round());const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{}}}});X.Snd.ding()}finally{busy=false;schedule()}}
-    if(action==='reveal'&&phase()==='news'&&(state.focus||0)<8){
-      const i=(state.focus||0)+1;await store.setState({focus:i,hist:{[round()]:{opened:{[i]:true}}}});X.Snd.flip();
+    const roleId=Number(e.target.closest('[data-role]')?.dataset.role);
+    if(X.cById(roleId)){
+      if(phase()==='compare')await store.setState({compareRole:roleId});
+      if(phase()==='news'&&state.focus!==roleId){
+        await store.setState({focus:roleId,hist:{[round()]:{opened:{[roleId]:true}}}});
+        X.Snd.flip();
+      }
+      return;
     }
-    if(action==='previous'&&phase()==='news'&&state.focus>1)await store.setState({focus:state.focus-1});
-    if(action==='next'&&phase()==='news'&&state.focus===8)await store.setState(round()<X.ROUNDS?{phase:'play',round:round()+1,focus:0}:{phase:'final'});
-    if(action==='bonus'&&phase()==='news'&&state.focus===8&&round()===X.ROUNDS)await store.setState({phase:'play',round:X.BONUS_ROUND,focus:0});
+    if(action==='next'&&phase()==='news'&&!remaining()){
+      if(round()===2)await store.setState({phase:'compare',compareRole:4});
+      else await store.setState(round()<X.ROUNDS?{phase:'play',round:round()+1,focus:0}:{phase:'final'});
+    }
+    if(action==='third'&&phase()==='compare'&&round()===2)await store.setState({phase:'play',round:3,focus:0});
+    if(action==='bonus'&&phase()==='news'&&!remaining()&&round()===X.ROUNDS)await store.setState({phase:'play',round:X.BONUS_ROUND,focus:0});
     if(action==='reset'&&(!teacher||confirm('이 수업을 반별 기록에 저장하고 새 수업을 시작할까요?'))){if(teacher&&Object.keys(players).length)localStorage.setItem('exlife.archive:'+classId,JSON.stringify([{at:Date.now(),state,players},...archives()]));await store.clearPlayers();await store.putState({phase:'lobby',round:1})}
   });
   document.addEventListener('fullscreenchange',schedule);
