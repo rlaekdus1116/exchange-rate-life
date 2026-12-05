@@ -98,3 +98,29 @@ p.ask{background:#f4e4bd;color:#193b37;border-radius:12px;padding:12px 16px;font
 .lifeBox .toolbar{justify-content:center;margin-top:12px}
 .life .sit{margin:0 0 10px;font-size:clamp(15px,1.5vw,22px);opacity:.9;word-break:keep-all}
 .connHint{margin-top:14px;background:#f4e4bd;color:#193b37;border-radius:12px;padding:12px 14px;font-weight:700;word-break:keep-all;line-height:1.5}
+/* v15: 결과 팝업 단순화 · 대박(축포)/망함(띠로리) */
+.lifePop .life{display:block;text-align:center;animation:none}
+.lifeBox{width:min(760px,100%);padding:clamp(16px,2.4vw,30px)}
+.lifePop.good .lifeBox{background:radial-gradient(circle at 50% 0,#2f8a5f,#0f3a2c 70%);border-color:#9ff0c4;box-shadow:0 0 60px #6fdca588,0 20px 80px #000a}
+.lifePop.bad .lifeBox{background:radial-gradient(circle at 50% 0,#3a3f4a,#16181d 75%);border-color:#6b7280;box-shadow:0 20px 80px #000c}
+.slimNews{margin:0 0 6px;font-weight:800;opacity:.85;font-size:clamp(14px,1.4vw,20px)}
+.verdictTop{font-weight:900;line-height:1.1;font-size:clamp(40px,7vw,96px);margin:4px 0 10px;animation:pop .6s ease-out both}
+.lifePop.good .verdictTop{color:#fff3b0;text-shadow:0 0 24px #ffd66e}.lifePop.bad .verdictTop{color:#c9ced8}
+.verdictTop b{display:block;font-size:.62em}.lifePop.good .verdictTop b{color:#9ff0c4}.lifePop.bad .verdictTop b{color:#ff8597}
+.lifeMain{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:center;text-align:left}
+.lifeMain img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}.lifePop.bad .lifeMain img{filter:grayscale(.9) brightness(.7)}
+.lifeMain h2{margin:0 0 8px;font-size:clamp(22px,2.8vw,40px)}
+.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 10px;font-size:clamp(20px,2.4vw,34px)}.flow span{opacity:.6;text-decoration:line-through}.flow i{font-style:normal;opacity:.7}
+.lifePop.good .flow b{color:#9ff0c4}.lifePop.bad .flow b{color:#ff8597}
+.lifePop .quote{background:none!important;padding:0;font-size:clamp(17px,1.9vw,26px);opacity:.95}
+.lifePop .mineBadge{display:inline-block;margin:0 0 10px}
+@media(max-width:700px),(orientation:portrait){.lifeMain{grid-template-columns:1fr;text-align:center}.flow{justify-content:center}}
+.confetto{position:fixed;width:10px;height:16px;border-radius:2px;z-index:1500;pointer-events:none}
+body.doom .lifeBox{animation:shake .5s ease-in-out 2}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-14px) rotate(-1deg)}40%{transform:translateX(12px) rotate(1deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.doomOverlay{position:fixed;inset:0;z-index:1500;pointer-events:none;background:radial-gradient(circle,transparent 30%,#000c 100%);animation:doomFade 3.2s ease forwards;overflow:hidden}
+.doomOverlay span{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-weight:900;font-size:clamp(40px,9vw,120px);color:#9aa3b2;text-shadow:0 4px 0 #000;animation:sink 3s ease-in forwards}
+.doomOverlay i{position:absolute;top:-20%;width:2px;height:18%;background:linear-gradient(transparent,#9fb4d8);animation:rain linear infinite}
+@keyframes rain{to{transform:translateY(130vh)}}@keyframes sink{0%{opacity:0;transform:translate(-50%,-30px)}15%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,40px) rotate(-6deg)}}
+@keyframes doomFade{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+.doomOverlay span{top:auto;bottom:6%}

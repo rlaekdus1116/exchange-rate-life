@@ -177,7 +177,26 @@ window.EX = (function () {
       lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, i * .14, .35, 'sawtooth', .1)); },
       ding() { tone(880, 0, .16, 'sine', .2); tone(1320, .11, .3, 'sine', .2); },
       bad() { tone(170, 0, .22, 'sawtooth', .13); },
-      drum() { for (let i = 0; i < 10; i++) tone(90 + i * 6, i * .09, .08, 'square', .08); }
+      drum() { for (let i = 0; i < 10; i++) tone(90 + i * 6, i * .09, .08, 'square', .08); },
+      // 축포 '펑' + 팡파레
+      fanfare() {
+        const a = ctx(); if (!a || !on) return;
+        const pop = t0 => { const n = a.sampleRate * .4, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; g.gain.value = .5; src.connect(g); g.connect(a.destination); src.start(a.currentTime + t0); };
+        pop(0); pop(.12);
+        const horn = (f, t0, len) => { const o = a.createOscillator(), f2 = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0; o.type = 'sawtooth'; o.frequency.value = f; f2.type = 'lowpass'; f2.frequency.value = 2400; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .03); g.gain.setValueAtTime(.16, t + len * .7); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(f2); f2.connect(g); g.connect(a.destination); o.start(t); o.stop(t + len + .05); };
+        [[392, .25, .14], [392, .4, .14], [392, .55, .14], [523, .7, .5], [659, 1.15, .18], [784, 1.35, .9]].forEach(([f, t, l]) => { horn(f, t, l); horn(f * 2, t, l); });
+      },
+      // 띠로리~ (빰 빰 빰 빠아암)
+      ttiroli() {
+        const a = ctx(); if (!a || !on) return;
+        [[311, 0, .42], [294, .45, .42], [277, .9, .42], [262, 1.35, 1.5]].forEach(([f, t0, len], i) => {
+          const o = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+          o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1500, t + .12); lp.frequency.linearRampToValueAtTime(600, t + len);
+          if (i === 3) { const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t + .25); lfo.stop(t + len); }
+          g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .05); g.gain.setValueAtTime(.2, t + len * .75); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+          o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t); o.stop(t + len + .05);
+        });
+      }
     };
   })();
 

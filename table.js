@@ -63,12 +63,26 @@
   }
   const newsBar=n=>'<div class="newsBar '+n.dir+'"><span class="tag">속보</span><b>'+esc(newsOf(n).t)+'</b><em>'+rateText(n)+'</em></div>';
   function lifeView(c,n,mine){
-    const rate=X.RATE[n.dir],favorable=c.upGood===(n.dir==='up'),pts=X.roundScore({c:c.id},n,round());
-    return '<section class="life '+(favorable?'good':'bad')+'">'+(mine?'<p class="mineBadge">⭐ 내가 고른 인생!</p>':'')+'<img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p class="sit">'+esc(c.sit)+'</p><div class="kvs"><p>'+esc(c.measure)+' · 전<b>'+esc(c.fmt(c.f(X.BASE)))+'</b></p><p>후<b>'+esc(c.fmt(c.f(rate)))+'</b></p></div><p class="verdictBig">'+(favorable?'😄 웃는다! +'+pts+'점':'😭 운다… 0점')+'</p><p class="quote '+(favorable?'good':'bad')+'">'+esc(favorable?c.win:c.lose)+'</p></div></section>';
+    const rate=X.RATE[n.dir],good=c.upGood===(n.dir==='up'),pts=X.roundScore({c:c.id},n,round());
+    return '<section class="life '+(good?'good':'bad')+'"><p class="slimNews">속보 · 1달러 '+X.comma(X.BASE)+'원 → '+X.comma(rate)+'원 '+(n.dir==='up'?'⬆':'⬇')+'</p><div class="verdictTop">'+(good?'🎉 대박! <b>+'+pts+'점</b>':'💀 망했다… <b>0점</b>')+'</div>'+(mine?'<p class="mineBadge">⭐ 내 인생!</p>':'')+'<div class="lifeMain"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p class="flow"><span>'+esc(c.fmt(c.f(X.BASE)))+'</span><i>→</i><b>'+esc(c.fmt(c.f(rate)))+'</b></p><p class="quote">“'+esc(good?c.win:c.lose)+'”</p></div></div></section>';
   }
   function lifePop(c,n,mine,host){
-    const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join('');
-    return '<div class="lifePop" role="dialog" aria-modal="true"><div class="lifeBox">'+newsBar(n)+lifeView(c,n,mine)+(who?'<p class="who">고른 친구 · '+who+'</p>':'')+(host?'<div class="toolbar">'+button('closeLife','닫기 ✕')+'</div>':'')+'</div></div>';
+    const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(''),good=c.upGood===(n.dir==='up');
+    return '<div class="lifePop '+(good?'good':'bad')+'" role="dialog" aria-modal="true"><div class="lifeBox">'+lifeView(c,n,mine)+(who?'<p class="who">고른 친구 '+who+'</p>':'')+(host?'<div class="toolbar">'+button('closeLife','닫기 ✕')+'</div>':'')+'</div></div>';
+  }
+  function confetti(){
+    const colors=['#ffd66e','#ff7aa2','#7fe3ff','#9ff0c4','#c9a6ff','#ff9f5a'],W=innerWidth,H=innerHeight;
+    for(let i=0;i<140;i++){
+      const d=document.createElement('i'),left=i%2===0;d.className='confetto';d.style.background=colors[i%colors.length];
+      d.style.left=(left?-10:W+10)+'px';d.style.top=(H*.85)+'px';document.body.append(d);
+      const dx=(left?1:-1)*(W*(.15+Math.random()*.55)),up=H*(.45+Math.random()*.5),rot=Math.random()*1080;
+      d.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+dx+'px,'+(-up)+'px) rotate('+rot/2+'deg)',offset:.35},{transform:'translate('+(dx*1.25)+'px,'+(H*.3)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:2600+Math.random()*1400,easing:'cubic-bezier(.15,.7,.4,1)',fill:'forwards'}).onfinish=()=>d.remove();
+    }
+  }
+  function doom(){
+    document.body.classList.add('doom');
+    const o=document.createElement('div');o.className='doomOverlay';o.innerHTML='<span>띠로리~</span>'+Array.from({length:40},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(.6+Math.random()*.5)+'s"></i>').join('');
+    document.body.append(o);setTimeout(()=>{o.remove();document.body.classList.remove('doom')},3200);
   }
   function spotlight(n){
     const c=X.cById(state.focus||0);
@@ -128,8 +142,11 @@
     if(newsKey!==undefined&&k&&k!==newsKey)breaking();
     newsKey=k;state=s;
     const c=guest&&choice(players[myId()]),n=hist()[round()];
-    const key=c&&phase()==='news'&&s.lives&&s.focus===c.id?round()+'/'+c.id:'';
-    if(key&&key!==played&&played!==undefined){played=key;(c.upGood===(n.dir==='up')?X.Snd.win:X.Snd.lose)()}
+    const f=X.cById(s.focus),key=s.phase==='news'&&s.lives&&f?round()+'/'+f.id:'';
+    if(key&&key!==played){
+      played=key;const good=f.upGood===(n.dir==='up'),loud=teacher||c?.id===f.id,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(good){if(!still)confetti();if(loud)X.Snd.fanfare()}else{if(!still)doom();if(loud)X.Snd.ttiroli()}
+    }
     schedule();
   }
   function render(){
