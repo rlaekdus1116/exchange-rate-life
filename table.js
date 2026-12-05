@@ -3,7 +3,7 @@
   const app=document.querySelector('#app'),dialog=document.querySelector('#dialog'),esc=X.esc;
   const expanded=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('expanded'));
   const title=c=>esc(c.label||c.name),fan=()=>'<div class="fan" aria-hidden="true">'+Array.from({length:17},(_,i)=>'<i style="--i:'+i+';--angle:'+((i-8)*4.7)+'deg"></i>').join('')+'</div>';
-  let store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
+  const t0=Date.now();let store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
   const standings=()=>Object.entries(players).map(([id,p])=>({id,p,score:p.score??X.balance(id,p,state)})).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
   const classes=()=>{try{return JSON.parse(localStorage.getItem('exlife.classes')||'null')||{default:'기본 반'}}catch{return {default:'기본 반'}}};
@@ -19,7 +19,7 @@
   }
   const deck=active=>'<div class="spread cases">'+X.CHARS.map(c=>card(c,active)).join('')+'</div>';
   function entry(){
-    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected?'disabled':'')+'>'+(connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form></div>'+fan()+'</section>';
+    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected?'disabled':'')+'>'+(connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
   }
   function waiting(text) {
     return '<section class="waiting"><img src="img/tarot.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
