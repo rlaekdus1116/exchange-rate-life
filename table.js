@@ -11,7 +11,22 @@
   const newsOf=n=>(X.NEWS[n?.dir]||[])[n?.idx]||{t:'달러 값이 움직였다!',why:''};
   const classId=new URLSearchParams(location.search).get('class')||'default';
   const className=()=>classes()[classId]||'기본 반';
-  const button=(action,label,off=false)=>'<button class="control" data-action="'+action+'" '+(off?'disabled':'')+'>'+label+'</button>';
+  const glyphs={
+    start:'M6 3l12 7-12 7z',fullscreen:'M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5',
+    classes:'M2 4h6l2 2h8v10H2z',export:'M10 2v10m-4-4 4 4 4-4M3 14v3h14v-3',
+    bgm:'M8 14V5l8-2v10m-8 1c0 3-5 4-5 1s5-4 5-1m8-1c0 3-5 4-5 1s5-4 5-1',
+    donate:'M2 11l5-2 4 1h3q2 0 1 2l-4 1m-8 0 5 3h5l5-5',
+    close:'M4 4l12 12M16 4 4 16',next:'M3 10h13m-6-6 6 6-6 6',
+    book:'M2 4q4-2 8 1 4-3 8-1v12q-4-2-8 0-4-2-8 0zM10 5v11',
+    factory:'M2 17V8l5 2V7l5 3V4h3l2 13z',
+    stock:'M2 3v14h16M5 13l4-4 3 2 5-6',phone:'M6 2h8q1 0 1 2v12q0 2-1 2H6q-1 0-1-2V4q0-2 1-2zM9 15h2',
+    bank:'M2 7l8-5 8 5zM3 17h14M5 9v6m5-6v6m5-6v6',
+    ship:'M2 12l8 2 8-2-3 5H6zM5 12V7h10v5M10 7V3',code:'M6 6l-4 4 4 4m8-8 4 4-4 4m-3-11-2 14',
+    globe:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0zM2 10h16M10 2q-7 8 0 16 7-8 0-16'
+  };
+  const roleGlyph=['book','factory','stock','phone','bank','ship','code','globe'];
+  const icon=k=>'<svg class="engraving" aria-hidden="true" viewBox="0 0 20 20"><path d="'+glyphs[k]+'"/></svg>';
+  const button=(action,label,off=false)=>'<button class="control" data-action="'+action+'" '+(off?'disabled':'')+'>'+(glyphs[action]?icon(action):'')+label+'</button>';
   // 인생 고르기 제한 시간: 교사가 언제든 멈추거나 바로 마감할 수 있다.
   const PICK_MS=90000;
   const now=()=>(store?.clock||Date.now)();
@@ -22,14 +37,14 @@
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(store)render()})}}
   function card(c,active){
     const tag=active?'button':'article';
-    return '<'+tag+' class="case" style="--i:'+(c.id-1)+';--dx:'+((4-c.id)*12)+'vw" '+(active?'data-card="'+c.id+'"':'')+'><img src="'+c.img+'" alt=""><span><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
+    return '<'+tag+' class="case" style="--i:'+(c.id-1)+';--dx:'+((4-c.id)*12)+'vw" '+(active?'data-card="'+c.id+'"':'')+'><i class="cardSeal" aria-hidden="true">'+icon(roleGlyph[c.id-1])+'</i><img src="'+c.img+'" alt=""><span><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
   }
   const deck=active=>'<div class="spread cases">'+X.CHARS.map(c=>card(c,active)).join('')+'</div>';
   function entry(){
     return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img src="img/tarot.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
+    return '<section class="waiting"><img src="img/celestial-back.svg" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
   }
   function playedRounds(s){
     const count=s.round===X.BONUS_ROUND||s.hist?.[X.BONUS_ROUND]?X.BONUS_ROUND:X.ROUNDS;
@@ -44,7 +59,7 @@
     return '<section class="rolePicker" aria-label="인생 고르기"><h3>'+(comparing?'어떤 인생을 비교할까?':'어떤 인생을 발표할까?')+'</h3><div>'+X.CHARS.map(c=>{
       const count=chosenStudents(c.id).length;
       const status=comparing?'':('<small>'+count+'명 · '+(opened(c.id)?'발표함':count?'발표 전':'건너뛰기 가능')+'</small>');
-      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'">'+title(c)+status+'</button>';
+      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'">'+icon(roleGlyph[c.id-1])+title(c)+status+'</button>';
     }).join('')+'</div></section>';
   }
   function roundComparison(){
@@ -154,7 +169,7 @@
   }
   function board(){
     const rows=standings();let rank=0,previous;
-    return '<aside class="scores"><h2>실시간 순위</h2><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li data-rank-id="'+esc(x.id)+'" data-score="'+x.score+'"><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
+    return '<aside class="scores"><h2>실시간 순위</h2><div class="scoreCount">참여 학생 <b>'+rows.length+'명</b></div><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li data-rank-id="'+esc(x.id)+'" data-score="'+x.score+'"><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
   }
   function rule(){
     const li=list=>list.map(c=>'<li><img src="'+c.img+'" alt="">'+title(c)+'</li>').join('');
@@ -167,7 +182,7 @@
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
-    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2><p>재입장 QR을 눌러 크게 보여 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
+    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생들이 QR로 들어오면<br>첫 번째 인생을 펼쳐 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
     else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
@@ -325,3 +340,4 @@
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wantFull&&!fsNow())goFull()},true);
   try{store=await X.makeStore(ok=>{connected=ok;schedule()},teacher);store.onState(onState);store.onPlayers(a=>{players=a;onState(state)});render()}catch{app.textContent='수업을 열지 못했어. 같은 브라우저에서 재입장 QR을 다시 열어 줘.'}
 })();
+
