@@ -3,7 +3,7 @@ html,body{min-height:100%;background:#071d20;color:var(--ink)}
 body{background:radial-gradient(ellipse at 50% 36%,#24605a 0,#123c39 38%,#061b20 84%);background-attachment:fixed}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% 130%,transparent 0 78px,#d6b97612 79px 80px,transparent 81px 102px)}
 #app,.wrap{position:relative}.wrap{max-width:none;width:min(100%,1740px);padding:clamp(12px,2vw,32px);margin:auto}
-h1,h2,h3,.big,.jua,.hero{font-family:Georgia,'Batang','Noto Serif KR',serif;font-weight:700;letter-spacing:-.045em}
+h1,h2,h3,.big,.jua,.hero{font-family:Georgia,'Batang','Noto Serif KR',serif;font-weight:700;letter-spacing:-.02em}
 .card{border:1px solid #ccad704a;background:linear-gradient(135deg,#204643,#102e30);box-shadow:0 12px 38px #0013124d}
 .top{background:#0c2628;color:#f3e6c6;border-color:#b9976159}.card a,.note a{color:#f4ca80}
 .card button.opt{color:var(--ink);background:#163b3c}.card button.opt.on{background:#f2ddb0;color:#17312c;border-color:#d2a644}.sit,html.fate .sit{background:#eeddbb;color:#24332e}
@@ -143,3 +143,22 @@ p.answer{text-align:center;font-weight:800;font-size:clamp(20px,2.6vw,36px);marg
 .pickClock.paused{opacity:.75}
 @keyframes pickPulse{50%{transform:scale(1.06)}}
 .pickControls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+/* 글꼴: 제목 함렛(세리프, 신비로운 느낌) + 본문 IBM Plex Sans KR. 한국어는 자간을 아주 살짝만 좁히고 낱말 단위로 줄바꿈 */
+html,body,button,input,select,textarea{font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+body{letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;line-height:1.55}
+h1,h2,h3,.big,.jua,.hero,.rateBig,.breaking b,.rate,.score,.pickClock,.stat,.news .head{font-family:'Hahmlet','Batang',serif;letter-spacing:-.02em;line-height:1.25}
+h1,h2,.big,.hero{font-weight:800}h3{font-weight:700}
+.lifeMain .brief{font-size:clamp(16px,1.7vw,26px);margin:4px 0 10px;color:#f5e6c0}.lifeMain .flowLabel{margin:0;font-size:clamp(13px,1.2vw,18px);color:#d9c58f}
+.case .caseBrief{display:block;font-weight:400;font-size:clamp(11px,1vw,14px);line-height:1.35;margin-top:3px;opacity:.92}
+/* 짝짓기 */
+.sortBoard h2,.sortMine h2{margin:6px 0}.sortBoard>p,.sortMine>p{margin:4px 0 12px}
+.sortGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;text-align:left}
+.sortRow{display:grid;grid-template-columns:56px 1fr;gap:6px 10px;align-items:center;background:#133739;border:1px solid #41605a;border-radius:12px;padding:8px}
+.sortRow img{width:56px;height:56px;object-fit:cover;border-radius:8px;grid-row:span 2}
+.sortRow b{display:block;font-size:15px}.sortRow small{display:block;font-size:12.5px;line-height:1.35;color:#d9cfae}
+.sortRow>p{grid-column:2;margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.sortPick button{flex:1;padding:8px 6px;border-radius:9px;border:2px solid #41605a;background:#0b2a2b;color:#f9edcd;font-weight:700}
+.sortPick button[aria-pressed=true]:first-child{background:#2f8f5b;border-color:#7fe08a}.sortPick button[aria-pressed=true]:last-child{background:#9b2d3c;border-color:#ff8a9a}
+.sortVotes span{padding:3px 8px;border-radius:8px;background:#0b2a2b;font-size:13px}.sortVotes .ans{outline:3px solid #ffd66e;background:#3d3410;font-weight:700}
+.sortMark{font-weight:700}.sortMark.ok{color:#9ff0c4}.sortMark.no{color:#ff9aa8}
+.sortMine .btn{max-width:420px;margin:14px auto 0}

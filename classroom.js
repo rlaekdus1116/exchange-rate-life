@@ -89,6 +89,10 @@ window.Classroom = (() => {
           }
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
             await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});
+          else if(existing&&state.phase==='news'&&state.hist?.[r]?.sort==='open'&&!existing.r?.[r]?.s&&p?.r?.[r]?.s&&typeof p.r[r].s==='object'){
+            const pick={};for(const c of EX.CHARS){const v=p.r[r].s[c.id];if(v==='good'||v==='bad')pick[c.id]=v}
+            if(Object.keys(pick).length)await store.setPlayer(id,{r:{[r]:{s:pick}}});
+          }
           else if(existing&&state.phase==='play'&&!state.pick?.done&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
             await store.setPlayer(id,{r:{[r]:{c:p.r[r].c}}});
         }catch{/* Ignore malformed or stale messages. */}
