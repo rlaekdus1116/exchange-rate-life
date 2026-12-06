@@ -92,7 +92,7 @@
   const newsBar=n=>'<div class="newsBar '+n.dir+'"><span class="tag">속보</span><b>'+esc(newsOf(n).t)+'</b><em>'+rateText(n)+'</em></div>';
   function lifeView(c,n,mine){
     const rate=X.RATE[n.dir],good=c.upGood===(n.dir==='up'),pts=X.roundScore({c:c.id},n,round());
-    return '<section class="life '+(good?'good':'bad')+'"><p class="slimNews">속보 · 1달러 '+X.comma(X.BASE)+'원 → '+X.comma(rate)+'원 '+(n.dir==='up'?'▲':'▼')+'</p><div class="verdictTop">'+(good?'대박! <b>+'+pts+'점</b>':'망했다… <b>0점</b>')+'</div>'+(mine?'<p class="mineBadge">내 인생!</p>':'')+'<div class="lifeMain"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p class="brief">'+esc(X.storyOf(c,round()).brief)+'</p><p class="flowLabel">'+esc(c.what)+'</p><p class="flow"><span>'+esc(c.fmt(c.f(X.BASE)))+'</span><i>→</i><b>'+esc(c.fmt(c.f(rate)))+'</b></p><p class="quote">“'+esc(good?X.storyOf(c,round()).win:X.storyOf(c,round()).lose)+'”</p></div></div></section>';
+    return '<section class="life '+(good?'good':'bad')+'"><p class="slimNews">속보 · 1달러 '+X.comma(X.BASE)+'원 → '+X.comma(rate)+'원 '+(n.dir==='up'?'▲':'▼')+'</p><div class="verdictTop">'+(good?'대박! <b>+'+pts+'점</b>':'망했다… <b>0점</b>')+'</div>'+(mine?'<p class="mineBadge">내 인생!</p>':'')+'<div class="lifeMain"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p class="brief">'+esc(X.storyOf(c,round()).brief)+'</p><p class="flowLabel">'+esc(X.storyOf(c,round()).what)+'</p><p class="flow"><span>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</span><i>→</i><b>'+esc(c.fmt(X.storyOf(c,round()).value(rate)))+'</b></p><p class="quote">“'+esc(good?X.storyOf(c,round()).win:X.storyOf(c,round()).lose)+'”</p></div></div></section>';
   }
   function lifePop(c,n,mine,host){
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(''),good=c.upGood===(n.dir==='up');
@@ -184,7 +184,7 @@
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror">'+newsBar(n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?.id===f.id,false):'');
     }
-    if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p><b>'+title(c)+'</b><br>'+esc(c.measure)+' · 지금 '+esc(c.fmt(c.f(X.BASE)))+'</p><p>앞 화면을 봐 줘. 선생님이 한 사람씩 열어 줄 거야.</p></section>';
+    if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p><b>'+title(c)+'</b><br>'+esc(X.storyOf(c,round()).what)+' · 지금 '+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</p><p>앞 화면을 봐 줘. 선생님이 한 사람씩 열어 줄 거야.</p></section>';
     return header+waiting('선생님이 발표하고 있어');
   }
   function board(){
