@@ -5,7 +5,8 @@ window.EX = (function () {
   const BASE = 1000;                 // 시작 환율: 1달러 = 1,000원
   const RATE = { up: 2000, down: 500 };
   const ROUNDS = 3;                  // 3회차는 '운명의 속보' (점수 2배)
-  const BONUS_ROUND = ROUNDS + 1;
+  const BONUS_ROUND = ROUNDS + 1;  // 4회차부터는 '빠른 판'(인생을 한 번에 공개)
+  const LAST_ROUND = ROUNDS + 2;
   // 모든 회차 무작위. (예전: 1회차 무조건 상승·2회차 무조건 하락 → 먼저 한 반이 소문내면 다음 반은 정답을 알고 고름)
   // 두 방향 비교는 2회차 뒤 비교 화면이 실제 결과와 상관없이 '오르면/내리면'을 나란히 보여 준다.
   // 속보 방향: 3회차 안에 상승·하락이 둘 다 나오되 번갈아 나오지 않게(예: 상승→하락→하락) — 학생이 다음 방향을 예측하지 못하게
@@ -123,13 +124,13 @@ window.EX = (function () {
     return g + (outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0);
   }
   function total(p, hist) {
-    let s = 0; for (let r = 1; r <= BONUS_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
+    let s = 0; for (let r = 1; r <= LAST_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
     return s;
   }
   function balance(id,p,state){
     return total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
   }
-  const wins = (p, hist) => { let n = 0; for (let r = 1; r <= BONUS_ROUND; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
+  const wins = (p, hist) => { let n = 0; for (let r = 1; r <= LAST_ROUND; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
 
   /* 계산 문제 보기 4개 (학생마다 순서는 다르지만 다시 열어도 같은 순서) */
   function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
@@ -244,7 +245,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();

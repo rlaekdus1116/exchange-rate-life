@@ -47,7 +47,7 @@
     return '<section class="waiting"><img src="img/celestial-back.svg" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
   }
   function playedRounds(s){
-    const count=s.round===X.BONUS_ROUND||s.hist?.[X.BONUS_ROUND]?X.BONUS_ROUND:X.ROUNDS;
+    let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
     return Array.from({length:count},(_,i)=>i+1);
   }
   const listening=()=>['news','compare'].includes(phase());
@@ -78,7 +78,7 @@
     if(!n?.sort)return button('sortOpen','짝짓기 · 누가 웃고 누가 울었을까?');
     if(n.sort==='open'){const all=Object.values(players),done=all.filter(p=>p.r?.[round()]?.s).length;return '<p>'+done+' / '+all.length+'명 제출</p>'+button('sortShow','정답 공개')}
     if(round()<X.ROUNDS)return button('next',round()===2?'두 회차 비교하기':'다음 회차 시작');
-    return button('next','최종 순위 발표')+(round()===X.ROUNDS?button('bonus','한 판 더 · 보너스 4회차'):'');
+    return button('next','최종 순위 발표')+(round()<X.LAST_ROUND?button('bonus','한 판 더 · 빠른 판 '+(round()+1)+'회차'):'');
   }
   const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'▲ 달러 비싸짐':'▼ 달러 싸짐');
   function answerLine(n){
@@ -116,33 +116,52 @@
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
   function guessHead(n){return fate(round())+'<section class="news guess"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 +'+X.PTS.pred+'점</small></h3>'}
   // 짝짓기: 8개 인생을 이번 속보에 '웃는 쪽 / 우는 쪽'으로 나누기
-  let sortDraft={},sortRound=0;
-  const sortRow=(c,inner)=>'<article class="sortRow"><img src="'+c.img+'" alt=""><div><b>'+title(c)+'</b><small>'+esc(X.storyOf(c,round()).brief)+'</small></div>'+inner+'</article>';
+  // 짝짓기: '대박' 상자와 '망함' 상자에 인생 카드를 끌어다 넣기(카드를 누르고 상자를 눌러도 됨)
+  let sortDraft={},sortRound=0,sortSel=0;
+  const LABEL={good:'대박',bad:'망함'};
+  const chip=(c,extra='',attrs='')=>'<div class="sortCard'+extra+'" data-sortcard="'+c.id+'" '+attrs+'><img src="'+c.img+'" alt="" draggable="false"><b>'+title(c)+'</b></div>';
+  const box=(k,inner,note='')=>'<section class="sortBox '+k+'" data-sortbox="'+k+'"><h3>'+LABEL[k]+'</h3>'+note+'<div class="sortCards">'+inner+'</div></section>';
   function sortBoard(n){
-    const all=Object.values(players),shown=n.sort==='shown';
-    return '<section class="sortBoard"><h2>짝짓기 · 이번 속보에 누가 웃고 누가 울었을까?</h2><p>'+rateText(n)+'</p><div class="sortGrid">'+X.CHARS.map(c=>{
-      const good=all.filter(p=>p.r?.[round()]?.s?.[c.id]==='good').length,bad=all.filter(p=>p.r?.[round()]?.s?.[c.id]==='bad').length,ans=X.sortAnswer(c,n);
-      return sortRow(c,'<p class="sortVotes"><span class="g'+(shown&&ans==='good'?' ans':'')+'">웃음 '+good+'</span><span class="b'+(shown&&ans==='bad'?' ans':'')+'">울음 '+bad+'</span></p>');
-    }).join('')+'</div></section>';
+    const all=Object.values(players),shown=n.sort==='shown',r=round();
+    const right=c=>all.filter(p=>p.r?.[r]?.s?.[c.id]===X.sortAnswer(c,n)).length;
+    const votes=c=>'<small class="vote">대박 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='good').length+' · 망함 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='bad').length+'</small>';
+    if(shown){
+      const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>chip(c,'',' title=""').replace('</b></div>','</b><small class="vote">맞힌 친구 '+right(c)+' / '+all.length+'</small></div>')).join('');
+      return '<section class="sortStage"><h2>짝짓기 정답</h2><p>'+rateText(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>';
+    }
+    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><p>'+rateText(n)+'</p><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+X.CHARS.map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
   }
   function studentSort(n){
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
-    if(sortRound!==round()){sortRound=round();sortDraft={}}
+    if(sortRound!==round()){sortRound=round();sortDraft={};sortSel=0}
     if(shown&&mine){const right=X.CHARS.filter(c=>mine[c.id]===X.sortAnswer(c,n)).length;
-      return '<section class="panel mirror sortMine"><h2>짝짓기 결과 · '+right+' / 8 맞힘 <small>+'+right*X.PTS.sort+'점</small></h2><div class="sortGrid">'+X.CHARS.map(c=>{const ok=mine[c.id]===X.sortAnswer(c,n);return sortRow(c,'<p class="sortMark '+(ok?'ok':'no')+'">'+(ok?'정답':'오답')+' '+(X.sortAnswer(c,n)==='good'?'웃는 쪽':'우는 쪽')+'</p>')}).join('')+'</div></section>'}
+      const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{const ok=mine[c.id]===k;return chip(c,ok?' ok':' no').replace('</b></div>','</b><small class="vote">'+(ok?'맞힘':'내 답: '+(LABEL[mine[c.id]]||'없음'))+'</small></div>')}).join('');
+      return '<section class="sortStage mine"><h2>'+right+' / 8 맞힘 <small>+'+right*X.PTS.sort+'점</small></h2><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
     if(shown)return '<section class="panel mirror"><h2>정답이 공개됐어! 앞 화면을 봐 줘.</h2></section>';
     if(mine)return '<section class="panel mirror"><h2>제출 완료!</h2><p>선생님이 정답을 공개할 때까지 기다려.</p></section>';
-    const count=Object.keys(sortDraft).length;
-    return '<section class="panel mirror sortMine"><h2>짝짓기</h2><p>'+rateText(n)+'<br>이번 속보에 <b>웃는 쪽</b>과 <b>우는 쪽</b>을 골라 줘. 맞힐 때마다 +'+X.PTS.sort+'점!</p><div class="sortGrid">'+X.CHARS.map(c=>sortRow(c,'<p class="sortPick"><button type="button" data-sortpick="'+c.id+':good" aria-pressed="'+(sortDraft[c.id]==='good')+'">웃음</button><button type="button" data-sortpick="'+c.id+':bad" aria-pressed="'+(sortDraft[c.id]==='bad')+'">울음</button></p>')).join('')+'</div><button class="btn" data-sortsend '+(count<8?'disabled':'')+'>'+(count<8?(8-count)+'개 더 골라 줘':'제출하기')+'</button></section>';
+    const left=X.CHARS.filter(c=>!sortDraft[c.id]);
+    const inBox=k=>X.CHARS.filter(c=>sortDraft[c.id]===k).map(c=>chip(c,sortSel===c.id?' sel':'')).join('');
+    return '<section class="sortStage mine"><h2>짝짓기</h2><p>'+rateText(n)+'<br>카드를 <b>대박</b>·<b>망함</b> 상자로 끌어다 놓아. (카드를 누르고 상자를 눌러도 돼) 맞힐 때마다 +'+X.PTS.sort+'점</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div>'+(left.length?'<div class="sortPool" data-sortbox="pool">'+left.map(c=>chip(c,sortSel===c.id?' sel':'')).join('')+'</div>':'')+'<button class="btn" data-sortsend '+(left.length?'disabled':'')+'>'+(left.length?left.length+'장 더 넣어 줘':'제출하기')+'</button></section>';
+  }
+  // 빠른 판: 인생을 하나씩 열지 않고 결과를 한 번에. 교사 화면엔 반 전체, 학생 화면엔 내 결과만
+  function quickBoard(n){
+    const side=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{const who=chosenStudents(c.id).map(p=>esc(p.name));return '<div class="sortCard"><img src="'+c.img+'" alt=""><b>'+title(c)+'</b><small class="vote">'+(who.length?who.join(', '):'고른 친구 없음')+'</small></div>'}).join('');
+    return '<section class="sortStage"><h2>'+round()+'회차 결과 한눈에 보기</h2><div class="sortBoxes">'+box('good',side('good'))+box('bad',side('bad'))+'</div></section>';
+  }
+  function quickMine(n,c){
+    if(!c)return '<section class="panel mirror quickMine"><h2>이번 회차는 구경했어</h2><p>다음 판에 꼭 골라!</p></section>';
+    const good=X.sortAnswer(c,n)==='good',pts=X.roundScore({c:c.id},n,round());
+    return '<section class="panel mirror quickMine '+(good?'good':'bad')+'"><p class="slimNews">'+rateText(n)+'</p><h2 class="quickVerdict">'+(good?'대박':'망함')+'</h2><div class="sortCard"><img src="'+c.img+'" alt=""><b>'+title(c)+'</b></div><p class="quickPts">'+(good?'+'+pts+'점':'0점')+'</p></section>';
   }
   function spotlight(n){
+    if(n.quick&&state.lives)return newsBar(n)+quickBoard(n)+'<div class="toolbar">'+endRoundControls()+'</div>';
     if(n.sort)return newsBar(n)+sortBoard(n)+'<div class="toolbar">'+endRoundControls()+'</div>';
     if(guessing(n)){
       const all=Object.values(players),up=all.filter(p=>p.r?.[round()]?.g==='up').length,down=all.filter(p=>p.r?.[round()]?.g==='down').length;
       return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="up">▲ 상승<b>'+up+'</b></p><p class="down">▼ 하락<b>'+down+'</b></p><p>아직<b>'+(all.length-up-down)+'</b></p></div><div class="toolbar">'+button('reveal','정답 공개')+'</div></div>';
     }
     const c=X.cById(state.focus||0);
-    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+'<div class="toolbar">'+button('lives','인생 살펴보기 →')+'</div></div>';
+    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+'<div class="toolbar">'+(round()>X.ROUNDS?button('quickAll','결과 한 번에 보기'):button('lives','인생 살펴보기 →'))+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
     return newsBar(n)+picker+'<p class="ask">누구 인생을 열어 볼까?</p>'+next+(c?lifePop(c,n,false,true):'');
   }
@@ -150,7 +169,7 @@
     if(!guest)return '<section class="stage"><h2>우리 반 수업에 들어가려면</h2><p>선생님 화면에 있는 QR을 찍어 줘.</p>'+deck(false)+'</section>';
     if(!my())return entry();
     const c=choice(my()),ph=phase(),total=X.balance(myId(),my(),state);
-    const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'발표를 듣는 시간':'누적 '+total+'점')+'</span>'+(guest&&!listening()?button('donate','기부하기'):'')+'</header>';
+    const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'':'누적 '+total+'점')+'</span>'+(guest&&!listening()?button('donate','기부하기'):'')+'</header>';
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+fan()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
     if(!c&&ph==='play'&&state.pick?.done)return header+'<section class="stage">'+pickClock()+'<h2>고르는 시간이 끝났어</h2><p>이번 회차는 구경하면서 친구들 인생을 같이 보자. 다음 회차에는 꼭 골라!</p></section>';
@@ -159,6 +178,7 @@
     if(ph==='news'&&n){
       const g=my().r?.[round()]?.g;
       if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ▲':'하락 ▼')+'</b><br>선생님이 정답을 공개할 때까지 기다려!</p>':guessBtns)+'</section>';
+      if(n.quick)return header+quickMine(n,c);
       if(n.sort)return header+studentSort(n);
       if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답! +'+X.PTS.pred+'점':'아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
@@ -212,6 +232,25 @@
     }
     schedule();
   }
+  // 화면을 통째로 갈아 끼우지 않고 바뀐 부분만 고친다. 통째로 바꾸면 학생이 입력할 때마다 교사 화면의 카드 그림과
+  // 등장 애니메이션이 다시 그려져서 깜빡였다(입장 화면의 카드 부채도 같은 이유로 나타났다 사라졌다 함).
+  function morph(root,html){
+    const t=document.createElement('template');t.innerHTML=html;patchKids(root,t.content);
+  }
+  function patchKids(a,b){
+    const an=[...a.childNodes],bn=[...b.childNodes];
+    bn.forEach((n,i)=>{const o=an[i];if(!o)a.appendChild(n);else if(!patch(o,n))a.replaceChild(n,o)});
+    for(let i=bn.length;i<an.length;i++)an[i].remove();
+  }
+  function patch(o,n){
+    if(o.nodeType!==n.nodeType)return false;
+    if(o.nodeType===3||o.nodeType===8){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return true}
+    if(o.nodeName!==n.nodeName)return false;
+    for(const {name} of [...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);
+    for(const {name,value} of [...n.attributes])if(o.getAttribute(name)!==value&&!(name==='value'&&o===document.activeElement))o.setAttribute(name,value);
+    if(o.nodeName==='INPUT'||o.nodeName==='TEXTAREA'){if(o!==document.activeElement&&n.hasAttribute('value'))o.value=n.getAttribute('value');return true}
+    patchKids(o,n);return true;
+  }
   function render(){
     if(!teacher&&listening()&&dialog.open)dialog.close();
     const h=teacher?teacherView():'<nav class="studentFull">'+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</nav>'+student();
@@ -221,7 +260,7 @@
       if(teacher&&phase()==='news'){
         for(const row of app.querySelectorAll('[data-rank-id]'))before.set(row.dataset.rankId,{top:row.getBoundingClientRect().top,score:Number(row.dataset.score)});
       }
-      app.innerHTML=h;last=h;
+      morph(app,h);last=h;
       const nm2=document.querySelector('#nm');if(nm2&&name)nm2.value=name;if(nm2&&focusName){nm2.focus({preventScroll:true});try{nm2.setSelectionRange(caret,caret)}catch{}}
       for(const row of before.size?app.querySelectorAll('[data-rank-id]'):[]){
         const old=before.get(row.dataset.rankId);
@@ -260,9 +299,12 @@
     const c=e.target.closest('[data-card]'),action=e.target.closest('[data-action]')?.dataset.action;
     const gb=e.target.closest('[data-guess]');
     if(guest&&gb&&!busy&&phase()==='news'&&guessing(hist()[round()])&&!my()?.r?.[round()]?.g){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{g:gb.dataset.guess}}})}finally{busy=false;schedule()}return}
-    const sp=e.target.closest('[data-sortpick]');
-    if(guest&&sp&&hist()[round()]?.sort==='open'){const [id,v]=sp.dataset.sortpick.split(':');sortDraft[id]=v;X.Snd.tap();schedule();return}
-    if(guest&&e.target.closest('[data-sortsend]')&&!busy&&hist()[round()]?.sort==='open'&&Object.keys(sortDraft).length===8){busy=true;const b=e.target.closest('[data-sortsend]');b.disabled=true;b.textContent='보내는 중…';try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{s:{...sortDraft}}}})}finally{busy=false;schedule()}return}
+    const sc=e.target.closest('[data-sortcard]'),sb=e.target.closest('[data-sortbox]');
+    if(guest&&hist()[round()]?.sort==='open'&&!my()?.r?.[round()]?.s&&(sc||sb)){
+      if(sc&&!dragMoved){const id=Number(sc.dataset.sortcard);sortSel=sortSel===id?0:id;X.Snd.tap();schedule();return}
+      if(sb&&sortSel){const k=sb.dataset.sortbox;if(k==='pool')delete sortDraft[sortSel];else sortDraft[sortSel]=k;sortSel=0;X.Snd.flip();schedule();return}
+    }
+    if(guest&&e.target.closest('[data-sortsend]')&&!busy&&hist()[round()]?.sort==='open'&&Object.keys(sortDraft).length===X.CHARS.length){busy=true;const b=e.target.closest('[data-sortsend]');b.disabled=true;b.textContent='보내는 중…';try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{s:{...sortDraft}}}})}finally{busy=false;schedule()}return}
     if(guest&&c&&!busy&&phase()==='play'&&!state.pick?.done&&!choice(my())){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{c:Number(c.dataset.card)}}})}finally{busy=false;schedule()}return}
     if(action==='classes'&&teacher){
       dialog.innerHTML='<h2>반별 수업 기록</h2><div class="classList">'+Object.entries(classes()).map(([key,label])=>'<a class="control" href="?class='+encodeURIComponent(key)+'">'+esc(label)+'</a>').join('')+'</div><form id="newClass"><label>새 반 이름 <input name="label" required maxlength="28" placeholder="예: 3학년 1반"></label><button class="control">반 만들기</button></form>'+'<h3>'+esc(className())+' · 이전 수업</h3>'+archives().map((a,i)=>'<button class="control" data-history="'+i+'">'+esc(new Date(a.at).toLocaleString('ko-KR'))+' CSV</button>').join(' ')+button('close','닫기');dialog.showModal();return;
@@ -310,9 +352,19 @@
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
     }
     if(action==='third'&&phase()==='compare'&&round()===2)await store.setState(playState(3));
-    if(action==='bonus'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'&&round()===X.ROUNDS)await store.setState(playState(X.BONUS_ROUND));
+    if(action==='bonus'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'&&round()>=X.ROUNDS&&round()<X.LAST_ROUND)await store.setState(playState(round()+1));
+    if(action==='quickAll'&&phase()==='news'&&round()>X.ROUNDS&&!guessing(hist()[round()])){await store.setState({lives:true,focus:0,hist:{[round()]:{quick:true,sort:'shown',opened:Object.fromEntries(X.CHARS.map(c=>[c.id,true]))}}});X.Snd.fanfare();return}
     if(action==='reset'&&(!teacher||confirm('이 수업을 반별 기록에 저장하고 새 수업을 시작할까요?'))){if(teacher&&Object.keys(players).length)localStorage.setItem('exlife.archive:'+classId,JSON.stringify([{at:Date.now(),state,players},...archives()]));await store.clearPlayers();await store.putState({phase:'lobby',round:1})}
   });
+  // 짝짓기 카드 끌기(손가락·마우스)
+  let drag=null,dragMoved=false;
+  document.addEventListener('pointerdown',e=>{const c=e.target.closest('.sortStage.mine [data-sortcard]');if(!c||!guest||hist()[round()]?.sort!=='open')return;dragMoved=false;drag={id:Number(c.dataset.sortcard),x:e.clientX,y:e.clientY,el:null,src:c}});
+  document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.el){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;dragMoved=true;drag.el=drag.src.cloneNode(true);drag.el.classList.add('ghost');document.body.append(drag.el);drag.src.classList.add('lifted')}
+    e.preventDefault();drag.el.style.left=e.clientX+'px';drag.el.style.top=e.clientY+'px';
+    document.querySelectorAll('[data-sortbox]').forEach(b=>b.classList.remove('over'));const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sortbox]');over?.classList.add('over')},{passive:false});
+  const dropEnd=e=>{if(!drag)return;const d=drag;drag=null;document.querySelectorAll('[data-sortbox]').forEach(b=>b.classList.remove('over'));if(!d.el)return;d.el.remove();d.src.classList.remove('lifted');
+    const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sortbox]');if(over){const k=over.dataset.sortbox;if(k==='pool')delete sortDraft[d.id];else sortDraft[d.id]=k;sortSel=0;X.Snd.flip()}schedule();setTimeout(()=>{dragMoved=false},0)};
+  document.addEventListener('pointerup',dropEnd);document.addEventListener('pointercancel',dropEnd);
   document.addEventListener('fullscreenchange',schedule);
   let lastSec=-1;
   setInterval(()=>{

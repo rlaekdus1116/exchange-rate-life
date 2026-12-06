@@ -213,3 +213,38 @@ input.name,#dialog input,#dialog select{border:1px solid #ad8b68;border-radius:2
 @media(max-width:760px){.hostGrid{display:block}.hosthero,.portal{grid-template-columns:1fr;min-height:0;text-align:center}.hosthero .fan,.portal .fan{order:-1;min-height:0;height:clamp(175px,32svh,300px);background-position:center 40%}.hosthero>div:first-child,.portal>div:first-child{padding:12px 18px 24px}.hosthero h2 br,.portal h1 br{display:none}.hosthero h2,.portal h1{font-size:clamp(35px,9vw,54px)}.hosthero p,.portal p{margin:12px 0}.portal .controls{margin:auto}.scores{position:static;margin:14px 80px 8px 0}.barline .toolbar{gap:5px}.toolbar .control{font-size:14px;padding:8px 10px}.qrsmall canvas{width:54px;height:54px}.studentFull{min-height:34px}.roundPair article{padding:16px}}
 @media(max-height:650px) and (orientation:landscape){.hosthero,.portal{min-height:315px}.spread.cases .case img{max-height:18svh}}
 @media(prefers-reduced-motion:reduce){.fan i,.case,.lifeBox,.pickClock,.verdictTop{animation:none!important}.case:after{display:none}}
+/* 환율 결과 숫자: 양피지 위에서 잘 보이게(상승 빨강, 하락 파랑) */
+.news .rateBig b,.panel .news .rateBig b{color:#b3122a!important}
+.news.down .rateBig b,.panel .news.down .rateBig b{color:#1f4f9a!important}
+/* 인생 공개: 강조 효과는 창이 한 번 나타나는 것만(글자·배지가 또 튀어나오지 않게) */
+.verdictTop,.mineBadge{animation:none!important}
+body.doom .lifeBox{animation:shake .5s ease-in-out 1!important}
+/* 정리표(웃는 사람·우는 사람): 금테 장식 안쪽으로 글자가 들어가게 */
+.wrapup .sides article{padding:clamp(30px,3.4vw,44px) clamp(26px,3vw,40px)!important}
+.wrapup .sides article h3{margin-top:0}
+@media(max-width:820px){.wrapup .sides{grid-template-columns:1fr!important}}
+/* 짝짓기: 대박·망함 상자에 카드 끌어 넣기 */
+.sortStage{text-align:center}.sortStage h2{margin:4px 0}.sortStage>p{margin:4px 0 12px}
+.sortBoxes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vw,18px);text-align:left}
+.sortBox{min-height:clamp(150px,24vh,260px);border:2px dashed #c9a35a99;border-radius:12px;padding:10px;background:#2a1a24}
+.sortBox h3{margin:0 0 8px;text-align:center;font-size:clamp(24px,3vw,44px)}
+.sortBox.good{background:#1f3328;border-color:#8fc49a}.sortBox.good h3{color:#b9e3c0}
+.sortBox.bad{background:#3a1820;border-color:#e08a94}.sortBox.bad h3{color:#f4b2b9}
+.sortBox.over{outline:4px solid #ecd3a6;outline-offset:2px}
+.sortCards,.sortPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start}
+.sortPool{margin:14px 0 4px;padding:10px;border-radius:12px;border:1px solid #c9a35a55;min-height:60px}
+.sortCard{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:grid;grid-template-columns:44px auto;align-items:center;gap:2px 8px;padding:6px 10px 6px 6px;border-radius:10px;background:#3a2a33;border:1px solid #c9a35a;color:#f3e3c3;max-width:100%}
+.sortCard img{width:44px;height:44px;object-fit:cover;border-radius:6px;grid-row:span 2}
+.sortCard b{font-size:clamp(13px,1.3vw,17px);line-height:1.25;text-align:left}
+.sortCard .vote{font-size:12px;color:#d9c39a;text-align:left}
+.sortCard.sel{outline:3px solid #ecd3a6;transform:translateY(-2px)}
+.sortCard.lifted{opacity:.35}
+.sortCard.ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 12px 26px #000b}
+.sortCard.ok{border-color:#8fc49a;background:#24392d}.sortCard.no{border-color:#e08a94;background:#4a2129}
+.sortStage .btn{max-width:420px;margin:14px auto 0}
+@media(max-width:640px){.sortBoxes{grid-template-columns:1fr 1fr}.sortCard{grid-template-columns:36px auto}.sortCard img{width:36px;height:36px}}
+/* 빠른 판(4회차부터) */
+.quickMine{text-align:center}.quickMine .quickVerdict{font-size:clamp(64px,14vw,150px);margin:6px 0}
+.quickMine.good .quickVerdict{color:#b9e3c0}.quickMine.bad .quickVerdict{color:#f4b2b9}
+.quickMine .sortCard{display:inline-grid;font-size:20px}.quickPts{font-size:clamp(24px,4vw,40px);margin:10px 0}
+.newsBar b,.newsBar em,.newsBar .rate{color:#f6e7c8!important}.newsBar .tag{color:#2a1016!important;background:#ecd3a6!important}
