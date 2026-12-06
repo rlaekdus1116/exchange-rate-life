@@ -37,14 +37,14 @@
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(store)render()})}}
   function card(c,active){
     const tag=active?'button':'article';
-    return '<'+tag+' class="case" style="--i:'+(c.id-1)+';--dx:'+((4-c.id)*12)+'vw" '+(active?'data-card="'+c.id+'"':'')+'><i class="cardSeal" aria-hidden="true">'+icon(roleGlyph[c.id-1])+'</i><img src="'+c.img+'" alt=""><span><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
+    return '<'+tag+' class="case" style="--i:'+(c.id-1)+';--dx:'+((4-c.id)*12)+'vw" '+(active?'data-card="'+c.id+'"':'')+'><i class="cardSeal" aria-hidden="true">'+icon(roleGlyph[c.id-1])+'</i><span class="caseWindow"><img src="'+c.img+'" alt=""></span><span class="storyPlate"><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
   }
   const deck=active=>'<div class="spread cases">'+X.CHARS.map(c=>card(c,active)).join('')+'</div>';
   function entry(){
     return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img src="img/celestial-back.svg" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
+    return '<section class="waiting"><img class="deckBack" src="img/koi.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
   }
   function playedRounds(s){
     let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
