@@ -6,7 +6,6 @@ window.Classroom = (() => {
   const bytes = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const random = n => b64(crypto.getRandomValues(new Uint8Array(n)));
   const ec = {name:'ECDH',namedCurve:'P-256'};
-  const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
   // 구형 아이패드(iOS 15 이하)에는 AbortSignal.timeout이 없어 모든 통신이 실패했다.
   const timeout = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
   async function identity(key) {
@@ -42,15 +41,27 @@ window.Classroom = (() => {
       const [iv,msg]=data.split('.');
       return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv),additionalData:enc.encode(room+label)},key,bytes(msg))));
     }
+    // Firebase 실시간 스트림(EventSource)으로 바뀌면 바로 깨운다. 스트림이 안 되는 기기는 짧은 주기로 확인한다.
+    let kick=null;const nap=ms=>new Promise(done=>{const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;done()}});
+    let live=false;
+    function stream(path){
+      if(!window.EventSource)return;
+      try{const es=new EventSource(url+'/'+path+'.json');
+        const wake=()=>{live=true;kick?.()};
+        es.addEventListener('put',wake);es.addEventListener('patch',wake);
+        es.onerror=()=>{live=false};
+      }catch{}
+    }
     async function io(path,method='GET',value){
       const res=await fetch(url+'/'+path+'.json',{method,cache:'no-store',body:value===undefined?undefined:JSON.stringify(value),signal:timeout(7000)});
       if(!res.ok)throw Error('연결 실패');return res.json();
     }
     if(isHost){
       const store=local(prefix),peers=new Set(),ack=new Map(),epoch=random(8);
-      let state={},players={},version=0,lastBeat=0;
+      let state={},players={},version=0,lastBeat=0,busyLoop=false;
       const sent=new Map();
-      store.onState(s=>{state=s;version++});store.onPlayers(a=>{players=a;version++});
+      store.onState(s=>{state=s;version++;kick?.()});store.onPlayers(a=>{players=a;version++;kick?.()});
+      stream('in');
       function snapshot(id){
         const roster={};
         for(const [k,p] of Object.entries(players))roster[k]=k===id?p:{name:p.name,currentChoice:p.r?.[state.round||1]?.c||null,score:EX.balance(k,p,state)};
@@ -78,32 +89,36 @@ window.Classroom = (() => {
           }
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
             await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});
-          else if(existing&&state.phase==='play'&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
+          else if(existing&&state.phase==='play'&&!state.pick?.done&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
             await store.setPlayer(id,{r:{[r]:{c:p.r[r].c}}});
         }catch{/* Ignore malformed or stale messages. */}
-        finally{await io('in/'+ticket,'DELETE').catch(()=>{})}
       }
       (async()=>{for(;;){
         try{
           const inbox=await io('in');onStatus?.(true);
-          for(const [ticket,packet] of Object.entries(inbox||{}))await receive(ticket,packet);
+          const tickets=Object.entries(inbox||{});
+          for(const [ticket,packet] of tickets)await receive(ticket,packet);
+          // 받은 요청은 한 번에 지운다(하나씩 지우면 학생이 많을 때 입장이 몇 초씩 늦어졌다).
+          if(tickets.length)await io('in','PATCH',Object.fromEntries(tickets.map(([t])=>[t,null]))).catch(()=>{});
+          busyLoop=tickets.length>0;
           if(Date.now()-lastBeat>18000){sent.clear();lastBeat=Date.now()}
           await Promise.allSettled([...peers].map(async pub=>{
             if(sent.get(pub)===version)return;
             const rev=version,data=snapshot('p_'+pub),key=await channel(pub);
             await io('out/'+pub,'PUT',await encode(key,'response',data));sent.set(pub,rev);
           }));
-        }catch{onStatus?.(false)}await wait(900);
+        }catch{onStatus?.(false)}await nap(busyLoop?150:live?3000:600);
       }})();
       const join=new URL('index.html',location.href);join.hash=new URLSearchParams({r:room,v:self.pub});
-      return {...store,mode:'host',url:join.href};
+      return {...store,mode:'host',url:join.href,clock:()=>Date.now()};
     }
     const key=await channel(args.get('v')),id='p_'+self.pub,ss=[],ps=[],pending=new Map();
-    let state={},players={},stamp='',nextHello=0,seen=0,heard=0,epoch='';
+    let state={},players={},stamp='',nextHello=0,seen=0,heard=0,epoch='',skew=0;
     async function send(value){
       const ticket=random(12),body=await encode(key,'request/'+ticket,{value,at:Date.now()});
       await io('in/'+ticket,'PUT',{pub:self.pub,body});return ticket;
     }
+    stream('out/'+self.pub);
     (async()=>{for(;;){
       try{
         if(Date.now()>nextHello&&!pending.size){await send(null);nextHello=Date.now()+25000}
@@ -112,15 +127,15 @@ window.Classroom = (() => {
           const m=await decode(key,'response',raw);
           // 교사 시계 기준으로 새 소식만 받는다(학생 기기 시계와 비교하지 않음). 교사 화면을 새로 열면 epoch가 바뀐다.
           if(m.epoch!==epoch||m.at>=seen){
-            state=m.state;players=m.players;seen=m.at;epoch=m.epoch;stamp=raw;heard=Date.now();
+            state=m.state;players=m.players;seen=m.at;epoch=m.epoch;stamp=raw;heard=Date.now();skew=m.at-Date.now();
             if(m.ack&&pending.has(m.ack)){pending.get(m.ack)();pending.delete(m.ack)}
             ss.forEach(f=>f(state));ps.forEach(f=>f(players));
           }
         }
         onStatus?.(Date.now()-heard<42000);
-      }catch{onStatus?.(false)}await wait(900);
+      }catch{onStatus?.(false)}await nap(pending.size||!heard?350:live?3000:700);
     }})();
-    return {mode:'guest',id,onState(cb){ss.push(cb);cb(state)},onPlayers(cb){ps.push(cb);cb(players)},async setPlayer(_,value){
+    return {mode:'guest',id,clock:()=>Date.now()+skew,onState(cb){ss.push(cb);cb(state)},onPlayers(cb){ps.push(cb);cb(players)},async setPlayer(_,value){
       try{const t=await send(value);await new Promise(done=>{pending.set(t,done);setTimeout(()=>{if(pending.delete(t))done()},9000)})}catch{onStatus?.(false)}
     }};
   }

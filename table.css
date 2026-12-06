@@ -136,3 +136,10 @@ body.doom .lifeBox{animation:shake .5s ease-in-out 2}
 .guessCount .up{background:#5a1d28}.guessCount .down{background:#1c3d66}
 p.answer{text-align:center;font-weight:800;font-size:clamp(20px,2.6vw,36px);margin:14px 0;word-break:keep-all}p.answer.ok{color:#9ff0c4}p.answer.no{color:#ff9fae}
 @media(max-width:520px){.guessBtns{grid-template-columns:1fr}}
+/* 인생 고르기 제한 시간 */
+.pickClock{display:inline-flex;align-items:baseline;gap:10px;margin:4px auto 6px;padding:6px 22px;border-radius:999px;background:#1d1630;color:#ffe08a;font-family:'Jua',sans-serif;font-size:clamp(34px,6vw,64px);line-height:1.1;box-shadow:0 0 0 3px #ffe08a55}
+.pickClock small{font-size:.35em;color:#fff}
+.pickClock.hurry{color:#ff5a6e;animation:pickPulse 1s ease-in-out infinite}
+.pickClock.paused{opacity:.75}
+@keyframes pickPulse{50%{transform:scale(1.06)}}
+.pickControls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}

@@ -3,7 +3,7 @@
   const app=document.querySelector('#app'),dialog=document.querySelector('#dialog'),esc=X.esc;
   const expanded=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('expanded'));
   const title=c=>esc(c.label||c.name),fan=()=>'<div class="fan" aria-hidden="true">'+Array.from({length:17},(_,i)=>'<i style="--i:'+i+';--angle:'+((i-8)*4.7)+'deg"></i>').join('')+'</div>';
-  const t0=Date.now();let store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
+  const t0=Date.now();let joining=false,store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
   const standings=()=>Object.entries(players).map(([id,p])=>({id,p,score:p.score??X.balance(id,p,state)})).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
   const classes=()=>{try{return JSON.parse(localStorage.getItem('exlife.classes')||'null')||{default:'기본 반'}}catch{return {default:'기본 반'}}};
@@ -12,6 +12,13 @@
   const classId=new URLSearchParams(location.search).get('class')||'default';
   const className=()=>classes()[classId]||'기본 반';
   const button=(action,label,off=false)=>'<button class="control" data-action="'+action+'" '+(off?'disabled':'')+'>'+label+'</button>';
+  // 인생 고르기 제한 시간: 교사가 언제든 멈추거나 바로 마감할 수 있다.
+  const PICK_MS=90000;
+  const now=()=>(store?.clock||Date.now)();
+  const playState=n=>({phase:'play',round:n,focus:0,pick:{end:Date.now()+PICK_MS,left:PICK_MS,paused:false,done:false}});
+  const pickLeft=()=>{const p=state.pick;if(!p||phase()!=='play')return null;if(p.done)return 0;return Math.max(0,p.paused?p.left:p.end-now())};
+  const clockText=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  const pickClock=()=>{const l=pickLeft();if(l==null)return '';const p=state.pick;return '<div class="pickClock'+(l<=10000&&!p.done?' hurry':'')+(p.paused&&!p.done?' paused':'')+'"><span data-pickleft>'+(p.done?'시간 끝':clockText(l))+'</span>'+(p.paused&&!p.done?'<small>잠깐 멈춤</small>':'')+'</div>'};
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(store)render()})}}
   function card(c,active){
     const tag=active?'button':'article';
@@ -19,7 +26,7 @@
   }
   const deck=active=>'<div class="spread cases">'+X.CHARS.map(c=>card(c,active)).join('')+'</div>';
   function entry(){
-    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected?'disabled':'')+'>'+(connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
+    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
   }
   function waiting(text) {
     return '<section class="waiting"><img src="img/tarot.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
@@ -108,7 +115,8 @@
     const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'발표를 듣는 시간':'누적 '+total+'점')+'</span>'+(guest&&!listening()?button('donate','기부하기'):'')+'</header>';
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+fan()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
-    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+'<h2>당신의 인생을 선택하세요</h2><p>지금은 <b>1달러 = 1,000원</b>. 곧 속보가 나오면 달러 값이 바뀌어. 이번 회차에 살아 볼 인생 한 장을 골라.</p>'+deck(true)+'</section>';
+    if(!c&&ph==='play'&&state.pick?.done)return header+'<section class="stage">'+pickClock()+'<h2>고르는 시간이 끝났어</h2><p>이번 회차는 구경하면서 친구들 인생을 같이 보자. 다음 회차에는 꼭 골라!</p></section>';
+    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금은 <b>1달러 = 1,000원</b>. 곧 속보가 나오면 달러 값이 바뀌어. 이번 회차에 살아 볼 인생 한 장을 골라.</p>'+deck(true)+'</section>';
     const n=hist()[round()];
     if(ph==='news'&&n){
       const g=my().r?.[round()]?.g;
@@ -136,11 +144,11 @@
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
     if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2><p>재입장 QR을 눌러 크게 보여 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
-    else if(ph==='play')main=fate(r)+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p>'+button('announce','📢 속보 발표',busy)+deck(false);
+    else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'▶ 시간 다시 가기':'⏸ 시간 멈추기')+button('pickEnd','⏹ 지금 마감'):'')+button('announce','📢 속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
     else main=finale();
-    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'🎵 음악 끄기':'🔇 음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
@@ -169,13 +177,13 @@
     if(!teacher&&listening()&&dialog.open)dialog.close();
     const h=teacher?teacherView():'<nav class="studentFull">'+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</nav>'+student();
     if(h!==last){
-      const name=document.querySelector('#nm')?.value||'';
+      const nmEl=document.querySelector('#nm'),name=nmEl?.value||'',focusName=nmEl&&document.activeElement===nmEl,caret=nmEl?.selectionStart;
       const before=new Map();
       if(teacher&&phase()==='news'){
         for(const row of app.querySelectorAll('[data-rank-id]'))before.set(row.dataset.rankId,{top:row.getBoundingClientRect().top,score:Number(row.dataset.score)});
       }
       app.innerHTML=h;last=h;
-      if(name&&document.querySelector('#nm'))document.querySelector('#nm').value=name;
+      const nm2=document.querySelector('#nm');if(nm2&&name)nm2.value=name;if(nm2&&focusName){nm2.focus({preventScroll:true});try{nm2.setSelectionRange(caret,caret)}catch{}}
       for(const row of before.size?app.querySelectorAll('[data-rank-id]'):[]){
         const old=before.get(row.dataset.rankId);
         if(!old)continue;
@@ -208,12 +216,12 @@
       await store.setPlayer(myId(),{gift:{key,to,amount}});
       dialog.innerHTML='<p>'+(state.gifts?.[key]?esc(players[to].name)+'에게 '+amount+'점을 보냈어.':'전송을 확인하지 못했어. 기부 내역과 남은 점수를 확인해 줘.')+'</p>'+button('close','닫기');return;
     }
-    if(e.target.id!=='entry'||!guest)return;e.preventDefault();const name=document.querySelector('#nm').value.trim();if(name.length<2)return;await store.setPlayer(myId(),{name,t:Date.now()});schedule()});
+    if(e.target.id!=='entry'||!guest)return;e.preventDefault();const name=document.querySelector('#nm').value.trim();if(name.length<2)return;const btn=e.target.querySelector('button');if(btn){btn.disabled=true;btn.textContent='입장 중…'}document.activeElement?.blur?.();joining=true;try{await store.setPlayer(myId(),{name,t:Date.now()})}finally{joining=false;schedule()}});
   document.addEventListener('click',async e=>{
     const c=e.target.closest('[data-card]'),action=e.target.closest('[data-action]')?.dataset.action;
     const gb=e.target.closest('[data-guess]');
     if(guest&&gb&&!busy&&phase()==='news'&&guessing(hist()[round()])&&!my()?.r?.[round()]?.g){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{g:gb.dataset.guess}}})}finally{busy=false;schedule()}return}
-    if(guest&&c&&!busy&&phase()==='play'&&!choice(my())){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{c:Number(c.dataset.card)}}})}finally{busy=false;schedule()}return}
+    if(guest&&c&&!busy&&phase()==='play'&&!state.pick?.done&&!choice(my())){busy=true;try{X.Snd.flip();await store.setPlayer(myId(),{r:{[round()]:{c:Number(c.dataset.card)}}})}finally{busy=false;schedule()}return}
     if(action==='classes'&&teacher){
       dialog.innerHTML='<h2>반별 수업 기록</h2><div class="classList">'+Object.entries(classes()).map(([key,label])=>'<a class="control" href="?class='+encodeURIComponent(key)+'">'+esc(label)+'</a>').join('')+'</div><form id="newClass"><label>새 반 이름 <input name="label" required maxlength="28" placeholder="예: 3학년 1반"></label><button class="control">반 만들기</button></form>'+'<h3>'+esc(className())+' · 이전 수업</h3>'+archives().map((a,i)=>'<button class="control" data-history="'+i+'">'+esc(new Date(a.at).toLocaleString('ko-KR'))+' CSV</button>').join(' ')+button('close','닫기');dialog.showModal();return;
     }
@@ -232,12 +240,15 @@
       schedule();return;
     }
     if(action==='export'&&teacher){csv();return}
+    if(action==='bgm'&&teacher){Bgm.toggle();last='';schedule();return}
     if(!teacher||busy)return;
-    if(action==='start')await store.setState({phase:'play',round:1});
+    if(action==='start')await store.setState(playState(1));
     if(action==='announce'&&phase()==='play'&&!hist()[round()]){
       const all=Object.keys(players).length,picked=Object.values(players).filter(p=>choice(p)).length;
       if(picked<all&&!confirm('아직 '+(all-picked)+'명이 인생을 고르지 않았어요. 발표하면 이 학생들은 이번 회차 0점입니다. 발표할까요?'))return;
       busy=true;try{const dir=X.directionFor(round());const pool=X.NEWS[dir];await store.setState({phase:'news',focus:0,lives:false,hist:{[round()]:{dir,idx:Math.floor(Math.random()*pool.length),opened:{},revealed:false}}});X.Snd.ding()}finally{busy=false;schedule()}}
+    if(action==='pickPause'&&phase()==='play'&&state.pick&&!state.pick.done){const p=state.pick;await store.setState({pick:p.paused?{paused:false,end:Date.now()+p.left}:{paused:true,left:Math.max(0,p.end-Date.now())}});return}
+    if(action==='pickEnd'&&phase()==='play'&&state.pick&&!state.pick.done){await store.setState({pick:{done:true,paused:false,left:0}});X.Snd.ding();return}
     const roleId=Number(e.target.closest('[data-role]')?.dataset.role);
     if(X.cById(roleId)){
       if(phase()==='compare')await store.setState({compareRole:roleId});
@@ -252,12 +263,36 @@
     if(action==='lives'&&phase()==='news')await store.setState({lives:true,focus:0});
     if(action==='next'&&phase()==='news'&&!remaining()){
       if(round()===2)await store.setState({phase:'compare',compareRole:4});
-      else await store.setState(round()<X.ROUNDS?{phase:'play',round:round()+1,focus:0}:{phase:'final'});
+      else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
     }
-    if(action==='third'&&phase()==='compare'&&round()===2)await store.setState({phase:'play',round:3,focus:0});
-    if(action==='bonus'&&phase()==='news'&&!remaining()&&round()===X.ROUNDS)await store.setState({phase:'play',round:X.BONUS_ROUND,focus:0});
+    if(action==='third'&&phase()==='compare'&&round()===2)await store.setState(playState(3));
+    if(action==='bonus'&&phase()==='news'&&!remaining()&&round()===X.ROUNDS)await store.setState(playState(X.BONUS_ROUND));
     if(action==='reset'&&(!teacher||confirm('이 수업을 반별 기록에 저장하고 새 수업을 시작할까요?'))){if(teacher&&Object.keys(players).length)localStorage.setItem('exlife.archive:'+classId,JSON.stringify([{at:Date.now(),state,players},...archives()]));await store.clearPlayers();await store.putState({phase:'lobby',round:1})}
   });
   document.addEventListener('fullscreenchange',schedule);
+  let lastSec=-1;
+  setInterval(()=>{
+    const l=pickLeft();if(l==null)return;
+    const el=document.querySelector('[data-pickleft]');if(el&&!state.pick.done)el.textContent=clockText(l);
+    const box=document.querySelector('.pickClock');if(box)box.classList.toggle('hurry',l<=10000&&!state.pick.done);
+    const sec=Math.ceil(l/1000);if(teacher&&!state.pick.paused&&!state.pick.done&&sec<=5&&sec>0&&sec!==lastSec){lastSec=sec;X.Snd.tick()}
+    if(teacher&&l<=0&&!state.pick.done&&!state.pick.paused&&!busy){busy=true;store.setState({pick:{done:true,left:0}}).then(()=>X.Snd.ding()).finally(()=>{busy=false;schedule()})}
+  },250);
+  // 배경음(교사 화면 = TV에서만): 신비로운 분위기 곡을 끊김 없이 반복. 첫 클릭 때 시작(브라우저 자동재생 제한).
+  const Bgm=(()=>{let ac,src,buf,loading,on=localStorage.getItem('exlife.bgm')!=='off';
+    const start=async()=>{if(!on||src)return;ac||=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});
+      loading||=fetch('bgm.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>buf=b).catch(()=>{loading=null});
+      await loading;if(!buf||src||!on)return;const g=ac.createGain();g.gain.value=.5;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);g.connect(ac.destination);src.start()};
+    const stop=()=>{try{src?.stop()}catch{}src=null};
+    return {get on(){return on},start,toggle(){on=!on;localStorage.setItem('exlife.bgm',on?'on':'off');on?start():stop();return on},wake(){if(on){if(ac?.state!=='running')ac?.resume().catch(()=>{});start()}}}})();
+  if(teacher){document.addEventListener('pointerdown',()=>Bgm.wake(),{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)Bgm.wake()})}
+  // 태블릿은 별명 입력 키보드가 뜨면 전체화면을 풀어 버린다. 그때는 다음 터치(입장 버튼 등)에서 다시 전체화면으로 돌아간다.
+  let wantFull=false;
+  const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+  const fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const goFull=()=>{const root=document.documentElement;(root.requestFullscreen||root.webkitRequestFullscreen)?.call(root)?.catch?.(()=>{})};
+  for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(fsNow())wantFull=true;else if(!typing())wantFull=false});
+  document.addEventListener('click',e=>{if(wantFull&&!fsNow()&&!e.target.closest?.('input,textarea,select'))goFull()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wantFull&&!fsNow())goFull()},true);
   try{store=await X.makeStore(ok=>{connected=ok;schedule()},teacher);store.onState(onState);store.onPlayers(a=>{players=a;onState(state)});render()}catch{app.textContent='수업을 열지 못했어. 같은 브라우저에서 재입장 QR을 다시 열어 줘.'}
 })();
