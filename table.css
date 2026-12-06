@@ -248,3 +248,48 @@ body.doom .lifeBox{animation:shake .5s ease-in-out 1!important}
 .quickMine.good .quickVerdict{color:#b9e3c0}.quickMine.bad .quickVerdict{color:#f4b2b9}
 .quickMine .sortCard{display:inline-grid;font-size:20px}.quickPts{font-size:clamp(24px,4vw,40px);margin:10px 0}
 .newsBar b,.newsBar em,.newsBar .rate{color:#f6e7c8!important}.newsBar .tag{color:#2a1016!important;background:#ecd3a6!important}
+
+
+/* The teaching table uses paper for stories and ink for controls. */
+:root,html.fate{--paper:#ecd8b7;--brass:#d4af7c;--night:#241b28;--seam:#735768;--frame:url('img/folio-frame.svg') 20 / 16px / 0 stretch}
+body{background-color:#211a26}
+.hostGrid>.panel,.scores,.panel.mirror,#dialog{padding:clamp(20px,2.3vw,36px)}
+.hosthero,.portal{background-color:#302333}
+.hosthero>div:first-child:before,.portal>div:first-child:before{content:"";display:block;width:68px;height:35px;margin-bottom:20px;background:url('img/folio-mark.svg') center/contain no-repeat}
+.hosthero h2,.portal h1{line-height:1.12;letter-spacing:-.04em}
+.hosthero .fan,.portal .fan{margin:10px;background-position:50% 46%;outline:1px solid #a18669;outline-offset:-6px;border:4px solid #2a202b}
+.hosthero p,.portal p{line-height:1.65}
+.control,.btn{line-height:1.3;transition:background-color .16s,border-color .16s}
+.barline .toolbar{gap:6px}.barline .toolbar .control,.studentFull .control{border-color:#7e6672;background-color:#2a2230;box-shadow:none}
+.hosthero .control,.portal .btn{min-height:46px;padding-inline:24px}
+.stage>p,.hostGrid[data-phase=play]>.panel>p{line-height:1.5}
+.hostGrid[data-phase=play]>.panel>h2,.stage>h2{line-height:1.22;margin-block:8px}
+.pickMeter{display:block;width:min(100%,340px);height:5px;margin:10px 0 16px;border:0;appearance:none;background:#53404f;color:var(--brass)}
+.pickMeter::-webkit-progress-bar{background:#53404f}.pickMeter::-webkit-progress-value{background:var(--brass)}.pickMeter::-moz-progress-bar{background:var(--brass)}
+.spread.cases{gap:clamp(8px,1vw,15px)}
+.spread.cases .case{display:flex;flex-direction:column;padding:4px;background:#d9bf97;border:1px solid #a98c68;border-radius:4px;box-shadow:1px 3px 0 #170f1a}
+.spread.cases .case img{width:100%;height:clamp(92px,16svh,185px);max-height:none;object-fit:cover;object-position:50% 50%;border:1px solid #977d60}
+.spread.cases .case span{flex:1;padding:9px 10px 11px;border-bottom:1px solid #a5896a;background:#eddcc0;color:#332631}
+.spread.cases .case b{font-size:clamp(16px,1.4vw,23px);font-weight:600;line-height:1.3;color:#382733}
+.spread.cases .case .caseBrief{font-size:clamp(12px,1vw,15px);line-height:1.46;opacity:1;color:#55454a}
+.cardSeal{top:8px;left:8px;height:31px;width:28px;background:#3b2939;color:#f1d7a8;box-shadow:0 1px 0 #211521}
+.rolePicker>div button{display:flex;align-items:center;gap:10px;line-height:1.4;border:1px solid #7d626a;border-radius:4px;box-shadow:none;min-height:60px}
+.roleMedal{width:30px;height:32px;display:grid;place-items:center;border:1px solid currentColor;border-radius:12px 12px 3px 3px;flex:none}
+.rolePicker .roleMedal svg{margin:0}.roleText{min-width:0}.roleText small{font-weight:400}
+.scores h2{font-size:clamp(21px,2vw,30px);margin-bottom:0}.scores li{padding:9px 1px;font-variant-numeric:tabular-nums}
+.scores li>span:first-child{border:1px solid #6e5869;border-radius:2px;padding:3px 0;text-align:center;font-size:.85em}
+.scores li[data-place="1"]>span:first-child{background:var(--paper);border-color:var(--paper);color:#392a36}
+.scores li>span:nth-child(2){overflow-wrap:anywhere}.scoreCount{align-items:center}
+.newsBar{background:#442d3c;border:1px solid #977859;border-inline-start:4px solid var(--brass);padding:10px 14px}
+.news .rateBig,.life .flow,.quickPts{font-variant-numeric:tabular-nums}
+.lifeMain img{border:4px solid #dfc7a6;outline:1px solid #7a6055;outline-offset:0}
+.lifeBox .who{border-top:1px solid var(--seam);padding-top:12px}.lifeBox .who strong{padding:3px 9px}
+.sortBox{border:1px solid #927768;border-top:3px solid currentColor;border-radius:3px;padding:12px}.sortBox.good{color:#b9d5c2}.sortBox.bad{color:#eab5bf}
+.sortCard,.result-list article{border-radius:3px}.sortCard img,.result-list img{border-radius:2px}
+.sortPool{border:1px solid var(--seam);background:#281e2a;border-radius:3px}
+.podium>div{padding:18px}.roundPair article>strong{font-variant-numeric:tabular-nums}
+#dialog h2{margin:0 0 16px}#dialog input,#dialog select,.portal .name{min-height:44px}
+.qrsmall{padding:6px;border:1px solid #9d825e;outline:1px solid #977d62;outline-offset:2px}
+@media(max-width:760px){.hosthero>div:first-child:before,.portal>div:first-child:before{width:46px;height:20px;margin:0 auto 9px}.hostGrid>.panel,.panel.mirror,.scores{padding:16px}.spread.cases .case img{height:clamp(84px,25vw,145px)}.spread.cases .case span{padding:6px}.spread.cases .case .caseBrief{font-size:12px}.cardSeal{width:24px;height:26px}.rolePicker>div button{padding:8px;gap:6px}.roleMedal{width:24px;height:27px}}
+@media(orientation:landscape) and (max-height:800px) and (min-width:761px){.spread.cases .case img{height:clamp(80px,16vh,128px)}.spread.cases .case span{padding:6px 8px}.hostGrid>.panel{padding:15px}.stage>p{margin-block:4px}}
+@media(prefers-reduced-motion:reduce){.control,.btn{transition:none}}

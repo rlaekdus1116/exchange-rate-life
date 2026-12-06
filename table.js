@@ -19,12 +19,12 @@
     close:'M4 4l12 12M16 4 4 16',next:'M3 10h13m-6-6 6 6-6 6',
     book:'M2 4q4-2 8 1 4-3 8-1v12q-4-2-8 0-4-2-8 0zM10 5v11',
     factory:'M2 17V8l5 2V7l5 3V4h3l2 13z',
-    stock:'M2 3v14h16M5 13l4-4 3 2 5-6',phone:'M6 2h8q1 0 1 2v12q0 2-1 2H6q-1 0-1-2V4q0-2 1-2zM9 15h2',
+    travel:'M2 7h16v10H2zM7 7V4h6v3M6 8v8m8-8v8',phone:'M6 2h8q1 0 1 2v12q0 2-1 2H6q-1 0-1-2V4q0-2 1-2zM9 15h2',
     bank:'M2 7l8-5 8 5zM3 17h14M5 9v6m5-6v6m5-6v6',
     ship:'M2 12l8 2 8-2-3 5H6zM5 12V7h10v5M10 7V3',code:'M6 6l-4 4 4 4m8-8 4 4-4 4m-3-11-2 14',
     globe:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0zM2 10h16M10 2q-7 8 0 16 7-8 0-16'
   };
-  const roleGlyph=['book','factory','stock','phone','bank','ship','code','globe'];
+  const roleGlyph=['book','factory','travel','phone','bank','ship','code','globe'];
   const icon=k=>'<svg class="engraving" aria-hidden="true" viewBox="0 0 20 20"><path d="'+glyphs[k]+'"/></svg>';
   const button=(action,label,off=false)=>'<button class="control" data-action="'+action+'" '+(off?'disabled':'')+'>'+(glyphs[action]?icon(action):'')+label+'</button>';
   // 인생 고르기 제한 시간: 교사가 언제든 멈추거나 바로 마감할 수 있다.
@@ -59,7 +59,7 @@
     return '<section class="rolePicker" aria-label="인생 고르기"><h3>'+(comparing?'어떤 인생을 비교할까?':'어떤 인생을 발표할까?')+'</h3><div>'+X.CHARS.map(c=>{
       const count=chosenStudents(c.id).length;
       const status=comparing?'':('<small>'+count+'명 · '+(opened(c.id)?'발표함':count?'발표 전':'건너뛰기 가능')+'</small>');
-      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'">'+icon(roleGlyph[c.id-1])+title(c)+status+'</button>';
+      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'"><span class="roleMedal">'+icon(roleGlyph[c.id-1])+'</span><span class="roleText">'+title(c)+status+'</span>'+'</button>';
     }).join('')+'</div></section>';
   }
   function roundComparison(){
@@ -189,7 +189,7 @@
   }
   function board(){
     const rows=standings();let rank=0,previous;
-    return '<aside class="scores"><h2>실시간 순위</h2><div class="scoreCount">참여 학생 <b>'+rows.length+'명</b></div><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li data-rank-id="'+esc(x.id)+'" data-score="'+x.score+'"><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
+    return '<aside class="scores"><h2>실시간 순위</h2><div class="scoreCount">참여 학생 <b>'+rows.length+'명</b></div><ol>'+rows.map((x,i)=>{if(x.score!==previous){rank=i+1;previous=x.score}return '<li data-place="'+rank+'" data-rank-id="'+esc(x.id)+'" data-score="'+x.score+'"><span>'+rank+'위</span><span>'+esc(x.p.name)+'</span><b>'+x.score+'점</b></li>'}).join('')+'</ol>'+(!rows.length?'학생 입장을 기다리는 중':'')+'</aside>';
   }
   function rule(){
     const li=list=>list.map(c=>'<li><img src="'+c.img+'" alt="">'+title(c)+'</li>').join('');
@@ -203,11 +203,11 @@
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
     if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생들이 QR로 들어오면<br>첫 번째 인생을 펼쳐 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
-    else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
+    else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><progress class="pickMeter" aria-label="역할을 선택한 학생 수" max="'+Math.max(1,Object.keys(players).length)+'" value="'+picked+'"></progress><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
     else main=finale();
-    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid"><section class="panel">'+main+'</section>'+board()+'</div>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
@@ -392,4 +392,5 @@
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wantFull&&!fsNow())goFull()},true);
   try{store=await X.makeStore(ok=>{connected=ok;schedule()},teacher);store.onState(onState);store.onPlayers(a=>{players=a;onState(state)});render()}catch{app.textContent='수업을 열지 못했어. 같은 브라우저에서 재입장 QR을 다시 열어 줘.'}
 })();
+
 
