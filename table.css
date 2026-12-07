@@ -382,3 +382,38 @@ button:focus-visible,a.control:focus-visible{outline-offset:-4px}
 .yenAnswer{display:flex;align-items:center;justify-content:space-evenly;gap:12px;border-block:1px dashed #909b8f;padding:9px;color:#175d53}
 .yenAnswer b{display:block;font:750 clamp(22px,2.6vw,36px)/1.2 system-ui,sans-serif}.yenAnswer i{font-style:normal}
 @media(prefers-reduced-motion:no-preference){.yenAnswer{animation:payOut .35s ease-out}}
+
+/* Classroom finance display */
+:root,html.fate{--bg:#171b21;--card:#242a32;--night:#20252d;--ink:#f3f5f8;--dim:#b5bdc9;--line:#404954;--paper:#e7edf5;--brass:#8fbaff;--ui-font:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html,body,body.expanded{background:#171b21;color:var(--ink);font-family:var(--ui-font)}
+#app :is(h1,h2,h3,button,b,strong),#dialog :is(h2,h3,button){font-family:var(--ui-font);letter-spacing:-.032em;text-shadow:none}
+#app :is(h1,h2,h3){font-weight:740}
+.hosthero,.portal,.hostGrid>.panel,.panel.mirror,.scores,.waiting,#dialog,.roundPair article,.podium>div,.sortPool,.rolePicker>div button,.studentFull .control,.barline .toolbar .control{background-color:var(--night);border-color:#39424e;color:var(--ink)}
+.hostGrid>.panel{border-top-width:1px}.barline{border-color:#39424e;color:var(--dim)}.barline h1,.scores h2,.hosthero h2,.portal h1,.panel h2,.stage h2,.waiting h2{color:var(--ink)}
+.control,.btn,.rolePicker>div button{background:#303844;color:var(--ink);border:1px solid #495564;box-shadow:none}
+.control:is([data-action=start],[data-action=announce],[data-action=next],[data-action=reveal],[data-action=third],[data-action=lives],[data-action=closeLife]),#entry .btn,.yenInvite .control,.yenTrip .control{background:#346bc1;color:#fff;border-color:#5b86ca;box-shadow:none;font-weight:700}
+.rolePicker button[aria-pressed=true],.sortPick button[aria-pressed=true]{background:#304764;color:#e5efff;border-color:#82adf0}
+.spread.cases .case .storyPlate{background:#262e36;border-color:#5b6062}
+.spread.cases .case .storyPlate b{color:#f4f6f9;font-weight:720}.spread.cases .case .caseBrief{color:#cad2da}
+#app .panel .news,#app .stage .news,.newsBar{background:#252c36;border:1px solid #46515d;border-image:none;color:var(--ink)}
+#app .news h2{color:#f6f8fc;font-size:clamp(27px,3.7vw,55px);line-height:1.18}
+#app .news p.why{color:#c4cedb;font-size:clamp(16px,1.55vw,23px);line-height:1.45}
+#app .news .tag,.newsBar .tag{background:#3d4f69!important;color:#e2edff!important;animation:none}
+p.answer{font-size:clamp(16px,1.6vw,23px);color:var(--dim);font-weight:500}
+p.ask,.yenTrip,.fxPop .fxTicket{background:#242a32;color:var(--ink)}
+.fxPop{background:#091017d9}.fxTicket{--accent:#75d9bc}.fxPop.bad .fxTicket{--accent:#ff9b8e}
+.fxBoard{background:#161c24;border:1px solid #404c59;border-top:3px solid #7b9fc9}
+.fxBoard>header{background:#202834;color:#e0e7ef}.fxBoard>header small,.fxQuote small,.fxBoard>footer{color:#b9c6d4}
+#app .fxQuote strong{font-size:clamp(34px,4.8vw,68px);font-weight:750;line-height:1.12;font-variant-numeric:tabular-nums;color:#f0f4fc}
+#app .fxQuote>div:last-child strong{color:#9bc4ff}
+.fxQuote{gap:clamp(12px,3vw,40px)}.fxBoard>footer{border-color:#394451}
+.fxProfile h2,.fxAccount h3,.yenTrip h3{color:#f1f5fa}.fxProfile p,.fxProfile small{color:#c4ced7}
+.fxNames strong{background:#334556;color:#ecf4ff}
+.fxNote{background:#253e38;color:#dcf4e6;border-color:#678f7b}.fxNote.krw{background:#40382c;color:#f4e5c8;border-color:#938368}
+.fxNote:before{filter:invert(1);opacity:.22}
+#app .fxNote strong{font-size:clamp(17px,1.9vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fxBar{border-color:#4a535c}.fxBar small{color:#c3ccd6}.fxBar b{color:#d4dce6}
+.fxBar:last-child b,.fxStamp{color:var(--accent)}.fxBar:last-child b{font-size:clamp(29px,3.2vw,48px)}
+.fxFoot{justify-content:flex-end;background:#20262e;border-color:#48535d}.fxStamp{margin-right:auto}
+.yenAnswer{color:#8ae0c8;border-color:#56626e}.scores li b{color:#e8f0fc}.scores li[data-place="1"]>span:first-child,.rankGain{background:#334e70;color:#cfe4ff}
+@media(max-width:600px){.fxBody{padding:12px}.fxQuote{padding-inline:12px}.fxQuote strong{white-space:normal}.fxAccount h3{margin:10px 0 4px}}

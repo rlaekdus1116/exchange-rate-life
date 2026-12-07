@@ -44,7 +44,7 @@
     return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+lobbyBoard()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img class="deckBack" src="img/koi.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
+    return '<section class="waiting"><img class="deckBack" src="img/koi.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
   }
   function playedRounds(s){
     let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
@@ -83,7 +83,7 @@
   const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'▲ 달러 비싸짐':'▼ 달러 싸짐');
   function answerLine(n){
     const all=Object.values(players),right=all.filter(p=>p.r?.[round()]?.g===n.dir).length;
-    return '<p class="answer">정답은 <b>환율 '+(n.dir==='up'?'상승 ▲':'하락 ▼')+'</b> · 맞힌 친구 '+right+'명 / '+all.length+'명</p>';
+    return all.length?'<p class="answer">맞힌 학생 <b>'+right+' / '+all.length+'명</b></p>':'';
   }
   function newsCard(n){
     const item=newsOf(n);
@@ -112,7 +112,7 @@
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
     const bar=(label,value)=>'<div class="fxBar"><small>'+label+'</small><b>'+esc(c.fmt(value))+'</b><i aria-hidden="true" style="width:'+100*value/Math.max(before,after)+'%"></i></div>';
-    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p><small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+(who||'없음')+'</div></div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div><footer class="fxFoot"><p>“'+esc(good?story.win:story.lose)+'”</p><b class="fxStamp">'+(score?'+'+score:'0')+'점</b>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
+    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div><footer class="fxFoot"><b class="fxStamp">'+(score?'+'+score:'0')+'점</b>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
@@ -165,7 +165,7 @@
     const c=X.cById(state.focus||0);
     if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+'<div class="toolbar">'+(round()>X.ROUNDS?button('quickAll','결과 한 번에 보기'):button('lives','인생 살펴보기 →'))+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
-    return newsBar(n)+picker+'<p class="ask">누구 인생을 열어 볼까?</p>'+next+(c?lifePop(c,n,false,true):'');
+    return newsBar(n)+picker+next+(c?lifePop(c,n,false,true):'');
   }
   function student(){
     if(!guest)return '<section class="stage"><h2>우리 반 수업에 들어가려면</h2><p>선생님 화면에 있는 QR을 찍어 줘.</p>'+deck(false)+'</section>';
@@ -175,7 +175,7 @@
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+lobbyBoard()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
     if(!c&&ph==='play'&&state.pick?.done)return header+'<section class="stage">'+pickClock()+'<h2>고르는 시간이 끝났어</h2><p>이번 회차는 구경하면서 친구들 인생을 같이 보자. 다음 회차에는 꼭 골라!</p></section>';
-    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금은 <b>1달러 = 1,000원</b>. 곧 속보가 나오면 달러 값이 바뀌어. 이번 회차에 살아 볼 인생 한 장을 골라.</p>'+deck(true)+'</section>';
+    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>시작 환율 <b>1달러 = 1,000원</b> · 카드 한 장을 골라.</p>'+deck(true)+'</section>';
     const n=hist()[round()];
     if(ph==='news'&&n){
       const g=my().r?.[round()]?.g;
@@ -186,7 +186,7 @@
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror">'+newsBar(n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?.id===f.id,false):'');
     }
-    if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p><b>'+title(c)+'</b><br>'+esc(X.storyOf(c,round()).what)+' · 지금 '+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</p><p>앞 화면을 봐 줘. 선생님이 한 사람씩 열어 줄 거야.</p></section>';
+    if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p><b>'+title(c)+'</b><br>'+esc(X.storyOf(c,round()).what)+' · 지금 '+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</p><p>선생님 발표를 기다려 줘.</p></section>';
     return header+waiting('선생님이 발표하고 있어');
   }
   function board(){
@@ -211,7 +211,7 @@
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
-    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생들이 QR로 들어오면<br>첫 번째 인생을 펼쳐 주세요.</p>'+button('start','1회차 시작')+'</div>'+lobbyBoard()+'</section>';
+    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생 입장은 오른쪽 아래 QR로</p>'+button('start','1회차 시작')+'</div>'+lobbyBoard()+'</section>';
     else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><progress class="pickMeter" aria-label="역할을 선택한 학생 수" max="'+Math.max(1,Object.keys(players).length)+'" value="'+picked+'"></progress><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
