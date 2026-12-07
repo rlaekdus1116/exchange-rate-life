@@ -96,7 +96,8 @@ window.Classroom = (() => {
             if(Object.keys(pick).length)await store.setPlayer(id,{r:{[r]:{s:pick}}});
           }
           else if(existing&&state.phase==='play'&&!state.pick?.done&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
-            await store.setPlayer(id,{r:{[r]:{c:p.r[r].c}}});
+            {const m=p.r[r].m,ok=m&&Array.isArray(m.a)&&m.a.length===3&&m.a.every(x=>EX.cById(x))&&m.a.includes(p.r[r].c)&&m.a.includes(m.f)&&m.a.includes(m.o)&&typeof m.sw==='boolean';
+             await store.setPlayer(id,{r:{[r]:ok&&r>EX.ROUNDS?{c:p.r[r].c,m:{a:m.a,f:m.f,o:m.o,sw:m.sw}}:{c:p.r[r].c}}});}
         }catch{/* Ignore malformed or stale messages. */}
       }
       (async()=>{for(;;){
