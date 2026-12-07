@@ -121,8 +121,30 @@ window.EX = (function () {
   // 짝짓기: 인생 발표가 끝나고, 8개 인생이 이번 속보에 유리했는지 불리했는지 고르기. 정답 공개 뒤 맞힌 개수 × 20점
   const sortAnswer = (c,news) => c.upGood === (news.dir === 'up') ? 'good' : 'bad';
   const sortScore = (rr,news) => news?.sort === 'shown' && rr?.s ? CHARS.filter(c => rr.s[c.id] === sortAnswer(c,news)).length * PTS.sort : 0;
+  // Convert the story's outcome to the unit printed beside the answer field.
+  function exchangeCase(role, r, rate) {
+    const value = storyOf(role,r).value(rate);
+    const dollars = [1,2,4].includes(role.id);
+    let amount = value;
+    if (role.id === 4) amount = value * 1000; // $1,000 per phone
+    if (role.id === 8) amount = value * 100000; // ₩100,000 per share
+    return {
+      dollars, unit: dollars ? '달러' : '만 원',
+      answer: dollars ? amount : amount / 10000,
+      principal: dollars ? amount * rate : amount / rate
+    };
+  }
+  function exchangeRole(rr,r) {
+    if (r < 1 || r > ROUNDS) return null;
+    return cById(r === 1 ? 6 : rr?.c);
+  }
+  function exchangeScore(rr,news,r) {
+    const role = exchangeRole(rr,r);
+    if (!role || !rr?.moneyGraded || !news?.revealed || !RATE[news.dir]) return 0;
+    return rr.money === exchangeCase(role,r,RATE[news.dir]).answer ? PTS.quiz : 0;
+  }
   function roundScore(rr,news,round) {
-    const g = guessScore(rr,news) + sortScore(rr,news);
+    const g = guessScore(rr,news) + sortScore(rr,news) + exchangeScore(rr,news,round);
     if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return g;
     return g + (outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0);
   }
@@ -248,7 +270,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { exchangeCase, exchangeRole, exchangeScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();
