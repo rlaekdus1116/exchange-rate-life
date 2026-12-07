@@ -2,7 +2,7 @@
   const X=window.EX, teacher=location.pathname.endsWith('/teacher.html'), guest=location.hash.startsWith('#r=');
   const app=document.querySelector('#app'),dialog=document.querySelector('#dialog'),esc=X.esc;
   const expanded=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('expanded'));
-  const title=c=>esc(c.label||c.name),fan=()=>'<div class="fan" aria-hidden="true">'+Array.from({length:17},(_,i)=>'<i style="--i:'+i+';--angle:'+((i-8)*4.7)+'deg"></i>').join('')+'</div>';
+  const title=c=>esc(c.label||c.name);
   const t0=Date.now();let joining=false,store,state={},players={},connected=false,busy=false,last='',scheduled=false,qrCanvas;
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
   const standings=()=>Object.entries(players).map(([id,p])=>({id,p,score:p.score??X.balance(id,p,state)})).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
@@ -41,7 +41,7 @@
   }
   const deck=active=>'<div class="spread cases">'+X.CHARS.map(c=>card(c,active)).join('')+'</div>';
   function entry(){
-    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+fan()+'</section>';
+    return '<section class="portal"><div><h1>환율<br>인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+lobbyBoard()+'</section>';
   }
   function waiting(text) {
     return '<section class="waiting"><img class="deckBack" src="img/koi.webp" alt=""><h2>'+text+'</h2><p>앞 화면을 봐 줘. 선생님이 한 사람씩 이야기를 들려줄 거야.</p></section>';
@@ -87,30 +87,32 @@
   }
   function newsCard(n){
     const item=newsOf(n);
-    return fate(round())+'<section class="news '+n.dir+'"><span class="tag">속보</span><h2>'+esc(item.t)+'</h2><p class="why">'+esc(item.why)+'</p><p class="rateBig">1달러 = '+X.comma(X.BASE)+'원 → <b>'+X.comma(X.RATE[n.dir])+'원</b></p></section>';
+    return fate(round())+'<section class="news '+n.dir+'"><span class="tag">속보</span><h2>'+esc(item.t)+'</h2><p class="why">'+esc(item.why)+'</p>'+rateBoard(X.RATE[n.dir],n.dir)+'</section>';
   }
   const newsBar=n=>'<div class="newsBar '+n.dir+'"><span class="tag">속보</span><b>'+esc(newsOf(n).t)+'</b><em>'+rateText(n)+'</em></div>';
-  function lifeView(c,n,mine){
-    const rate=X.RATE[n.dir],good=c.upGood===(n.dir==='up'),pts=X.roundScore({c:c.id},n,round());
-    return '<section class="life '+(good?'good':'bad')+'"><p class="slimNews">속보 · 1달러 '+X.comma(X.BASE)+'원 → '+X.comma(rate)+'원 '+(n.dir==='up'?'▲':'▼')+'</p><div class="verdictTop">'+(good?'대박! <b>+'+pts+'점</b>':'망했다… <b>0점</b>')+'</div>'+(mine?'<p class="mineBadge">내 인생!</p>':'')+'<div class="lifeMain"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p class="brief">'+esc(X.storyOf(c,round()).brief)+'</p><p class="flowLabel">'+esc(X.storyOf(c,round()).what)+'</p><p class="flow"><span>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</span><i>→</i><b>'+esc(c.fmt(X.storyOf(c,round()).value(rate)))+'</b></p><p class="quote">“'+esc(good?X.storyOf(c,round()).win:X.storyOf(c,round()).lose)+'”</p></div></div></section>';
+  function rateBoard(rate, direction){
+    const motion=direction==='up'?'▲ 상승':direction==='down'?'▼ 하락':'기준 환율';
+    return '<section class="fxBoard" aria-label="수업용 환율 전광판"><header><span>공항 환전소</span><small>수업용 환율</small></header><div class="fxQuote"><div><small>USD · 미국 달러</small><strong>$ 1</strong></div><i aria-hidden="true">=</i><div><small>KRW · 한국 원</small><strong>₩ '+X.comma(rate)+'</strong></div></div><footer>'+motion+(direction?' · 처음 1달러 = '+X.comma(X.BASE)+'원':'')+'</footer></section>';
+  }
+  const lobbyBoard=()=>'<div class="fxLobby">'+rateBoard(X.BASE)+'</div>';
+  function moneyNote(currency,amount,caption){
+    const won=currency==='KRW';
+    return '<div class="fxNote '+(won?'krw':'usd')+'"><small>'+caption+' · '+(won?'한국 원':'미국 달러')+'</small><strong>'+(won?'₩':'$')+' '+X.comma(amount)+'</strong><i aria-hidden="true">'+currency+'</i></div>';
   }
   function lifePop(c,n,mine,host){
-    const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(''),good=c.upGood===(n.dir==='up');
-    return '<div class="lifePop '+(good?'good':'bad')+'" role="dialog" aria-modal="true"><div class="lifeBox">'+lifeView(c,n,mine)+(who?'<p class="who">고른 친구 '+who+'</p>':'')+(host?'<div class="toolbar">'+button('closeLife','닫기')+'</div>':'')+'</div></div>';
-  }
-  function confetti(){
-    const colors=['#ffd66e','#ff7aa2','#7fe3ff','#9ff0c4','#c9a6ff','#ff9f5a'],W=innerWidth,H=innerHeight;
-    for(let i=0;i<140;i++){
-      const d=document.createElement('i'),left=i%2===0;d.className='confetto';d.style.background=colors[i%colors.length];
-      d.style.left=(left?-10:W+10)+'px';d.style.top=(H*.85)+'px';document.body.append(d);
-      const dx=(left?1:-1)*(W*(.15+Math.random()*.55)),up=H*(.45+Math.random()*.5),rot=Math.random()*1080;
-      d.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+dx+'px,'+(-up)+'px) rotate('+rot/2+'deg)',offset:.35},{transform:'translate('+(dx*1.25)+'px,'+(H*.3)+'px) rotate('+rot+'deg)',opacity:.9}],{duration:2600+Math.random()*1400,easing:'cubic-bezier(.15,.7,.4,1)',fill:'forwards'}).onfinish=()=>d.remove();
-    }
-  }
-  function doom(){
-    document.body.classList.add('doom');
-    const o=document.createElement('div');o.className='doomOverlay';o.innerHTML='<span>띠로리~</span>'+Array.from({length:40},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(.6+Math.random()*.5)+'s"></i>').join('');
-    document.body.append(o);setTimeout(()=>{o.remove();document.body.classList.remove('doom')},3200);
+    const story=X.storyOf(c,round()),rate=X.RATE[n.dir],before=story.value(X.BASE),after=story.value(rate);
+    const good=c.upGood===(n.dir==='up'),score=X.roundScore({c:c.id},n,round());
+    // Importers buy phones at $1,000 each. Investors buy shares at ₩100,000 each.
+    let dollars;
+    if(c.id===4)dollars=after*1000;
+    else if(c.id===8)dollars=after*100000/rate;
+    else dollars=c.id<=2?after:after/rate;
+    const won=dollars*rate;
+    const source=c.upGood?moneyNote('USD',dollars,'내는 돈'):moneyNote('KRW',won,'내는 돈');
+    const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
+    const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
+    const bar=(label,value)=>'<div class="fxBar"><small>'+label+'</small><b>'+esc(c.fmt(value))+'</b><i aria-hidden="true" style="width:'+100*value/Math.max(before,after)+'%"></i></div>';
+    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p><small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+(who||'없음')+'</div></div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div><footer class="fxFoot"><p>“'+esc(good?story.win:story.lose)+'”</p><b class="fxStamp">'+(score?'+'+score:'0')+'점</b>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
@@ -170,7 +172,7 @@
     if(!my())return entry();
     const c=choice(my()),ph=phase(),total=X.balance(myId(),my(),state);
     const header='<header class="barline"><b>'+esc(my().name)+' · '+round()+'회차</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'':'누적 '+total+'점')+'</span>'+(guest&&!listening()?button('donate','기부하기'):'')+'</header>';
-    if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+fan()+'</section>';
+    if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+lobbyBoard()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
     if(!c&&ph==='play'&&state.pick?.done)return header+'<section class="stage">'+pickClock()+'<h2>고르는 시간이 끝났어</h2><p>이번 회차는 구경하면서 친구들 인생을 같이 보자. 다음 회차에는 꼭 골라!</p></section>';
     if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금은 <b>1달러 = 1,000원</b>. 곧 속보가 나오면 달러 값이 바뀌어. 이번 회차에 살아 볼 인생 한 장을 골라.</p>'+deck(true)+'</section>';
@@ -202,7 +204,7 @@
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
-    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생들이 QR로 들어오면<br>첫 번째 인생을 펼쳐 주세요.</p>'+button('start','1회차 시작')+'</div>'+fan()+'</section>';
+    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율<br>인생게임</h2><p>학생들이 QR로 들어오면<br>첫 번째 인생을 펼쳐 주세요.</p>'+button('start','1회차 시작')+'</div>'+lobbyBoard()+'</section>';
     else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><progress class="pickMeter" aria-label="역할을 선택한 학생 수" max="'+Math.max(1,Object.keys(players).length)+'" value="'+picked+'"></progress><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
@@ -227,8 +229,8 @@
     revealedRound=rv;
     const f=X.cById(s.focus),key=s.phase==='news'&&s.lives&&f?round()+'/'+f.id:'';
     if(key&&key!==played){
-      played=key;const good=f.upGood===(n.dir==='up'),loud=teacher||c?.id===f.id,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(good){if(!still)confetti();if(loud)X.Snd.fanfare()}else{if(!still)doom();if(loud)X.Snd.ttiroli()}
+      played=key;const good=f.upGood===(n.dir==='up'),loud=teacher||c?.id===f.id;
+      if(loud)(good?X.Snd.fanfare:X.Snd.ttiroli)();
     }
     schedule();
   }
@@ -245,7 +247,7 @@
   function patch(o,n){
     if(o.nodeType!==n.nodeType)return false;
     if(o.nodeType===3||o.nodeType===8){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return true}
-    if(o.nodeName!==n.nodeName)return false;
+    if(o.nodeName!==n.nodeName||o.getAttribute('data-ticket')!==n.getAttribute('data-ticket'))return false;
     for(const {name} of [...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);
     for(const {name,value} of [...n.attributes])if(o.getAttribute(name)!==value&&!(name==='value'&&o===document.activeElement))o.setAttribute(name,value);
     if(o.nodeName==='INPUT'||o.nodeName==='TEXTAREA'){if(o!==document.activeElement&&n.hasAttribute('value'))o.value=n.getAttribute('value');return true}

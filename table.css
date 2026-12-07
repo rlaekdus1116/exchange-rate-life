@@ -328,3 +328,49 @@ body{background-color:#211a26}
 }
 .waiting img.deckBack{aspect-ratio:2/3;object-fit:cover;border:3px double #d4af70}
 @media(max-width:760px){.spread.cases .case{padding:3px;border-radius:6px}.spread.cases .case .storyPlate{padding:8px 7px}.spread.cases .cardSeal{width:23px;height:26px;top:6px;left:6px}.caseWindow:after{border-image-width:13px}}
+
+/* Airport exchange counter */
+:root,html.fate{--bg:#182126;--night:#202c30;--card:#273539;--ink:#f5f1df;--dim:#c5cdc5;--paper:#f1ead6;--brass:#edbe60;--line:#687773;--cut:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+html,body,body.expanded{background:#182126;color:var(--ink)}
+.hostGrid>.panel,.scores,.waiting,.hosthero,.portal,.panel.mirror,#dialog,.rolePicker>div button,.sortRow,.sortPool{background-color:#223034;border-image:none;border-color:#687773;border-radius:0}
+.hostGrid>.panel,.panel.mirror{border-top:3px solid #e7b652}
+.spread.cases .case,.spread.cases .case .storyPlate,.spread.cases .case .caseWindow,.spread.cases .cardSeal,.control,.btn,.rolePicker button,.sortCard,.sortBox,.qrsmall,.qrsmall canvas,#dialog input,#dialog select,.guessBtns button{border-radius:0;clip-path:var(--cut)}
+button:focus-visible,a.control:focus-visible{outline-offset:-4px}
+.control,.barline .toolbar .control,.studentFull .control,.rolePicker>div button{background:#29393e;color:#f2ecdc;border-color:#76837d;box-shadow:none}
+.hosthero>div:first-child:before,.portal>div:first-child:before{display:none}
+.hosthero,.portal{background:#263438}.fxLobby{padding:clamp(14px,3vw,44px);min-width:0}
+.fxBoard{background:#172226;color:#faf5df;border:1px solid #58645e;border-top:4px solid #edbc54;text-align:left;font-family:system-ui,sans-serif}
+.fxBoard>header,.fxBoard>footer{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-weight:700}
+.fxBoard>header{background:#263437;color:#ffe0a1}.fxBoard>header small{color:#d5dfd6;font-size:12px}
+.fxBoard>footer{border-top:1px solid #435354;font-size:13px;color:#e3c787}
+.fxQuote{display:flex;align-items:center;gap:clamp(10px,3vw,44px);padding:12px 16px}
+.fxQuote>div{min-width:0}.fxQuote small{display:block;color:#bdcec9;font-size:13px}
+.fxQuote strong{display:block;color:#ffcf66;font:700 clamp(26px,4vw,56px)/1.15 ui-monospace,monospace;letter-spacing:-.055em;white-space:nowrap}
+.fxQuote i{font-style:normal;color:#a9b8b4}.news .fxBoard{max-width:760px;margin:16px auto 0}
+.fxPop{padding:12px;background:#0a1116d9}
+.fxTicket{--accent:#12675e;width:min(100%,1050px);max-height:calc(100dvh - 24px);overflow:auto;background:#f1ecdc;color:#202c30;clip-path:var(--cut);font-family:system-ui,sans-serif;line-height:1.4}
+.fxPop.bad .fxTicket{--accent:#a54230}.fxBody{display:grid;grid-template-columns:36% minmax(0,1fr);padding:clamp(14px,2vw,26px);gap:clamp(14px,2vw,28px)}
+.fxProfile img{width:100%;aspect-ratio:1.98;object-fit:cover;clip-path:var(--cut);display:block}
+.fxProfile h2,.fxAccount h3{font-family:system-ui,sans-serif;color:#1c3032;text-shadow:none;line-height:1.22}
+.fxProfile h2{font-size:clamp(20px,2.1vw,31px);margin:10px 0 5px;font-weight:800}
+.fxProfile p{margin:0 0 10px;font-size:clamp(14px,1.3vw,19px)}.fxProfile small,.fxNames{font-size:13px}
+.fxNames{display:flex;flex-wrap:wrap;gap:4px;max-height:4.8em;overflow:auto}.fxNames strong{padding:1px 6px;background:#d5e1d8;color:#193d39}
+.fxNotes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}.fxNotes>span{color:#526761}
+.fxNote{position:relative;isolation:isolate;overflow:hidden;min-height:78px;padding:9px;border:3px double #638676;background:#d1e0ce;color:#164938;clip-path:var(--cut)}
+.fxNote.krw{background:#ead8b6;border-color:#a88656;color:#584323}
+.fxNote:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background:url('img/dollar-engraving.svg') right bottom/auto 92% no-repeat}
+.fxNote.krw:before{background-image:url('img/won-engraving.svg')}
+.fxNote small,.fxNote strong,.fxNote i{display:block}.fxNote small{font-size:12px;font-weight:700}.fxNote strong{font:750 clamp(14px,1.6vw,24px)/1.4 ui-monospace,monospace;letter-spacing:-.07em}.fxNote i{font:700 10px/1.4 monospace;letter-spacing:.12em}
+.fxAccount h3{font-size:clamp(15px,1.5vw,21px);margin:16px 0 6px}
+.fxBar{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:3px 8px;margin-top:7px;border-bottom:1px solid #abb8ad}
+.fxBar b{justify-self:end;font:750 clamp(20px,2.3vw,34px)/1.15 system-ui,sans-serif;color:#53665f}
+.fxBar i{grid-column:1/-1;display:block;height:6px;background:#9baaa0;transform-origin:left}
+.fxBar:last-child i{background:var(--accent)}.fxBar:last-child b{color:var(--accent)}
+.fxFoot{display:flex;gap:12px;align-items:center;padding:12px clamp(12px,2vw,26px);border-top:1px dashed #88958c;background:#e5dfcc}.fxFoot p{margin:0;flex:1;font-weight:650}.fxStamp{display:block;border:3px double currentColor;padding:4px 9px;color:var(--accent);font:800 clamp(18px,2vw,27px)/1.1 system-ui;white-space:nowrap;transform:rotate(-3deg)}
+@media(prefers-reduced-motion:no-preference){
+ .fxTicket{animation:printTicket .32s ease-out both}.fxQuote strong{animation:flipRate .4s .12s ease-out backwards}
+ .fxNotes>.fxNote:last-child{animation:payOut .42s .35s ease-out backwards}.fxBar:last-child i{animation:countBar .6s .42s ease-out backwards}
+ .fxStamp{animation:stampPaid .27s 1s ease-out backwards}
+ @keyframes printTicket{from{opacity:0;transform:translateY(-18px)}}@keyframes flipRate{from{opacity:0;transform:perspective(350px) rotateX(-65deg)}}@keyframes payOut{from{opacity:0;transform:translateX(-14px)}}@keyframes countBar{from{transform:scaleX(0)}}@keyframes stampPaid{from{opacity:0;transform:scale(1.35) rotate(-9deg)}}
+}
+@media(max-width:760px){.fxLobby{padding:12px;order:-1}.fxBody{grid-template-columns:1fr;gap:10px}.fxProfile{display:grid;grid-template-columns:minmax(65px,27%) 1fr;gap:10px}.fxProfile img{aspect-ratio:1.1}.fxProfile h2{margin-top:0}.fxFoot{flex-wrap:wrap}.fxFoot p{min-width:50%}.fxNote{padding:6px}.fxBar b{font-size:21px}.fxTicket .fxQuote{padding-block:7px}}
