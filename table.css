@@ -417,3 +417,8 @@ p.ask,.yenTrip,.fxPop .fxTicket{background:#242a32;color:var(--ink)}
 .fxFoot{justify-content:flex-end;background:#20262e;border-color:#48535d}.fxStamp{margin-right:auto}
 .yenAnswer{color:#8ae0c8;border-color:#56626e}.scores li b{color:#e8f0fc}.scores li[data-place="1"]>span:first-child,.rankGain{background:#334e70;color:#cfe4ff}
 @media(max-width:600px){.fxBody{padding:12px}.fxQuote{padding-inline:12px}.fxQuote strong{white-space:normal}.fxAccount h3{margin:10px 0 4px}}
+
+.moneyQuestion,.moneyCount{background:#242b34;color:#f1f5fb;padding:clamp(16px,3vw,35px);border:1px solid #445160}.moneyQuestion{max-width:760px;margin:6vh auto}
+.moneyQuestion h2{font:750 clamp(26px,3.6vw,44px)/1.25 system-ui,sans-serif;margin:12px 0}.moneyQuestion p{color:#b7d6ff;font-size:20px}
+#moneyForm,.moneyCount{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#moneyForm label{display:flex;align-items:center;gap:7px}
+#moneyForm input{width:min(48vw,210px);font:700 26px system-ui;color:white;background:#161d25;border:1px solid #72849a;padding:9px}#moneyForm button{background:#346bc1;color:white}.moneyCount{justify-content:space-between;margin:12px 0;padding:12px 16px}

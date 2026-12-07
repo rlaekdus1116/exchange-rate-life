@@ -99,15 +99,40 @@
     const won=currency==='KRW';
     return '<div class="fxNote '+(won?'krw':'usd')+'"><small>'+caption+' · '+(won?'한국 원':'미국 달러')+'</small><strong>'+(won?'₩':'$')+' '+X.comma(amount)+'</strong><i aria-hidden="true">'+currency+'</i></div>';
   }
-  function lifePop(c,n,mine,host){
-    const story=X.storyOf(c,round()),rate=X.RATE[n.dir],before=story.value(X.BASE),after=story.value(rate);
-    const good=c.upGood===(n.dir==='up'),score=X.roundScore({c:c.id},n,round());
+  function moneyAt(c,rate,r){
+    const after=X.storyOf(c,r).value(rate);
     // Importers buy phones at $1,000 each. Investors buy shares at ₩100,000 each.
     let dollars;
     if(c.id===4)dollars=after*1000;
     else if(c.id===8)dollars=after*100000/rate;
     else dollars=c.id<=2?after:after/rate;
     const won=dollars*rate;
+    return {won,dollars};
+  }
+  function moneyTask(c,r){
+    const role=r===1?X.cById(6):c;
+    if(!role||r>X.ROUNDS)return null;
+    const dollarAnswer=[1,2,4].includes(role.id);
+    const base=moneyAt(role,X.BASE,r);
+    const principal=dollarAnswer?X.comma(base.won/10000)+'만 원':X.comma(base.dollars)+'달러';
+    const prompt=role.id===5?principal+'를 갚으려면 한국 돈이 얼마나 필요할까?':principal+'를 바꾸면 얼마를 받을까?';
+    return {role,unit:dollarAnswer?'달러':'만 원',prompt};
+  }
+  function moneyInput(c,n){
+    const task=moneyTask(c,round());
+    if(!task)return waiting('선생님 발표를 기다려 줘.');
+    if(my().r?.[round()]?.money!=null)return waiting('제출 완료');
+    return newsBar(n)+'<section class="moneyQuestion"><small>'+(round()===1?'함께 환전하기':title(task.role))+'</small><h2>'+task.prompt+'</h2><p>지금 1달러 = '+X.comma(X.RATE[n.dir])+'원</p><form id="moneyForm"><label><input name="estimate" type="text" inputmode="numeric" pattern="[0-9,]+" maxlength="14" autocomplete="off" required aria-label="예상 금액"><b>'+task.unit+'</b></label><button class="control">제출</button></form></section>';
+  }
+  function moneyCount(){
+    if(round()>X.ROUNDS)return '';
+    const eligible=Object.values(players).filter(p=>moneyTask(choice(p),round()));
+    return '<div class="moneyCount">'+(round()===1?'함께 환전하기 · 1,000달러':'내 역할 환전하기')+'<b>제출 '+eligible.filter(p=>p.r?.[round()]?.money!=null).length+' / '+eligible.length+'명</b></div>';
+  }
+  function lifePop(c,n,mine,host){
+    const story=X.storyOf(c,round()),rate=X.RATE[n.dir],before=story.value(X.BASE),after=story.value(rate);
+    const good=c.upGood===(n.dir==='up'),score=X.roundScore({c:c.id},n,round());
+    const {won,dollars}=moneyAt(c,rate,round());
     const source=c.upGood?moneyNote('USD',dollars,'내는 돈'):moneyNote('KRW',won,'내는 돈');
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
@@ -163,7 +188,7 @@
       return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="up">▲ 상승<b>'+up+'</b></p><p class="down">▼ 하락<b>'+down+'</b></p><p>아직<b>'+(all.length-up-down)+'</b></p></div><div class="toolbar">'+button('reveal','정답 공개')+'</div></div>';
     }
     const c=X.cById(state.focus||0);
-    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+'<div class="toolbar">'+(round()>X.ROUNDS?button('quickAll','결과 한 번에 보기'):button('lives','인생 살펴보기 →'))+'</div></div>';
+    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+moneyCount()+'<div class="toolbar">'+(round()>X.ROUNDS?button('quickAll','결과 한 번에 보기'):button('lives',round()===1?'1,000달러 결과 공개':'인생 살펴보기'))+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
     return newsBar(n)+picker+next+(c?lifePop(c,n,false,true):'');
   }
@@ -175,13 +200,14 @@
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+lobbyBoard()+'</section>';
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+total+'점</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>+'+X.roundScore({c:a.id},hist()[r],r)+'점</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
     if(!c&&ph==='play'&&state.pick?.done)return header+'<section class="stage">'+pickClock()+'<h2>고르는 시간이 끝났어</h2><p>이번 회차는 구경하면서 친구들 인생을 같이 보자. 다음 회차에는 꼭 골라!</p></section>';
-    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>시작 환율 <b>1달러 = 1,000원</b> · 카드 한 장을 골라.</p>'+deck(true)+'</section>';
+    if(!c&&ph==='play')return header+'<section class="stage">'+fate(round())+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>시작 환율 <b>1달러 = 1,000원</b> · 1,000달러는 100만 원</p>'+deck(true)+'</section>';
     const n=hist()[round()];
     if(ph==='news'&&n){
       const g=my().r?.[round()]?.g;
       if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ▲':'하락 ▼')+'</b><br>선생님이 정답을 공개할 때까지 기다려!</p>':guessBtns)+'</section>';
       if(n.quick)return header+quickMine(n,c);
       if(n.sort)return header+studentSort(n);
+      if(!state.lives&&round()<=X.ROUNDS)return header+moneyInput(c,n);
       if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답! +'+X.PTS.pred+'점':'아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror">'+newsBar(n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?.id===f.id,false):'');
@@ -288,8 +314,18 @@
   const archives=()=>JSON.parse(localStorage.getItem('exlife.archive:'+classId)||'[]');
   function csv(archive){const quote=s=>'"'+String(s).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const savedState=archive?.state||state,savedPlayers=archive?.players||players;const rankedRows=Object.entries(savedPlayers).map(([id,p])=>({p,score:X.balance(id,p,savedState)})).sort((a,b)=>b.score-a.score);const rows=[['반','별명',...playedRounds(savedState).flatMap(r=>[r+'회차 사례',r+'회차 점수']),'총점'],...rankedRows.map(({p,score})=>[className(),p.name,...playedRounds(savedState).flatMap(r=>[choice(p,r)?title(choice(p,r)):'',X.roundScore(p.r?.[r],savedState.hist?.[r],r)]),score])];rows.push([],['기부 회차','보낸 학생','받은 학생','점수']);
     for(const g of Object.values(savedState.gifts||{}))rows.push([g.round,savedPlayers[g.from]?.name||'',savedPlayers[g.to]?.name||'',g.amount]);
+    rows.push([],['회차','학생','환전 사례','제출 금액','단위']);
+    for(const {p} of rankedRows)for(const r of playedRounds(savedState)){const amount=p.r?.[r]?.money,task=moneyTask(choice(p,r),r);if(task&&amount!=null)rows.push([r,p.name,task.role.label,amount,task.unit])}
     const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=className()+'_환율인생게임.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-  document.addEventListener('submit',async e=>{if(e.target.id==='newClass'&&teacher){
+  document.addEventListener('submit',async e=>{if(e.target.id==='moneyForm'&&guest){
+      e.preventDefault();const form=e.target,r=round(),entry=form.elements.estimate,raw=entry.value.trim();
+      if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)){entry.setCustomValidity('숫자로 적어 줘.');entry.reportValidity();entry.oninput=()=>entry.setCustomValidity('');return}
+      const value=Number(raw.replaceAll(',',''));
+      if(phase()!=='news'||state.lives||!moneyTask(choice(my()),r)||!Number.isSafeInteger(value)||my()?.r?.[r]?.money!=null)return;
+      const submit=form.querySelector('button');submit.disabled=true;
+      try{await store.setPlayer(myId(),{r:{[r]:{money:value}}})}finally{submit.disabled=false;schedule()}return;
+    }
+    if(e.target.id==='newClass'&&teacher){
       e.preventDefault();const label=e.target.elements.label.value.trim();if(!label)return;
       const list=classes();let key=Object.keys(list).find(k=>list[k]===label);
       if(!key){key=crypto.randomUUID();list[key]=label;localStorage.setItem('exlife.classes',JSON.stringify(list))}
@@ -357,7 +393,7 @@
     if(action==='sortOpen'&&phase()==='news'&&!remaining()&&!hist()[round()]?.sort){await store.setState({focus:0,hist:{[round()]:{sort:'open'}}});X.Snd.mystic();return}
     if(action==='sortShow'&&phase()==='news'&&hist()[round()]?.sort==='open'){await store.setState({hist:{[round()]:{sort:'shown'}}});X.Snd.ding();return}
     if(action==='closeLife'&&phase()==='news')await store.setState({focus:0});
-    if(action==='lives'&&phase()==='news')await store.setState({lives:true,focus:0});
+    if(action==='lives'&&phase()==='news'&&!state.lives&&!guessing(hist()[round()])){if(round()===1)await store.setState({lives:true,focus:6,hist:{1:{opened:{6:true}}}});else await store.setState({lives:true,focus:0})}
     if(action==='next'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'){
       if(round()===2)await store.setState({phase:'compare',compareRole:4});
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
