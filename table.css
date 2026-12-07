@@ -374,3 +374,11 @@ button:focus-visible,a.control:focus-visible{outline-offset:-4px}
  @keyframes printTicket{from{opacity:0;transform:translateY(-18px)}}@keyframes flipRate{from{opacity:0;transform:perspective(350px) rotateX(-65deg)}}@keyframes payOut{from{opacity:0;transform:translateX(-14px)}}@keyframes countBar{from{transform:scaleX(0)}}@keyframes stampPaid{from{opacity:0;transform:scale(1.35) rotate(-9deg)}}
 }
 @media(max-width:760px){.fxLobby{padding:12px;order:-1}.fxBody{grid-template-columns:1fr;gap:10px}.fxProfile{display:grid;grid-template-columns:minmax(65px,27%) 1fr;gap:10px}.fxProfile img{aspect-ratio:1.1}.fxProfile h2{margin-top:0}.fxFoot{flex-wrap:wrap}.fxFoot p{min-width:50%}.fxNote{padding:6px}.fxBar b{font-size:21px}.fxTicket .fxQuote{padding-block:7px}}
+
+.yenInvite{margin:18px 0}.yenInvite .control,.yenTrip .control{background:#ffcd69;color:#202c30}
+.yenTrip{background:#f1ecdc;color:#233138;padding:clamp(15px,2vw,28px);margin:18px 0;clip-path:var(--cut)}
+.yenTrip h3{color:#1f3438;text-shadow:none;font-family:system-ui,sans-serif;font-size:clamp(22px,2.5vw,34px);margin:0 0 12px}
+.yenTrip .fxQuote{justify-content:space-evenly}.yenTrip p{margin:14px 0;font-size:clamp(15px,1.4vw,20px)}
+.yenAnswer{display:flex;align-items:center;justify-content:space-evenly;gap:12px;border-block:1px dashed #909b8f;padding:9px;color:#175d53}
+.yenAnswer b{display:block;font:750 clamp(22px,2.6vw,36px)/1.2 system-ui,sans-serif}.yenAnswer i{font-style:normal}
+@media(prefers-reduced-motion:no-preference){.yenAnswer{animation:payOut .35s ease-out}}

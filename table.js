@@ -197,9 +197,16 @@
     const li=list=>list.map(c=>'<li><img src="'+c.img+'" alt="">'+title(c)+'</li>').join('');
     return '<section class="wrapup"><h2>정리 · 환율이 오르면 (달러가 비싸지면)</h2><div class="sides"><article class="good"><h3>웃는 사람</h3><p>달러를 <b>받아서</b> 원으로 바꾸는 사람</p><ul>'+li(X.CHARS.filter(c=>c.upGood))+'</ul></article><article class="bad"><h3>우는 사람</h3><p>원으로 달러를 <b>사서</b> 내야 하는 사람</p><ul>'+li(X.CHARS.filter(c=>!c.upGood))+'</ul></article></div><p class="term">교과서 말로 하면: 환율 상승 = 원화 가치 하락 → 수출 유리 · 수입 불리 · 해외여행·유학 부담 ↑ · 외국 빚 갚기 부담 ↑</p><p class="term">환율이 내리면? 웃는 쪽과 우는 쪽이 그대로 뒤바뀌어.</p></section>';
   }
+  function yenTrip(){
+    if(!state.yenTrip)return '<div class="yenInvite">'+button('yenOpen','일본 수학여행 · 엔화 카드 열기')+'</div>';
+    const budget=40000,oldRate=1000,newRate=800;
+    const yenAt=rate=>X.comma(budget/rate*100)+'엔';
+    const result=state.yenTrip==='revealed';
+    return '<section class="yenTrip"><h3>일본 수학여행</h3><div class="fxBoard"><header><span>일본 엔 · JPY</span><small>수업용 환율</small></header><div class="fxQuote"><div><small>처음 · 100엔 값</small><strong>₩ '+X.comma(oldRate)+'</strong></div><i>→</i><div><small>지금 · 100엔 값</small><strong>₩ '+X.comma(newRate)+'</strong></div></div></div><p>여행 용돈은 그대로 4만 원이야. 지금 바꾸면 엔화를 더 받을까, 덜 받을까?</p>'+(result?'<div class="yenAnswer"><span>처음 <b>'+yenAt(oldRate)+'</b></span><i>→</i><span>지금 <b>'+yenAt(newRate)+'</b></span></div><p>100엔을 사는 데 드는 한국 돈이 줄었어. 같은 용돈으로 <b>1,000엔 더</b> 받아.</p>':button('yenReveal','비교 결과 공개'))+'</section>';
+  }
   function finale(){
     const top=standings().slice(0,3),medal=['1','2','3'];
-    return '<h2>최종 순위</h2><div class="podium">'+top.map((x,i)=>'<div class="p'+(i+1)+'"><span>'+medal[i]+'</span><b>'+esc(x.p.name)+'</b><em>'+x.score+'점</em></div>').join('')+'</div>'+rule()+'<p class="ask">생각해 보기 · 환율이 오르면 우리 집은 웃을까, 울까? 해외여행, 해외 직구, 수출 회사에 다니는 가족을 떠올려 봐.</p><div class="toolbar">'+button('reset','기록 저장하고 새 수업 시작')+'</div>';
+    return '<h2>최종 순위</h2><div class="podium">'+top.map((x,i)=>'<div class="p'+(i+1)+'"><span>'+medal[i]+'</span><b>'+esc(x.p.name)+'</b><em>'+x.score+'점</em></div>').join('')+'</div>'+yenTrip()+rule()+'<p class="ask">생각해 보기 · 환율이 오르면 우리 집은 웃을까, 울까? 해외여행, 해외 직구, 수출 회사에 다니는 가족을 떠올려 봐.</p><div class="toolbar">'+button('reset','기록 저장하고 새 수업 시작')+'</div>';
   }
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
@@ -328,6 +335,8 @@
     if(action==='export'&&teacher){csv();return}
     if(action==='bgm'&&teacher){Bgm.toggle();last='';schedule();return}
     if(!teacher||busy)return;
+    if(phase()==='final'&&action==='yenOpen'&&!state.yenTrip){await store.setState({yenTrip:'question'});return}
+    if(phase()==='final'&&action==='yenReveal'&&state.yenTrip==='question'){await store.setState({yenTrip:'revealed'});return}
     if(action==='start')await store.setState({...playState(1),plan:X.makePlan()});
     if(action==='announce'&&phase()==='play'&&!hist()[round()]){
       const all=Object.keys(players).length,picked=Object.values(players).filter(p=>choice(p)).length;
