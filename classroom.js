@@ -83,7 +83,11 @@ window.Classroom = (() => {
             await store.setPlayer(id,{name,t:Date.now()});
           }
           else if(existing&&C.receive)await C.receive({id,p,existing,state,players,store});
-          else if(existing&&p?.gift&&!['news','compare'].includes(state.phase)){
+          else if(existing&&state.phase==='clue'&&state.clue?.items&&!state.clue.shown&&p?.clue){
+            const k=state.clue.i||0,it=state.clue.items[k],v=p.clue[k];
+            if(it&&existing.clue?.[k]==null&&it.opts.includes(v))await store.setPlayer(id,{clue:{[k]:v}});
+          }
+          else if(existing&&p?.gift&&!['news','compare','clue'].includes(state.phase)){
             const g=p.gift;
             if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
               await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});

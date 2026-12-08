@@ -5,8 +5,8 @@ window.EX = (function () {
   const BASE = 1000;                 // 시작 환율: 1달러 = 1,000원
   const RATE = { up: 2000, down: 500 };
   const ROUNDS = 3;                  // 3회차는 '운명의 속보' (점수 2배)
-  const BONUS_ROUND = ROUNDS + 1;  // 4회차부터는 '빠른 판'(인생을 한 번에 공개)
-  const LAST_ROUND = ROUNDS + 2;
+  const BONUS_ROUND = ROUNDS + 1;
+  const LAST_ROUND = ROUNDS;         // 3회차까지. 그 뒤는 '추리판'(망한 사람 보고 대박 맞히기)
   // 모든 회차 무작위. (예전: 1회차 무조건 상승·2회차 무조건 하락 → 먼저 한 반이 소문내면 다음 반은 정답을 알고 고름)
   // 두 방향 비교는 2회차 뒤 비교 화면이 실제 결과와 상관없이 '오르면/내리면'을 나란히 보여 준다.
   // 속보 방향: 3회차 안에 상승·하락이 둘 다 나오되 번갈아 나오지 않게(예: 상승→하락→하락) — 학생이 다음 방향을 예측하지 못하게
@@ -18,7 +18,7 @@ window.EX = (function () {
   /* ───────── 내 돈 (단위: 만원) ─────────
      모두 1,000만원을 들고 시작. 대박이면 늘고 망하면 줄어든다. 최종 순위 = 가진 돈 */
   const START = 1000;
-  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20 };
+  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100 };
   const man = n => comma(n) + '만원';
   const plusMan = n => (n > 0 ? '+' : n < 0 ? '−' : '') + comma(Math.abs(n)) + '만원';
 
@@ -137,8 +137,27 @@ window.EX = (function () {
     let s = 0; for (let r = 1; r <= LAST_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
     return s;
   }
+  /* ───────── 추리판 ─────────
+     문제마다: 속보는 비밀. 망한 사람 1명(show)을 보여 주고, 두 사람(opts) 중 대박 난 사람(good)을 고른다. */
+  const CLUES = 5;
+  function makeClues(n = CLUES) {
+    const pick = a => a[Math.floor(Math.random() * a.length)], out = [], usedShow = [];
+    let dirs = Array.from({ length: n }, (_, i) => (i % 2 ? 'up' : 'down'));
+    for (let i = dirs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dirs[i], dirs[j]] = [dirs[j], dirs[i]]; }
+    for (const dir of dirs) {
+      const winners = CHARS.filter(c => c.upGood === (dir === 'up')).map(c => c.id), losers = CHARS.filter(c => c.upGood !== (dir === 'up')).map(c => c.id);
+      const fresh = losers.filter(id => !usedShow.includes(id)), show = pick(fresh.length ? fresh : losers); usedShow.push(show);
+      const good = pick(winners), other = pick(losers.filter(id => id !== show));
+      out.push({ dir, show, good, opts: Math.random() < .5 ? [good, other] : [other, good] });
+    }
+    return out;
+  }
+  function clueScore(p, state) {
+    const c = state?.clue; if (!c?.items) return 0;
+    return c.items.reduce((s, it, k) => s + ((k < c.i || (k === c.i && c.shown)) && p?.clue?.[k] === it.good ? PTS.clue : 0), 0);
+  }
   function balance(id,p,state){
-    return START+total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
+    return START+total(p,state.hist||{})+clueScore(p,state)+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
   }
   const wins = (p, hist) => { let n = 0; for (let r = 1; r <= LAST_ROUND; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
 
@@ -280,7 +299,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();
