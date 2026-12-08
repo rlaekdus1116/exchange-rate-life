@@ -77,3 +77,35 @@ button{font:inherit;color:inherit;cursor:pointer}
   .fxHero h1{white-space:normal}.fxConcept.small{grid-template-columns:1fr 1fr}
   .fxOpt b{font-size:20px}.fxOpt small{font-size:14px}
 }
+/* 그래프 */
+.fxAnswer{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,44%);gap:18px;align-items:center}
+.fxGraph{margin:0;background:#151a21;border-radius:12px;padding:10px}
+.fxGraph svg{display:block;width:100%;height:auto;font-family:inherit;font-weight:800;font-size:17px}
+.fxGraph text.small{font-size:14px}.fxGraph text.big{font-size:22px}
+.fxGraph figcaption{text-align:center;font-size:clamp(16px,1.5vw,21px);margin-top:4px}.fxGraph figcaption b{color:#ffd66e}
+.fxGraph .shift{animation:fxShift 1.6s .4s ease-in-out both}
+@keyframes fxShift{from{transform:translateX(0)}to{transform:translateX(60px)}}
+.fxGraph .slide{animation:fxFade .6s .2s both,fxFade .6s 2s reverse forwards}
+.fxGraph .after{animation:fxFade .7s 2s both}
+.fxGraph .old{opacity:.5}
+@keyframes fxFade{from{opacity:0}to{opacity:1}}
+.fxMini{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-size:17px;font-weight:800}
+@media(max-width:760px){.fxAnswer{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.fxGraph .shift{animation:none;transform:translateX(60px)}.fxGraph .after{animation:none}}
+.fxDrag svg{touch-action:none;user-select:none;-webkit-user-select:none}
+.fxDrag [data-curve]{cursor:grab}.fxDrag [data-curve].grab{cursor:grabbing}
+.fxDrag [data-curve] text{font-size:20px}
+.fxDrag [data-curve].moved path+path,.fxDrag [data-curve].grab path+path{stroke-width:8}
+.fxHint{margin:-2px 0 8px;color:var(--dim);font-size:17px}
+.fxBar.l i{background:#8a8f99}
+.fxGraph .shift.l{animation-name:fxShiftL}
+@keyframes fxShiftL{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+@media(prefers-reduced-motion:reduce){.fxGraph .shift.l{transform:translateX(-60px)}}
+.fxConcept .arrowNote{grid-column:1/-1;margin:0;text-align:center;font-weight:800;color:var(--gold);font-size:clamp(16px,1.5vw,21px)}
+.fxQ h3 small{font-size:.75em;color:var(--dim)}
+.fxGrid.wide{grid-template-columns:minmax(0,1fr)}
+.fxDone{display:flex;flex-wrap:wrap;gap:8px}.fxDone span{padding:6px 14px;border-radius:99px;border:2px solid var(--line);color:var(--dim);font-size:19px;font-weight:700}
+.fxDone span.on{border-color:var(--ok);color:#fff;background:#1f4a39}
+.fxStats h3.sub{margin:16px 0 4px;font-size:20px;color:var(--dim)}
+.fxTop .fxMini{margin-left:6px}
+.fxMini.wide{display:block;width:100%;margin:6px 0 4px;padding:12px;font-size:18px;color:var(--gold)}
