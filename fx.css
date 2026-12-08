@@ -109,3 +109,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fxStats h3.sub{margin:16px 0 4px;font-size:20px;color:var(--dim)}
 .fxTop .fxMini{margin-left:6px}
 .fxMini.wide{display:block;width:100%;margin:6px 0 4px;padding:12px;font-size:18px;color:var(--gold)}
+/* 타이머·카운트다운 */
+.fxTimer{display:inline-flex;align-items:baseline;gap:4px;margin:0 0 6px;padding:6px 18px;border-radius:99px;background:#262c36;border:2px solid var(--line);font-size:22px;font-weight:800}
+.fxTimer span{font-size:1.5em;font-variant-numeric:tabular-nums}.fxTimer.hurry{border-color:#ff5a6e;color:#ff9aa9}
+.fxCount{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008 0,#0000 60%)}
+.fxCount span{font-size:min(42vw,52vh);font-weight:900;line-height:1;color:#ffd66e;text-shadow:0 0 40px #000,0 8px 0 #0006;font-variant-numeric:tabular-nums}
+.fxCount.red span{color:#ff4d5e;font-size:min(52vw,64vh)}
+.fxCount.end span{font-size:min(20vw,26vh);color:#fff;background:#d6283b;padding:.1em .5em;border-radius:.3em}
+.fxCount span.go{animation:fxPop .9s ease-out both}
+@keyframes fxPop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.85);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.fxCount span.go{animation:none}}

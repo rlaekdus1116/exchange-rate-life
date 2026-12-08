@@ -35,13 +35,15 @@
     }
     return m;
   }
-  window.FX = { QS, qOf, money, ok1, START, GAIN };
+  const LIMIT = 30000; // 한 문제 30초
+  window.FX = { QS, qOf, money, ok1, START, GAIN, LIMIT };
   // 교사 컴퓨터가 학생 답을 받을 때의 규칙: 문제가 열려 있고, 아직 안 냈고, 값이 올바를 때만
   window.CLASS = {
     ns: 'fxsd', join: 'fx.html',
     score: (id, p, s) => money(p, s),
     async receive({ id, p, existing, state, store }) {
       const q = qOf(state); if (state.phase !== 'q' || !q || state.shown?.[q.id] || existing.a?.[q.id]) return;
+      if (state.end?.[q.id] && Date.now() > state.end[q.id] + 1000) return;
       const a = p?.a?.[q.id]; if (!a || !['d', 's'].includes(a.kind) || !['r', 'l'].includes(a.move) || !['up', 'down'].includes(a.dir)) return;
       await store.setPlayer(id, { a: { [q.id]: { kind: a.kind, move: a.move, dir: a.dir } } });
     }
@@ -57,6 +59,9 @@
   const myId = () => store?.id || 'demo', my = () => players[myId()];
   const phase = () => state.phase || 'lobby', q = () => F.qOf(state), shown = () => !!(q() && state.shown?.[q().id]);
   const total = () => (state.order || []).length;
+  const leftMs = () => { const it = q(), e = it && state.end?.[it.id]; return e ? e - (store?.clock || Date.now)() : null; };
+  const timeUp = () => { const l = leftMs(); return l != null && l <= 0; };
+  const timer = () => { const l = leftMs(); if (l == null || shown()) return ''; return '<div class="fxTimer' + (l <= 10000 ? ' hurry' : '') + '"><span data-left>' + (l > 0 ? Math.ceil(l / 1000) : 0) + '</span>초</div>'; };
   const rows = () => Object.entries(players).map(([id, p]) => ({ id, p, m: p.score ?? F.money(p, state) })).sort((a, b) => b.m - a.m || a.p.name.localeCompare(b.p.name, 'ko'));
   const KIND = { d: '외화 수요', s: '외화 공급' }, DIR = { up: '환율 상승 ▲', down: '환율 하락 ▼' };
   const MOVE = a => '외화 ' + (a.kind === 'd' ? '수요' : '공급') + (a.move === 'r' ? ' 증가 →' : ' 감소 ←');
@@ -71,12 +76,12 @@
       '<path d="M50 150H210V262" stroke="#9aa3b2" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="6" fill="#9aa3b2"/><text x="10" y="155" fill="#9aa3b2" class="small">처음</text>' +
       curve('s', 'M90 240L330 60', '#5fb6ff', '공급', sS, 336, 64) + curve('d', 'M90 60L330 240', '#ff8a6b', '수요', sD, 336, 244) +
       '<g class="eqNow"' + (d.kind ? '' : ' style="display:none"') + '><path d="M50 ' + y + 'H' + x + 'V262" stroke="#ffd66e" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="#ffd66e"/></g>' +
-      '</svg><figcaption>' + (d.kind ? '<b>' + MOVE(d) + '</b> · <button type="button" class="fxMini" data-undo>다시</button>' : '곡선을 손가락으로 잡고 옆으로 끌어 봐') + '</figcaption></figure>';
+      '</svg><figcaption>' + (d.kind ? '<b>' + MOVE(d) + '</b> · <button type="button" class="fxMini" data-undo>다시</button>' : '') + '</figcaption></figure>';
   }
 
   const concept = small => '<section class="fxConcept' + (small ? ' small' : '') + '">' +
     '<div class="d"><b>🛒 외화 수요</b><span>달러가 <u>필요해서</u> 사려는 것</span></div>' +
-    '<div class="s"><b>💵 외화 공급</b><span>달러가 <u>우리나라로 들어오는</u> 것</span></div><p class="arrowNote">늘어나면 → 곡선 오른쪽 · 줄어들면 ← 곡선 왼쪽</p></section>';
+    '<div class="s"><b>💵 외화 공급</b><span>달러가 <u>우리나라로 들어오는</u> 것</span></div><p class="arrowNote">증가 → 오른쪽 &nbsp;·&nbsp; 감소 ← 왼쪽</p></section>';
 
   function newsBox(it, big) {
     return '<section class="fxNews' + (big ? ' big' : '') + '"><span class="tag">속보 ' + ((state.q || 0) + 1) + ' / ' + total() + '</span><h2>' + esc(it.t) + '</h2></section>';
@@ -123,13 +128,14 @@
       const ok1 = F.ok1(mine, it), ok2 = mine?.dir === it.dir, gain = (ok1 + ok2) * F.GAIN;
       return head + newsBox(it) + (mine ? '<section class="fxResult"><div class="' + (ok1 ? 'ok' : 'no') + '"><small>① 움직인 곡선</small><b>' + (ok1 ? '⭕ 정답' : '❌ 오답') + '</b><span>내 답: ' + MOVE(mine) + '</span></div><div class="' + (ok2 ? 'ok' : 'no') + '"><small>② 환율은?</small><b>' + (ok2 ? '⭕ 정답' : '❌ 오답') + '</b><span>내 답: ' + DIR[mine.dir] + '</span></div></section><p class="fxGain">' + (gain ? '+' + X.man(gain) : '이번엔 0원') + '</p>' : '<section class="fxCard center"><p>이번 속보는 답을 안 냈어</p></section>') + answerBox(it);
     }
-    if (mine) return head + newsBox(it) + '<section class="fxCard center"><h2>제출 완료!</h2><p>① ' + MOVE(mine) + '<br>② ' + DIR[mine.dir] + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
+    if (!mine && timeUp()) return head + newsBox(it) + '<section class="fxCard center"><h2>⏰ 시간 끝!</h2><p>이번 속보는 답을 못 냈어. 정답을 기다려 봐.</p></section>';
+    if (mine) return head + newsBox(it) + timer() + '<section class="fxCard center"><h2>제출 완료!</h2><p>① ' + MOVE(mine) + '<br>② ' + DIR[mine.dir] + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
     const d = draft[it.id] || {};
     const opt = (k, v, label, sub) => '<button type="button" class="fxOpt ' + v + (d[k] === v ? ' on' : '') + '" data-pick="' + k + ':' + v + '"><b>' + label + '</b><small>' + sub + '</small></button>';
-    return head + newsBox(it) + (showConcept ? concept(true) + '<button type="button" class="fxMini wide" data-concept>개념 카드 닫기</button>' : '<button type="button" class="fxMini wide" data-concept>📖 개념 카드 열어보기</button>') +
-      '<section class="fxQ"><h3>① 수요야, 공급이야? 늘어나, 줄어들어?<br><small>그 곡선을 잡고 끌어 봐</small></h3><p class="fxHint">늘어나면 → 오른쪽으로 · 줄어들면 ← 왼쪽으로</p>' + dragGraph(d) + '</section>' +
-      '<section class="fxQ"><h3>② 그럼 환율은?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 환율 상승', '1달러가 더 비싸져') + opt('dir', 'down', '▼ 환율 하락', '1달러가 더 싸져') + '</div></section>' +
-      '<button class="fxBtn" data-send ' + (d.kind && d.dir && !busy ? '' : 'disabled') + '>' + (d.kind && d.dir ? '제출하기' : (d.kind ? '② 환율도 골라 줘' : '① 곡선을 끌어 줘')) + '</button>';
+    return head + newsBox(it) + timer() + (showConcept ? concept(true) + '<button type="button" class="fxMini wide" data-concept>개념 카드 닫기</button>' : '<button type="button" class="fxMini wide" data-concept>📖 개념 카드 열어보기</button>') +
+      '<section class="fxQ"><h3>① 곡선을 끌어 이동 방향을 맞춰 보세요</h3>' + dragGraph(d) + '</section>' +
+      '<section class="fxQ"><h3>② 환율은?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 상승', '') + opt('dir', 'down', '▼ 하락', '') + '</div></section>' +
+      '<button class="fxBtn" data-send ' + (d.kind && d.dir && !busy ? '' : 'disabled') + '>제출하기</button>';
   }
 
   // 내가 틀린 속보 (답을 안 낸 것도 포함)
@@ -182,7 +188,7 @@
       const it = q(), ans = all.map(p => p.a?.[it.id]).filter(Boolean), n = all.length;
       const spread = '<div class="row"><div>' + [['d', 'r', '수요 증가 →'], ['d', 'l', '수요 감소 ←'], ['s', 'r', '공급 증가 →'], ['s', 'l', '공급 감소 ←']].map(([k, m, t]) => bar(t, ans.filter(a => a.kind === k && a.move === m).length, n, k)).join('') + '</div><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>';
       // 정답 공개 전에는 누가 무엇을 골랐는지 TV에 보이지 않게: 제출 수와 제출한 친구만
-      if (!shown()) main = newsBox(it, true) + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button></div>';
+      if (!shown()) main = newsBox(it, true) + timer() + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button></div>';
       else {
         const k1 = ans.filter(a => F.ok1(a, it)).length, k2 = ans.filter(a => a.dir === it.dir).length, lastQ = (state.q || 0) + 1 >= total();
         main = newsBox(it, true) + answerBox(it) + '<section class="fxStats"><div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread + '</section><div class="fxTools"><button class="fxBtn go" data-act="next">' + (lastQ ? '🏆 최종 결과' : '다음 속보 ▶') + '</button></div>';
@@ -261,7 +267,7 @@
     if (e.target.closest('[data-concept]') && guest) { showConcept = !showConcept; last = ''; schedule(); return; }
     if (e.target.closest('[data-undo]') && guest && q()) { const cur = draft[q().id] || {}; delete cur.kind; delete cur.move; draft[q().id] = cur; last = ''; schedule(); return; }
     if (e.target.closest('[data-send]') && guest && !busy && q() && !shown()) {
-      const it = q(), d = draft[it.id]; if (!d?.kind || !d?.move || !d?.dir) return; busy = true; schedule();
+      const it = q(), d = draft[it.id]; if (!d?.kind || !d?.move || !d?.dir || timeUp()) return; busy = true; schedule();
       try { X.Snd.flip(); await store.setPlayer(myId(), { a: { [it.id]: { kind: d.kind, move: d.move, dir: d.dir } } }); } finally { busy = false; schedule(); } return;
     }
     const act = e.target.closest('[data-act]')?.dataset.act; if (!teacher || !act || busy) return;
@@ -271,9 +277,9 @@
     if (act === 'rank') { showRank = !showRank; localStorage.setItem('fx.rank', showRank ? 'on' : 'off'); last = ''; schedule(); return; }
     busy = true;
     try {
-      if (act === 'start') { await store.setState({ phase: 'q', q: 0, order: mixOrder(), shown: {} }); X.Snd.alarm(); }
+      if (act === 'start') { const order = mixOrder(); await store.setState({ phase: 'q', q: 0, order, shown: {}, end: { [order[0]]: Date.now() + F.LIMIT } }); X.Snd.alarm(); }
       if (act === 'reveal' && q()) { await store.setState({ shown: { [q().id]: true } }); X.Snd.ding(); }
-      if (act === 'next') { if ((state.q || 0) + 1 >= total()) { await store.setState({ phase: 'final' }); X.Snd.fanfare(); } else { await store.setState({ q: (state.q || 0) + 1 }); X.Snd.alarm(); } }
+      if (act === 'next') { if ((state.q || 0) + 1 >= total()) { await store.setState({ phase: 'final' }); X.Snd.fanfare(); } else { const nq = (state.q || 0) + 1; await store.setState({ q: nq, end: { [state.order[nq]]: Date.now() + F.LIMIT } }); X.Snd.alarm(); } }
       if (act === 'reset' && confirm('기록을 지우고 처음부터 할까요? (먼저 CSV를 받아 두세요)')) { await store.clearPlayers(); await store.putState({ phase: 'lobby' }); }
     } finally { busy = false; schedule(); }
   });
@@ -283,6 +289,22 @@
     const start = () => { if (!on) return; if (!a) { a = new Audio('bgm.mp3'); a.loop = true; a.volume = .4; } a.play().catch(() => {}); };
     return { get on() { return on }, start, toggle() { on = !on; localStorage.setItem('exlife.bgm', on ? 'on' : 'off'); on ? start() : a?.pause(); } }; })();
   if (teacher) document.addEventListener('pointerdown', () => Bgm.start(), { capture: true, passive: true });
+
+  // 10초 남으면 화면 가운데 큰 숫자. 0이 되면 '시간 끝!'
+  const big = document.createElement('div'); big.className = 'fxCount'; big.hidden = true; document.body.append(big);
+  let lastSec = null, endShown = '';
+  setInterval(() => {
+    const l = leftMs(), it = q(), el = document.querySelector('[data-left]');
+    if (el && l != null) el.textContent = Math.max(0, Math.ceil(l / 1000));
+    if (l == null || shown() || phase() !== 'q') { big.hidden = true; lastSec = null; return; }
+    const sec = Math.ceil(l / 1000);
+    if (sec <= 10 && sec >= 1) {
+      if (sec !== lastSec) { big.hidden = false; big.className = 'fxCount' + (sec <= 5 ? ' red' : ''); big.innerHTML = '<span>' + sec + '</span>'; void big.offsetWidth; big.querySelector('span').classList.add('go'); if (teacher) (sec <= 5 ? X.Snd.drum : X.Snd.tick)(); lastSec = sec; }
+    } else if (l <= 0 && endShown !== it.id) {
+      endShown = it.id; lastSec = 0; big.hidden = false; big.className = 'fxCount end'; big.innerHTML = '<span class="go">시간 끝!</span>'; if (teacher) X.Snd.bad(); last = ''; schedule();
+      setTimeout(() => { if (lastSec === 0) big.hidden = true; }, 1800);
+    } else if (sec > 10) big.hidden = true;
+  }, 150);
 
   try { store = await X.makeStore(ok => { connected = ok; schedule(); }, teacher); store.onState(s => { state = s || {}; schedule(); }); store.onPlayers(a => { players = a || {}; schedule(); }); render(); }
   catch { app.textContent = '수업을 열지 못했어. 선생님 화면의 QR을 다시 찍어 줘.'; }
