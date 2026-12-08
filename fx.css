@@ -3,7 +3,7 @@
 @font-face{font-family:"Jua";src:url("fonts/fx-jua.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root {
   color-scheme: light;
-  --ink:#352b43; --muted:#594b61; --page:#e8b1d6; --line:#514159; --paper:#fff9ed;
+  --ink:#352b43; --muted:#594b61; --page:#efc4e0; --line:#514159; --paper:#fff9ed;
   --d:#64439a; --dt:#e9dff9; --s:#146451; --st:#d8f2df; --amber:#864322; --action:#553883;
   --pink:#f5a6c3; --mint:#a3dfce; --yellow:#ffdc83; --sky:#a6daeb;
   --display:"Jua","FX Sans",sans-serif;
@@ -204,3 +204,33 @@ h1,h2,h3,.fxOpt b,.fxBtn,.cashRoute b,.fxGain,.fxHead strong,.fxCount span,.fxTi
 .desktopStar{left:4.5vw;bottom:7vh;width:34px;height:42px;background:currentColor;clip-path:polygon(50% 0,58% 38%,90% 23%,70% 48%,100% 58%,62% 62%,50% 100%,42% 65%,9% 78%,32% 55%,0 43%,39% 40%)}
 .smallStar{left:auto;bottom:18vh;right:12vw;width:17px;height:21px}
 @media(max-width:620px){.desktopGlobe{width:44px;height:44px}.desktopStar{width:20px;height:24px}}
+
+/* ── 큰 타이머(교사) · 2배 · 시작 버튼 · 끝내기 · 정답 한 화면 · 맞힌 학생 창 ── */
+.teacherClock{display:flex;justify-content:center;margin:6px 0}
+.teacherClock .fxTimer{font-size:clamp(2rem,4vw,3.4rem);padding:.1em .7em;border-width:3px;margin:0}
+.teacherClock .fxTimer span{font-size:1.25em}
+.x2{font-style:normal;margin-left:10px;padding:2px 12px;border-radius:30px;background:#ff8a5c;color:#fff;font-weight:900;border:1.5px solid var(--line);animation:x2pulse 1s ease-in-out infinite alternate}
+@keyframes x2pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.fxNews.double{box-shadow:0 0 0 4px #ff8a5c}
+.startRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.startRow .fxBtn{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:.5em .6em}
+.startRow .fxBtn small{font-family:"FX Sans",sans-serif;font-size:.62em;opacity:.8;margin-top:2px}
+.startRow .fxBtn.hard{background:#c9b4f0}
+.fxMini.end{background:#ffe3e1;border-color:#c98b86}
+.modeTag{padding:.3em .8em;border-radius:30px;background:#fff1cd;border:1.5px solid var(--line);font-weight:800;font-size:.95rem}
+.fxResult.one{grid-template-columns:1fr}
+.decision.solo{max-width:640px;margin:18px auto}
+/* 정답 화면: 스크롤 없이 */
+.teacher .revealView{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 120px)}
+.teacher .revealView .fxNews{margin:0;padding-top:12px;padding-bottom:12px}
+.teacher .revealView .fxNews h2{font-size:clamp(1.5rem,2.6vw,2.4rem)}
+.teacher .revealView .fxAnswer{margin:0;min-height:0;flex:1 1 auto;align-items:center}
+.teacher .revealView .fxGraph svg{max-height:calc(100vh - 430px);min-height:220px;width:100%}
+.teacher .revealView .fxTools{margin:0}
+.fxPop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#352b4399;padding:20px}
+.fxPopBox{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:20px 24px;width:min(1000px,94vw);max-height:90vh;overflow:auto}
+.fxPopBox .fxStats{margin:0 0 12px}
+.hotNews{margin-top:12px;padding:10px 14px;border-radius:14px;background:#fff1cd;border:1.5px solid var(--line)}
+.hotNews h3{margin:0 0 4px;font-size:1.05rem}.hotNews p{margin:2px 0;font-size:1.1rem}
+.revealView .hotNews{margin:0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.revealView .hotNews h3{margin:0}
+html.noScroll,html.noScroll body{overflow:hidden;height:100vh}
