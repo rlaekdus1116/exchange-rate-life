@@ -11,7 +11,7 @@
   font-size:clamp(18px,1.4vw,22px); color:var(--ink); background:var(--page);
 }
 *{box-sizing:border-box}
-body{margin:0;line-height:1.48;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;line-height:1.48;word-break:keep-all;overflow-wrap:break-word}
 [hidden]{display:none!important}
 button,input,a{font:inherit}
 button,a,input{touch-action:manipulation}

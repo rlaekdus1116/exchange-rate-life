@@ -4,7 +4,7 @@
 @font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=3") format("woff");font-weight:400;font-display:swap}
 :root{
   color-scheme:light;
-  --ink:#352b43;--muted:#5d4f66;--page:#efc4e0;--line:#514159;--paper:#fff9ed;--shadow:#715673;
+  --ink:#352b43;--muted:#5d4f66;--page:#cfe3f3;--line:#514159;--paper:#fff9ed;--shadow:#5f6788;
   --purple:#64439a;--action:#553883;--green:#146451;--red:#b23a48;
   --pink:#f5a6c3;--mint:#a3dfce;--yellow:#ffdc83;--sky:#a6daeb;--lilac:#e4d4fb;
   --good:#dff4e4;--goodLine:#2f8f6b;--bad:#ffe3e6;--badLine:#c4566a;
@@ -14,8 +14,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--page)}
-body{line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;
-  background:radial-gradient(circle at 8% 92%,#f8d6ea 0 9%,transparent 9.2%),radial-gradient(circle at 96% 12%,#f8d6ea 0 7%,transparent 7.2%),var(--page)}
+body{line-height:1.5;word-break:keep-all;overflow-wrap:break-word;
+  background:radial-gradient(circle at 8% 92%,#e2eefa 0 9%,transparent 9.2%),radial-gradient(circle at 96% 12%,#e2eefa 0 7%,transparent 7.2%),var(--page)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3,.tag,.btn,.control,.fxBoard strong,.fxStamp,.podium b,.pickClock span,.cardNo,.scores ol b,.myMoney,.stamp,.vs,.guessCount b{font-family:var(--display);font-weight:400;letter-spacing:-.02em}
 h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.12}h2{font-size:clamp(1.45rem,2.4vw,2.2rem);line-height:1.22}h3{font-size:clamp(1.15rem,1.8vw,1.5rem)}
@@ -366,7 +366,7 @@ button.clueCard{transition:transform .15s}
 .hostGrid .case{aspect-ratio:3/4}
 .scores li b{position:relative}
 .rankGain{position:absolute;right:100%;top:50%;transform:translate(-4px,-50%);white-space:nowrap}
-.fxProfile img{max-height:30vh}
+.fxProfile img{max-height:24vh}
 .fxTicket{gap:10px}
 .fxTicket>.fxBoard .fxQuote{padding:6px 16px}
 .stamp{white-space:nowrap}
@@ -375,3 +375,29 @@ button.clueCard{transition:transform .15s}
 .hostGrid .clueCard small{font-size:.8rem}
 .hostGrid .clueWhy{padding:8px 14px}
 .hostGrid .clueStage .toolbar{margin-top:4px}
+
+/* 숫자·금액은 절대 중간에서 줄바꿈하지 않기 — 칸이 좁으면 글씨를 줄인다 */
+.fxQuote strong,.fxBar b,.fxNote strong,.podium em,.scores li b,.myFacts b,.roundPair strong,.moneyKey strong,.moneyCount b,.fxStamp,.myMoney,.clueCount b,.guessCount b,.answer b,.pickClock span,.result-list small,.moneyResult strong,.calcScreen,.newsBar em{white-space:nowrap}
+.fxNote{container-type:inline-size;min-width:0}
+.fxNote strong{font-size:min(1.8rem,12cqi)}
+.fxNotes{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.fxQuote>div{container-type:inline-size;min-width:0}
+.fxQuote strong{font-size:min(3rem,22cqi)}
+.fxBar b{font-size:clamp(1.2rem,2vw,1.9rem)}
+
+/* 전체화면(큰 TV): 교사 화면 글씨·카드를 화면 높이에 맞춰 키우고, 아래 빈 공간 없이 채우기 */
+html:has(.hostGrid){font-size:clamp(16px,min(1.32vw,2.3vh),30px)}
+body:has(.hostGrid) #app{max-width:none;min-height:100vh;display:flex;flex-direction:column}
+body:has(.hostGrid) .barline{flex:none}
+.hostGrid{flex:1 1 auto;align-items:stretch}
+.hostGrid>.panel{display:flex;flex-direction:column;justify-content:center}
+.hostGrid>.panel>*{flex:none}
+.hostGrid>.panel:has(>.hosthero)>.hosthero{flex:1 1 auto}
+.hostGrid>.panel>.clueStage,.hostGrid>.panel>.sortStage{flex:1 1 auto;align-content:center}
+.scores{align-self:stretch}
+.hostGrid .spread.cases{max-width:min(100%,calc((100vh - 330px) * 2.7))}
+.hostGrid .clueCard img{max-height:calc(100vh - 560px);min-height:120px}
+.hostGrid>.panel>.pickClock,.hostGrid>.panel>.fateBadge{align-self:center}
+.hostGrid>.panel>.pickMeter{align-self:center}
+.sortCards,.sortPool{grid-template-columns:repeat(auto-fill,minmax(11em,1fr))}
+.breaking{background:#cfe3f3ee}
