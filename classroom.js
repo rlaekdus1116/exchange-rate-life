@@ -21,7 +21,7 @@ window.Classroom = (() => {
     const args=new URLSearchParams(location.hash.slice(1));
     if(!isHost&&!args.has('r'))return local('exchangeRateDemo:');
     const classId=new URLSearchParams(location.search).get('class')||'default';
-    const self=await identity(isHost?'exlife.host.v3:'+classId:'exlife.device.v3');
+    const C=window.CLASS||{},self=await identity(isHost?'exlife.host.v3:'+(C.ns?C.ns+':':'')+classId:'exlife.device.v3');
     const room=isHost?self.id:args.get('r');
     if(!/^[\w-]{22}$/.test(room))throw Error('잘못된 수업 주소');
     const url=base+room, cache=new Map(), prefix='exlife.v3:'+room+':';
@@ -64,7 +64,7 @@ window.Classroom = (() => {
       stream('in');
       function snapshot(id){
         const roster={};
-        for(const [k,p] of Object.entries(players))roster[k]=k===id?p:{name:p.name,currentChoice:p.r?.[state.round||1]?.c||null,score:EX.balance(k,p,state)};
+        for(const [k,p] of Object.entries(players))roster[k]=k===id?p:{name:p.name,currentChoice:p.r?.[state.round||1]?.c||null,score:C.score?C.score(k,p,state):EX.balance(k,p,state)};
         return {state,players:roster,ack:ack.get(id),epoch,version,at:Date.now()};
       }
       async function receive(ticket,packet){
@@ -82,6 +82,7 @@ window.Classroom = (() => {
             while(taken.has(name))name=base+n++;
             await store.setPlayer(id,{name,t:Date.now()});
           }
+          else if(existing&&C.receive)await C.receive({id,p,existing,state,players,store});
           else if(existing&&p?.gift&&!['news','compare'].includes(state.phase)){
             const g=p.gift;
             if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
@@ -117,7 +118,7 @@ window.Classroom = (() => {
           }));
         }catch{onStatus?.(false)}await nap(busyLoop?150:live?3000:600);
       }})();
-      const join=new URL('index.html',location.href);join.hash=new URLSearchParams({r:room,v:self.pub});
+      const join=new URL(C.join||'index.html',location.href);join.hash=new URLSearchParams({r:room,v:self.pub});
       return {...store,mode:'host',url:join.href,clock:()=>Date.now()};
     }
     const key=await channel(args.get('v')),id='p_'+self.pub,ss=[],ps=[],pending=new Map();

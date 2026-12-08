@@ -1,0 +1,79 @@
+:root{--bg:#1b1f27;--card:#262c36;--line:#3d4757;--ink:#f3f1ec;--dim:#b9b3aa;--gold:#ffd66e;--d:#ff8a6b;--s:#5fb6ff;--ok:#5fd3a0;--no:#ff7b7b}
+*{box-sizing:border-box}html,body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;font-size:19px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:1500px;margin:0 auto;padding:16px}
+.dim{color:var(--dim)}.center{text-align:center}
+.fxCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+.fxCard h2{margin:0 0 8px;font-size:clamp(26px,3vw,40px)}
+.fxEntry{max-width:520px;margin:12vh auto}.fxEntry h1{font-size:clamp(32px,5vw,52px);line-height:1.2;margin:0 0 20px}
+.fxEntry input{width:100%;padding:16px;font-size:22px;border-radius:12px;border:2px solid var(--line);background:#11151b;color:#fff;text-align:center}
+.fxBtn{display:block;width:100%;margin-top:14px;padding:16px;font-size:22px;font-weight:800;border:0;border-radius:12px;background:var(--gold);color:#2b2010}
+.fxBtn:disabled{opacity:.45;cursor:default}.fxBtn.go{background:#6b8cff;color:#fff}
+.fxHead{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+.fxHead strong{color:var(--gold);font-size:1.25em}
+/* 개념 카드 */
+.fxConcept{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.fxConcept>div{border-radius:14px;padding:16px 18px;background:var(--card);border:2px solid}
+.fxConcept .d{border-color:var(--d)}.fxConcept .s{border-color:var(--s)}
+.fxConcept b{display:block;font-size:clamp(22px,2.2vw,32px)}.fxConcept .d b{color:var(--d)}.fxConcept .s b{color:var(--s)}
+.fxConcept span{display:block;font-size:clamp(18px,1.7vw,24px);margin:4px 0}.fxConcept small{display:block;color:var(--dim);font-size:clamp(15px,1.3vw,19px)}
+.fxConcept.small>div{padding:10px 12px}.fxConcept.small b{font-size:19px}.fxConcept.small span{font-size:16px}.fxConcept.small small{font-size:14px}
+/* 속보 */
+.fxNews{background:linear-gradient(135deg,#7a1f2b,#3b1520);border-radius:14px;padding:18px 22px;margin:14px 0}
+.fxNews .tag{display:inline-block;background:#fff;color:#b3122b;font-weight:900;border-radius:8px;padding:3px 12px;font-size:17px}
+.fxNews h2{margin:10px 0 2px;font-size:clamp(28px,3.4vw,44px);line-height:1.25}
+.fxNews.big h2{font-size:clamp(40px,5vw,76px)}
+/* 질문 */
+.fxQ h3{margin:18px 0 8px;font-size:clamp(22px,2.2vw,30px)}
+.fxOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fxOpt{padding:16px 10px;border-radius:14px;border:3px solid var(--line);background:var(--card);text-align:center}
+.fxOpt b{display:block;font-size:clamp(21px,2.2vw,28px)}.fxOpt small{display:block;color:var(--dim);font-size:16px;margin-top:4px}
+.fxOpt.on.d{border-color:var(--d);background:#4a2a26}.fxOpt.on.s{border-color:var(--s);background:#1f3550}
+.fxOpt.on.up{border-color:var(--d);background:#4a2a26}.fxOpt.on.down{border-color:var(--s);background:#1f3550}
+/* 정답·결과 */
+.fxAnswer{border-radius:14px;padding:18px 22px;margin:14px 0;border:3px solid;background:var(--card)}
+.fxAnswer.up{border-color:var(--d)}.fxAnswer.down{border-color:var(--s)}
+.fxAnswer p{margin:0;color:var(--dim);font-size:18px}.fxAnswer h2{margin:4px 0;font-size:clamp(28px,3.4vw,52px);color:var(--gold)}
+.fxAnswer .why{color:var(--ink);font-size:clamp(19px,1.9vw,28px)}
+.fxResult{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.fxResult>div{border-radius:14px;padding:14px;text-align:center;border:3px solid;background:var(--card)}
+.fxResult .ok{border-color:var(--ok)}.fxResult .no{border-color:var(--no)}
+.fxResult small{display:block;color:var(--dim);font-size:16px}.fxResult b{display:block;font-size:26px}.fxResult span{font-size:16px}
+.fxResult .ok b{color:var(--ok)}.fxResult .no b{color:var(--no)}
+.fxGain{text-align:center;font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
+/* 교사 */
+.fxTop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.fxTop h1{margin:0;font-size:28px}.fxLink{margin-left:auto;color:var(--gold);font-weight:800;text-decoration:none;font-size:18px}
+.fxGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,24%);gap:20px;margin-top:16px}
+.fxHero{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.fxHero h1{font-size:clamp(36px,3.6vw,64px);margin:0 0 10px;white-space:nowrap}.fxHero p{font-size:22px}
+.fxHero .fxConcept{grid-template-columns:1fr}
+.fxQR canvas{display:block;border-radius:10px}
+.fxStats{background:var(--card);border-radius:14px;padding:16px 20px;margin:14px 0}
+.fxStats h3{margin:0 0 10px;font-size:26px}.fxStats .row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fxBar{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:10px;margin:8px 0;font-size:22px;font-weight:800}
+.fxBar i{height:22px;border-radius:6px;display:block;min-width:4px}.fxBar b{text-align:right}
+.fxBar.d i,.fxBar.up i{background:var(--d)}.fxBar.s i,.fxBar.down i{background:var(--s)}
+.fxTools{display:flex;gap:12px;flex-wrap:wrap}.fxTools .fxBtn{width:auto;padding:16px 30px}
+.fxBoard{background:var(--card);border-radius:14px;padding:18px;align-self:start;position:sticky;top:10px}
+.fxBoard h2{margin:0;font-size:28px}.fxBoard ol{list-style:none;padding:0;margin:10px 0 0;max-height:65vh;overflow:auto}
+.fxBoard li{display:grid;grid-template-columns:56px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:21px}
+.fxBoard li span{color:var(--gold)}.fxBoard li em{font-style:normal;font-weight:800}
+.fxTitle{font-size:40px;margin:6px 0}
+.fxPodium{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;align-items:end;margin:10px 0 20px}
+.fxPodium div{background:var(--card);border-radius:14px;padding:20px;text-align:center;border:2px solid var(--line)}
+.fxPodium .p1{order:2;border-color:var(--gold);padding:34px 20px}.fxPodium .p2{order:1}.fxPodium .p3{order:3}
+.fxPodium span{display:block;font-size:30px;color:var(--gold);font-weight:900}.fxPodium b{display:block;font-size:30px}.fxPodium em{font-style:normal;font-size:22px}
+.fxSum{background:var(--card);border-radius:14px;padding:18px 22px;margin:14px 0}
+.fxSum h2{margin:0 0 10px;font-size:32px}.fxSum .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fxSum article{border:2px solid;border-radius:12px;padding:14px}.fxSum .d{border-color:var(--d)}.fxSum .s{border-color:var(--s)}
+.fxSum h3{margin:0 0 6px;font-size:24px}.fxSum p{margin:0 0 6px;color:var(--dim)}.fxSum li{font-size:20px;margin:4px 0}
+.fxQRsmall{position:fixed;right:14px;bottom:14px;z-index:9;background:#fff;color:#222;border:0;border-radius:12px;padding:8px;font-size:14px;font-weight:800}
+.fxQRsmall canvas{display:block;margin:0 auto 4px}
+.fxDialog{border:0;border-radius:16px;padding:24px;text-align:center}.fxDialog::backdrop{background:#000c}
+@media(max-width:760px){
+  body{font-size:17px}#app{padding:12px}
+  .fxConcept,.fxSum .cols,.fxHero,.fxGrid,.fxStats .row{grid-template-columns:1fr}
+  .fxHero h1{white-space:normal}.fxConcept.small{grid-template-columns:1fr 1fr}
+  .fxOpt b{font-size:20px}.fxOpt small{font-size:14px}
+}

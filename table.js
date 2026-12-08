@@ -129,12 +129,33 @@
     const task=moneyTask(c,round());
     if(!task)return waiting('선생님 발표를 기다려 줘.');
     if(my().r?.[round()]?.money!=null)return waiting('제출 완료');
-    return newsBar(n)+'<section class="moneyQuestion"><small>'+(round()===1?'함께 환전하기':title(task.role))+'</small><h2>'+task.prompt+'</h2><p>지금 1달러 = '+X.comma(X.RATE[n.dir])+'원</p><form id="moneyForm"><label><input name="estimate" type="text" inputmode="numeric" pattern="[0-9,]+" maxlength="14" autocomplete="off" required aria-label="예상 금액"><b>'+task.unit+'</b></label><button class="control">제출</button></form></section>';
+    const toWon=task.unit==='만 원';
+    return newsBar(n)+'<section class="moneyQuestion"><small>'+(round()===1?'함께 환전하기':title(task.role))+'</small><h2>'+task.prompt+'</h2><p>지금 1달러 = '+X.comma(X.RATE[n.dir])+'원</p><p class="calcTip">'+(toWon?'달러 → 원: <b>달러 × '+X.comma(X.RATE[n.dir])+'</b>':'원 → 달러: <b>원 ÷ '+X.comma(X.RATE[n.dir])+'</b>')+'</p>'+calcPad(toWon)+'<form id="moneyForm"><label><input name="estimate" type="text" inputmode="numeric" pattern="[0-9,]+" maxlength="14" autocomplete="off" required aria-label="예상 금액"><b>'+task.unit+'</b></label><button class="control">제출</button></form></section>';
   }
   function moneyTotal(n){
     const r=round();if(r>X.ROUNDS||!n?.moneyShown)return '';
     const ps=Object.values(players).filter(p=>p.r?.[r]?.money!=null);
     return '<div class="moneyKey total"><span>계산 문제</span><em>맞힌 학생 '+ps.filter(p=>p.r[r].mok).length+' / '+ps.length+'명 · 맞힌 친구 '+X.plusMan(X.PTS.quiz)+'</em>'+(r===1?'':'<small>인생마다 정답은 그 인생 카드를 열면 나와</small>')+'</div>';
+  }
+  // 계산기: 학생 화면 계산 문제용
+  let calc={open:false,expr:''};
+  const calcValue=()=>{const e=calc.expr.replace(/×/g,'*').replace(/÷/g,'/');if(!/^[\d.+\-*/]+$/.test(e)||/[+\-*/.]$/.test(e))return null;try{const v=Function('return ('+e+')')();return Number.isFinite(v)?Math.round(v*100)/100:null}catch{return null}};
+  function calcPad(toWon){
+    if(!calc.open)return '<button type="button" class="calcOpen" data-calc="open">🧮 계산기 쓰기</button>';
+    const v=calcValue(),keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','00','=','+'];
+    const shown=calc.expr||'0';
+    return '<div class="calc"><div class="calcScreen"><span>'+esc(shown.replace(/-/g,'−'))+'</span>'+(v!=null&&/[×÷+\-]/.test(calc.expr)?'<b>= '+X.comma(v)+'</b>':'')+'</div>'+(toWon&&v!=null&&v>=10000?'<p class="calcConv">'+X.comma(v)+'원 = <b>'+X.comma(v/10000)+'만 원</b></p>':'')+'<div class="calcKeys">'+keys.map(k=>'<button type="button" data-calc="'+k+'"'+(/[÷×−+=]/.test(k)?' class="op"':'')+'>'+k+'</button>').join('')+'</div><div class="calcRow"><button type="button" data-calc="C">지우기</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="put" class="put">답 칸에 넣기</button><button type="button" data-calc="close">닫기</button></div></div>';
+  }
+  function calcKey(k){
+    if(k==='open'){calc.open=true;return}
+    if(k==='close'){calc.open=false;return}
+    if(k==='C'){calc.expr='';return}
+    if(k==='back'){calc.expr=calc.expr.slice(0,-1);return}
+    if(k==='='){const v=calcValue();if(v!=null)calc.expr=String(v);return}
+    if(k==='put'){const v=calcValue();if(v==null)return;const task=moneyTask(choice(my()),round());const ans=task?.unit==='만 원'&&v>=10000?v/10000:v;const box=document.querySelector('#moneyForm [name=estimate]');if(box)box.value=String(Math.round(ans));return}
+    const op={'÷':'÷','×':'×','−':'-','+':'+'}[k];
+    if(op){if(!calc.expr||/[×÷+\-]$/.test(calc.expr))return;calc.expr+=op;return}
+    if(calc.expr.length<16)calc.expr+=k;
   }
   function moneyCount(){
     if(round()>X.ROUNDS)return '';
@@ -282,7 +303,7 @@
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
     else main=finale();
-    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'</div></header><div class="hostGrid" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+board()+'</div>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+r+'회차 · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'<a class="control" href="fx-teacher.html">수요·공급 구별하기 ▶</a></div></header><div class="hostGrid" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+board()+'</div>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
@@ -363,7 +384,7 @@
       const value=Number(raw.replaceAll(',',''));
       if(phase()!=='news'||state.lives||!moneyTask(choice(my()),r)||!Number.isSafeInteger(value)||my()?.r?.[r]?.money!=null)return;
       const submit=form.querySelector('button');submit.disabled=true;
-      try{await store.setPlayer(myId(),{r:{[r]:{money:value}}})}finally{submit.disabled=false;schedule()}return;
+      try{await store.setPlayer(myId(),{r:{[r]:{money:value}}});calc={open:false,expr:''}}finally{submit.disabled=false;schedule()}return;
     }
     if(e.target.id==='newClass'&&teacher){
       e.preventDefault();const label=e.target.elements.label.value.trim();if(!label)return;
@@ -381,6 +402,7 @@
     }
     if(e.target.id!=='entry'||!guest)return;e.preventDefault();const name=document.querySelector('#nm').value.trim();if(name.length<2)return;const btn=e.target.querySelector('button');if(btn){btn.disabled=true;btn.textContent='입장 중…'}document.activeElement?.blur?.();joining=true;try{await store.setPlayer(myId(),{name,t:Date.now()})}finally{joining=false;schedule()}});
   document.addEventListener('click',async e=>{
+    const ck=e.target.closest('[data-calc]');if(ck&&guest){calcKey(ck.dataset.calc);X.Snd.tap();schedule();return}
     const mc=e.target.closest('[data-mcard]');
     if(guest&&mc&&phase()==='play'&&monty(round())&&!state.pick?.done&&!choice(my())&&mLocal.first==null){mLocal.first=Number(mc.dataset.mcard);X.Snd.flip();schedule();return}
     const ms=e.target.closest('[data-mstay],[data-mswap]');

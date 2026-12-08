@@ -484,3 +484,14 @@ html body .qrsmall{font-size:14px}html body .conn{font-size:14px}html body .stud
 .myFacts li span{flex:none;min-width:5.5em;color:#cdbfb2;font-size:.85em}
 .myFacts li b{font-size:1.4em;color:#ffd66e}
 .myFacts li.soft{border:0;color:#cdbfb2;font-size:clamp(15px,1.3vw,18px)}
+/* 계산기 */
+.calcTip{font-size:clamp(17px,1.6vw,22px);color:#cfe3ff}.calcTip b{color:#ffd66e}
+.calcOpen{display:block;width:100%;margin:8px 0 14px;padding:14px;font:inherit;font-size:20px;font-weight:800;color:#2f171c;background:#e8c67e;border:0;border-radius:10px;cursor:pointer}
+.calc{margin:10px 0 16px;padding:12px;background:#151a21;border:1px solid #445160;border-radius:12px}
+.calcScreen{min-height:64px;padding:10px 14px;background:#0b0f14;border-radius:8px;text-align:right;color:#fff;font-size:26px;font-variant-numeric:tabular-nums;word-break:break-all}
+.calcScreen b{display:block;color:#ffd66e;font-size:30px}
+.calcConv{margin:8px 0 0;text-align:right;color:#9ff0c4;font-size:19px}.calcConv b{font-size:1.2em}
+.calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.calcKeys button,.calcRow button{font:inherit;font-size:24px;font-weight:800;padding:12px 0;border:0;border-radius:10px;background:#2c3542;color:#fff;cursor:pointer}
+.calcKeys button.op{background:#3b4a63;color:#ffd66e}
+.calcRow{display:grid;grid-template-columns:1fr .6fr 1.4fr .8fr;gap:8px;margin-top:8px}.calcRow button{font-size:17px}.calcRow .put{background:#2f8f63}
