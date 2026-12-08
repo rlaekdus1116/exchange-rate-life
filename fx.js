@@ -73,26 +73,35 @@
     const sD = d.kind === 'd' ? (d.move === 'r' ? SH : -SH) : 0, sS = d.kind === 's' ? (d.move === 'r' ? SH : -SH) : 0, [x, y] = eq(sD, sS);
     const curve = (k, path, col, name, s, lx, ly) => '<g class="crv' + (d.kind === k ? ' moved' : '') + '" data-curve="' + k + '" transform="translate(' + s + ' 0)"><path d="' + path + '" stroke="transparent" stroke-width="44" fill="none"/><path d="' + path + '" stroke="' + col + '" stroke-width="6" fill="none" stroke-linecap="round"/><text x="' + lx + '" y="' + ly + '" fill="' + col + '">' + name + '</text></g>';
     return '<figure class="fxGraph fxDrag"><svg viewBox="0 0 420 300" role="img" aria-label="수요와 공급 곡선. 곡선을 잡고 좌우로 끌 수 있어">' +
-      '<path d="M50 20V262H400" fill="none" stroke="#68766f" stroke-width="2"/><text x="56" y="28" fill="#465348">환율</text><text x="318" y="288" fill="#465348">외화의 양</text>' +
-      '<path d="M50 150H210V262" stroke="#68766f" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="6" fill="#68766f"/><text x="10" y="155" fill="#68766f" class="small">처음</text>' +
-      curve('s', 'M90 240L330 60', '#087053', '공급', sS, 308, 53) + curve('d', 'M90 60L330 240', '#254ca2', '수요', sD, 308, 263) +
-      '<g class="eqNow"' + (d.kind ? '' : ' style="display:none"') + '><path d="M50 ' + y + 'H' + x + 'V262" stroke="#98520a" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="#98520a"/></g>' +
+      '<path d="M50 20V262H400" fill="none" stroke="#73647b" stroke-width="2"/><text x="56" y="28" fill="#51465c">환율</text><text x="318" y="288" fill="#51465c">외화의 양</text>' +
+      '<path d="M50 150H210V262" stroke="#73647b" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="6" fill="#73647b"/><text x="10" y="155" fill="#73647b" class="small">처음</text>' +
+      curve('s', 'M90 240L330 60', '#146451', '공급', sS, 308, 53) + curve('d', 'M90 60L330 240', '#64439a', '수요', sD, 308, 263) +
+      '<g class="eqNow"' + (d.kind ? '' : ' style="display:none"') + '><path d="M50 ' + y + 'H' + x + 'V262" stroke="#954520" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="#954520"/></g>' +
       '</svg><figcaption>' + (d.kind ? '<b>' + MOVE(d) + '</b> · <button type="button" class="fxMini" data-undo>다시</button>' : '') + '</figcaption></figure>';
   }
 
-  const bill = unit => '<img class="bill ' + unit + '" src="img/fx-' + unit + '.webp" alt="">';
+  const sprite = (name, cls = '') => '<img class="sprite ' + cls + '" src="img/fx-pal-' + name + '.webp" alt="" draggable="false">';
+  const bill = unit => sprite(unit, 'bill ' + unit);
+  const chrome = '<span class="chromeDots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  function flight() {
+    return '<div class="flight" aria-hidden="true"><i class="puff"></i><i class="flightPath"></i>' + sprite('plane', 'plane') + '<i class="spark"></i></div>';
+  }
+  function welcome(title, subtitle) {
+    return '<div class="welcome"><div class="winBar" aria-hidden="true"><i class="winLine"></i>' + chrome + '</div><div class="welcomeBody"><div><h1>' + title + '</h1><p>' + subtitle + '</p></div>' + flight() + '</div></div>';
+  }
   function exchangeCard(k) {
     const buy = k === 'd', give = buy ? '원화' : '달러', get = buy ? '달러' : '원화';
-    return '<article class="exchange ' + k + '"><h3>' + KIND[k] + '</h3><p>달러를 <strong>' + (buy ? '사려는' : '팔려는') + '</strong> 사람</p>' +
-      '<div class="cashRoute"><div>' + bill(buy ? 'won' : 'dollar') + '<b>' + give + ' 내고</b></div><span class="transfer" aria-hidden="true">→</span><div>' +
-      bill(buy ? 'dollar' : 'won') + '<b>' + get + ' 받기</b></div></div></article>';
+    return '<article class="exchange ' + k + '"><header><h3>' + KIND[k] + '</h3>' + chrome + '</header><p>달러를 <strong>' +
+      (buy ? '사려는' : '팔려는') + '</strong> 사람</p><div class="cashRoute"><div>' + bill(buy ? 'won' : 'dollar') +
+      '<b>' + give + ' 내고</b></div><span class="transfer" aria-hidden="true">→</span><div>' + bill(buy ? 'dollar' : 'won') +
+      '<b>' + get + ' 받기</b></div></div></article>';
   }
   const concept = small => '<section class="fxConcept' + (small ? ' small' : '') + '" aria-label="외환을 사고파는 두 가지 방법">' +
     exchangeCard('d') + exchangeCard('s') + '<p class="arrowNote">곡선 이동 <b>← 감소</b><b>증가 →</b></p></section>';
 
   function newsBox(it, big) {
     const headline = esc(it.t).replace(/(증가|감소|많이 삼)$/, '<mark>$1</mark>');
-    return '<section class="fxNews' + (big ? ' big' : '') + '"><div class="newsMeta"><b>속보</b><span>' + ((state.q || 0) + 1) + ' / ' + total() + '</span></div><h2>' + headline + '</h2></section>';
+    return '<section class="fxNews' + (big ? ' big' : '') + '"><div class="newsMeta"><b>속보</b><span>' + ((state.q || 0) + 1) + ' / ' + total() + '</span></div><h2>' + headline + '</h2>' + flight() + '</section>';
   }
   function answerBox(it) {
     const demand = it.kind === 'd';
@@ -103,18 +112,18 @@
   // 외환 시장 그래프: 수요(또는 공급) 곡선이 오른쪽으로 움직이고, 만나는 점(환율)이 올라가거나 내려간다
   function graph(it) {
     const d = it.kind === 'd', sh = it.move === 'r' ? 60 : -60, p1 = eq(d ? sh : 0, d ? 0 : sh), up = it.dir === 'up';
-    const D = 'M90 60L330 240', S = 'M90 240L330 60', mover = d ? D : S, still = d ? S : D, col = d ? '#254ca2' : '#087053', other = d ? '#087053' : '#254ca2';
+    const D = 'M90 60L330 240', S = 'M90 240L330 60', mover = d ? D : S, still = d ? S : D, col = d ? '#64439a' : '#146451', other = d ? '#146451' : '#64439a';
     const lab = (x, y, t, c, cls) => '<text x="' + x + '" y="' + y + '" fill="' + c + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + t + '</text>';
     const name = (d ? '수요' : '공급') + (it.move === 'r' ? ' 증가' : ' 감소');
     return '<figure class="fxGraph"><svg viewBox="0 0 420 300" role="img" aria-label="' + name + ' 곡선이 ' + (sh > 0 ? '오른쪽' : '왼쪽') + '으로 이동해 환율 ' + (up ? '상승' : '하락') + '">' +
-      '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#98520a"/></marker></defs>' +
-      '<path d="M50 20V262H400" fill="none" stroke="#68766f" stroke-width="2"/>' + lab(56, 28, '환율', '#465348') + lab(318, 288, '외화의 양', '#465348') +
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#954520"/></marker></defs>' +
+      '<path d="M50 20V262H400" fill="none" stroke="#73647b" stroke-width="2"/>' + lab(56, 28, '환율', '#51465c') + lab(318, 288, '외화의 양', '#51465c') +
       '<path d="' + still + '" stroke="' + other + '" stroke-width="4" fill="none"/>' + lab(336, d ? 64 : 244, d ? '공급' : '수요', other) +
       '<path d="' + mover + '" stroke="' + col + '" stroke-width="4" fill="none" opacity=".35"/>' +
       '<g class="shift ' + (sh > 0 ? 'r' : 'l') + '"><path d="' + mover + '" stroke="' + col + '" stroke-width="5" fill="none"/>' + lab(244, d ? 236 : 57, name, col) + '</g>' +
-      '<path d="M50 150H210V262" stroke="#68766f" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="7" fill="#68766f"/>' + lab(10, 155, '처음', '#68766f', 'small') +
-      '<g class="after"><path d="M50 ' + p1[1] + 'H' + p1[0] + 'V262" stroke="#98520a" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="9" fill="#98520a"/>' +
-      '<path d="M64 150V' + (p1[1] + (up ? 6 : -6)) + '" stroke="#98520a" stroke-width="4" marker-end="url(#ah)"/>' + lab(72, up ? 112 : 198, up ? '환율 ▲' : '환율 ▼', '#98520a', 'big') + '</g>' +
+      '<path d="M50 150H210V262" stroke="#73647b" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="7" fill="#73647b"/>' + lab(10, 155, '처음', '#73647b', 'small') +
+      '<g class="after"><path d="M50 ' + p1[1] + 'H' + p1[0] + 'V262" stroke="#954520" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="9" fill="#954520"/>' +
+      '<path d="M64 150V' + (p1[1] + (up ? 6 : -6)) + '" stroke="#954520" stroke-width="4" marker-end="url(#ah)"/>' + lab(72, up ? 112 : 198, up ? '환율 ▲' : '환율 ▼', '#954520', 'big') + '</g>' +
       '</svg><figcaption><b>' + name + '</b> → ' + (d ? '수요' : '공급') + ' 곡선 ' + (sh > 0 ? '오른쪽 →' : '← 왼쪽') + ' → 환율 ' + (up ? '▲' : '▼') + '</figcaption></figure>';
   }
 
@@ -122,25 +131,25 @@
   let conceptQ = null;
   function student() {
     if (q()?.id !== conceptQ) { conceptQ = q()?.id; showConcept = false; }
-    if (!guest) return '<section class="fxCard fxIntro"><h1>외환 수요·공급</h1><p>선생님 화면의 QR을 찍으면 수업에 들어갈 수 있어.</p></section>' + concept();
-    if (!my()) return '<section class="fxCard center fxEntry"><h1>외환의 수요·공급<br>구별하기</h1><form id="entry"><input id="nm" required minlength="2" maxlength="20" placeholder="두 글자 이상 별명" autocomplete="off"><button class="fxBtn" ' + (connected ? '' : 'disabled') + '>' + (connected ? '수업 입장' : '선생님 화면에 연결 중…') + '</button></form></section>' + concept();
+    if (!guest) return welcome('외환 수요·공급', '선생님 화면의 QR을 찍고 들어와.') + concept();
+    if (!my()) return welcome('외환 수요·공급', '수업에서 사용할 별명을 적어 줘.') + '<section class="fxCard center fxEntry"><form id="entry"><input id="nm" required minlength="2" maxlength="20" placeholder="두 글자 이상 별명" autocomplete="off"><button class="fxBtn" ' + (connected ? '' : 'disabled') + '>' + (connected ? '수업 입장' : '선생님 화면에 연결 중…') + '</button></form></section>' + concept();
     const m = F.money(my(), state);
     const head = '<header class="fxHead"><b>' + esc(my().name) + '</b><span>내 돈 <strong>' + X.man(m) + '</strong></span></header>';
-    if (phase() === 'lobby') return head + '<section class="fxCard center"><h2>입장 완료!</h2><p>선생님이 시작하면 속보가 떠.</p></section>' + concept();
+    if (phase() === 'lobby') return head + welcome('입장 완료!', '선생님이 시작하면 속보가 도착해.') + concept();
     if (phase() === 'final') {
       const r = rows(), rank = 1 + r.filter(x => x.m > m).length, mine = my().a || {};
       const right = F.QS.filter(x => state.shown?.[x.id]).reduce((n, x) => n + F.ok1(mine[x.id], x) + (mine[x.id]?.dir === x.dir), 0);
       const wrong = wrongList();
-      return head + '<section class="fxCard center"><h2>' + rank + '위 · ' + X.man(m) + '</h2><p>맞힌 개수 <b>' + right + '</b> / ' + total() * 2 + '</p>' + (wrong.length ? '<button class="fxBtn" data-wrong>📥 틀린 문제 ' + wrong.length + '개 저장하기</button><p class="dim">사진으로 저장돼. 오답 노트에 붙여 봐!</p>' : '<p class="fxGain">🎉 전부 맞혔어!</p>') + '</section>' + summary();
+      return head + '<section class="fxCard center statusCard">' + bill('dollar') + '<h2>' + rank + '위 · ' + X.man(m) + '</h2><p>맞힌 개수 <b>' + right + '</b> / ' + total() * 2 + '</p>' + (wrong.length ? '<button class="fxBtn" data-wrong>틀린 문제 ' + wrong.length + '개 저장하기</button><p class="dim">사진으로 저장돼. 오답 노트에 붙여 봐!</p>' : '<p class="fxGain">🎉 전부 맞혔어!</p>') + '</section>' + summary();
     }
     const it = q(); if (!it) return head + '<section class="fxCard center"><p>잠깐만 기다려 줘…</p></section>';
     const mine = my().a?.[it.id];
     if (shown()) {
       const ok1 = F.ok1(mine, it), ok2 = mine?.dir === it.dir, gain = (ok1 + ok2) * F.GAIN;
-      return head + newsBox(it) + (mine ? '<section class="fxResult"><div class="' + (ok1 ? 'ok' : 'no') + '"><small>① 움직인 곡선</small><b>' + (ok1 ? '⭕ 정답' : '❌ 오답') + '</b><span>내 답: ' + MOVE(mine) + '</span></div><div class="' + (ok2 ? 'ok' : 'no') + '"><small>② 환율은?</small><b>' + (ok2 ? '⭕ 정답' : '❌ 오답') + '</b><span>내 답: ' + DIR[mine.dir] + '</span></div></section><p class="fxGain">' + (gain ? '+' + X.man(gain) : '이번엔 0원') + '</p>' : '<section class="fxCard center"><p>이번 속보는 답을 안 냈어</p></section>') + answerBox(it);
+      return head + newsBox(it) + (mine ? '<section class="fxResult"><div class="' + (ok1 ? 'ok' : 'no') + '"><small>① 움직인 곡선</small><b>' + (ok1 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + MOVE(mine) + '</span></div><div class="' + (ok2 ? 'ok' : 'no') + '"><small>② 환율은?</small><b>' + (ok2 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + DIR[mine.dir] + '</span></div></section><p class="fxGain">' + (gain ? '+' + X.man(gain) : '이번엔 0원') + '</p>' : '<section class="fxCard center"><p>이번 속보는 답을 안 냈어</p></section>') + answerBox(it);
     }
     if (!mine && timeUp()) return head + newsBox(it) + '<section class="fxCard center"><h2>⏰ 시간 끝!</h2><p>이번 속보는 답을 못 냈어. 정답을 기다려 봐.</p></section>';
-    if (mine) return head + newsBox(it) + timer() + '<section class="fxCard center"><h2>제출 완료!</h2><p>① ' + MOVE(mine) + '<br>② ' + DIR[mine.dir] + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
+    if (mine) return head + newsBox(it) + timer() + '<section class="fxCard center statusCard">' + bill('won') + '<h2>제출 완료!</h2><p>① ' + MOVE(mine) + '<br>② ' + DIR[mine.dir] + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
     const d = draft[it.id] || {};
     const opt = (k, v, label, sub) => '<button type="button" aria-pressed="' + (d[k] === v) + '" class="fxOpt ' + v + (d[k] === v ? ' on' : '') + '" data-pick="' + k + ':' + v + '"><b>' + label + '</b><small>' + sub + '</small></button>';
     return head + newsBox(it) + timer() + (showConcept ? concept(true) + '<button type="button" class="fxMini wide" data-concept>개념 카드 닫기</button>' : '<button type="button" class="fxMini wide" data-concept>수요·공급 뜻 보기</button>') +
@@ -161,18 +170,18 @@
     const wrap = (t, px, w, max) => { g.font = font(w, px); const out = []; let line = ''; for (const ch of t) { if (g.measureText(line + ch).width > max && line) { out.push(line); line = ch.trim() ? ch : ''; } else line += ch; } if (line) out.push(line); return out; };
     const blocks = list.map(({ x, a }) => ({ x, a, t: wrap(x.t, 40, '800', W - pad * 2), why: wrap(x.why, 30, '600', W - pad * 2 - 20) }));
     const H = 220 + blocks.reduce((h, b) => h + 70 + b.t.length * 52 + 140 + b.why.length * 42 + 40, 0);
-    c.width = W; c.height = H; g.fillStyle = '#f3f4ec'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#145d47'; g.font = font('900', 54); g.fillText('📝 나의 오답 노트', pad, 100);
-    g.fillStyle = '#465b54'; g.font = font('600', 30); g.fillText('외환의 수요·공급 구별하기 · ' + (my()?.name || '') + ' · ' + new Date().toLocaleDateString('ko-KR'), pad, 150);
+    c.width = W; c.height = H; g.fillStyle = '#f4d9e9'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#553883'; g.font = font('900', 54); g.fillText('📝 나의 오답 노트', pad, 100);
+    g.fillStyle = '#594b61'; g.font = font('600', 30); g.fillText('외환의 수요·공급 구별하기 · ' + (my()?.name || '') + ' · ' + new Date().toLocaleDateString('ko-KR'), pad, 150);
     let y = 210;
     blocks.forEach(({ x, a, t, why }, i) => {
-      const h = 70 + t.length * 52 + 140 + why.length * 42; g.fillStyle = '#fffefa'; g.fillRect(pad - 20, y, W - (pad - 20) * 2, h);
+      const h = 70 + t.length * 52 + 140 + why.length * 42; g.fillStyle = '#fff9ed'; g.fillRect(pad - 20, y, W - (pad - 20) * 2, h);
       g.fillStyle = '#80450a'; g.font = font('800', 28); g.fillText('틀린 문제 ' + (i + 1), pad, y + 46);
-      g.fillStyle = '#192e29'; g.font = font('800', 40); t.forEach((l, k) => g.fillText(l, pad, y + 100 + k * 52));
+      g.fillStyle = '#352b43'; g.font = font('800', 40); t.forEach((l, k) => g.fillText(l, pad, y + 100 + k * 52));
       const yy = y + 100 + t.length * 52;
       g.font = font('700', 32); g.fillStyle = '#9a392e'; g.fillText('내 답: ' + (a ? MOVE(a) + ' / ' + DIR[a.dir] : '답을 안 냈어'), pad, yy + 10);
-      g.fillStyle = '#087053'; g.fillText('정답: ' + MOVE(x) + ' / ' + DIR[x.dir], pad, yy + 60);
-      g.fillStyle = '#192e29'; g.font = font('600', 30); why.forEach((l, k) => g.fillText(l, pad + 20, yy + 110 + k * 42));
+      g.fillStyle = '#146451'; g.fillText('정답: ' + MOVE(x) + ' / ' + DIR[x.dir], pad, yy + 60);
+      g.fillStyle = '#352b43'; g.font = font('600', 30); why.forEach((l, k) => g.fillText(l, pad + 20, yy + 110 + k * 42));
       y += h + 40;
     });
     c.toBlob(b => { const url = URL.createObjectURL(b), link = document.createElement('a'); link.href = url; link.download = '오답노트_' + (my()?.name || '나') + '.png'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }, 'image/png');
@@ -180,21 +189,21 @@
   function summary() {
     const li = (k, m) => F.QS.filter(x => x.kind === k && x.move === m).map(x => '<li>' + esc(x.t) + '</li>').join('');
     const box = (k, m, head, note) => '<article class="' + k + '"><h3>' + head + '</h3><p>' + note + '</p><ul>' + li(k, m) + '</ul></article>';
-    return '<section class="fxSum"><h2>📝 오늘의 정리</h2><div class="cols">' +
-      box('d', 'r', '🛒 외화 수요 증가 → 환율 상승 ▲', '달러를 사려는 사람이 늘면 달러 값이 올라') + box('s', 'r', '💵 외화 공급 증가 → 환율 하락 ▼', '달러가 많이 들어오면 달러 값이 내려') +
-      box('d', 'l', '🛒 외화 수요 감소 → 환율 하락 ▼', '달러를 사려는 사람이 줄면 달러 값이 내려') + box('s', 'l', '💵 외화 공급 감소 → 환율 상승 ▲', '들어오는 달러가 줄면 달러 값이 올라') + '</div></section>';
+    return '<section class="fxSum"><h2>오늘의 정리</h2><div class="cols">' +
+      box('d', 'r', '외화 수요 증가 → 환율 상승 ▲', '달러를 사려는 사람이 늘면 달러 값이 올라') + box('s', 'r', '외화 공급 증가 → 환율 하락 ▼', '달러가 많이 들어오면 달러 값이 내려') +
+      box('d', 'l', '외화 수요 감소 → 환율 하락 ▼', '달러를 사려는 사람이 줄면 달러 값이 내려') + box('s', 'l', '외화 공급 감소 → 환율 상승 ▲', '들어오는 달러가 줄면 달러 값이 올라') + '</div></section>';
   }
 
   /* ───── 교사 화면 ───── */
   function board() {
     const r = rows(); let rank = 0, prev;
-    return '<aside class="fxBoard"><h2>실시간 순위</h2><p class="dim">참여 ' + r.length + '명 · 시작 ' + X.man(F.START) + '</p><ol>' + r.map((x, i) => { if (x.m !== prev) { rank = i + 1; prev = x.m } return '<li><span>' + rank + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></li>' }).join('') + '</ol></aside>';
+    return '<aside class="fxBoard"><div class="boardBar"><h2>실시간 순위</h2>' + chrome + '</div><p class="dim">참여 ' + r.length + '명 · 시작 ' + X.man(F.START) + '</p><ol>' + r.map((x, i) => { if (x.m !== prev) { rank = i + 1; prev = x.m } return '<li><span>' + rank + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></li>' }).join('') + '</ol></aside>';
   }
   function bar(label, n, all, cls) { return '<div class="fxBar ' + cls + '"><span>' + label + '</span><i style="width:' + (all ? 100 * n / all : 0) + '%"></i><b>' + n + '명</b></div>'; }
   function teacherView() {
     const ph = phase(), all = Object.values(players);
     let main;
-    if (ph === 'lobby') main = '<section class="fxHero"><div class="heroTitle"><h1>달러를 살까, 팔까?</h1><p>속보를 보고 <b>달러 거래</b>와 <b>환율의 변화</b>를 골라 봐.</p></div>' + concept() + '<div class="joinPanel"><div class="fxQR" id="qrBig"></div><div><h2>QR로 수업 입장</h2><p>입장 ' + all.length + '명 · 속보 ' + F.QS.length + '개</p><button class="fxBtn go" data-act="start" ' + (all.length ? '' : 'disabled') + '>수업 시작</button></div></div></section>';
+    if (ph === 'lobby') main = '<section class="fxHero">' + welcome('달러를<br><em>살까, 팔까?</em>', '속보를 보고 달러 거래와 환율의 변화를 골라 봐.') + concept() + '<div class="joinPanel"><div class="fxQR" id="qrBig"></div><div><h2>QR로 수업 입장</h2><p>입장 ' + all.length + '명 · 속보 ' + F.QS.length + '개</p><button class="fxBtn go" data-act="start" ' + (all.length ? '' : 'disabled') + '>수업 시작</button></div></div></section>';
     else if (ph === 'q' && q()) {
       const it = q(), ans = all.map(p => p.a?.[it.id]).filter(Boolean), n = all.length;
       const spread = '<div class="row"><div>' + [['d', 'r', '수요 증가 →'], ['d', 'l', '수요 감소 ←'], ['s', 'r', '공급 증가 →'], ['s', 'l', '공급 감소 ←']].map(([k, m, t]) => bar(t, ans.filter(a => a.kind === k && a.move === m).length, n, k)).join('') + '</div><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>';
@@ -202,10 +211,10 @@
       if (!shown()) main = newsBox(it, true) + timer() + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button></div>';
       else {
         const k1 = ans.filter(a => F.ok1(a, it)).length, k2 = ans.filter(a => a.dir === it.dir).length, lastQ = (state.q || 0) + 1 >= total();
-        main = newsBox(it, true) + answerBox(it) + '<section class="fxStats"><div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread + '</section><div class="fxTools"><button class="fxBtn go" data-act="next">' + (lastQ ? '🏆 최종 결과' : '다음 속보 ▶') + '</button></div>';
+        main = newsBox(it, true) + answerBox(it) + '<section class="fxStats"><div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread + '</section><div class="fxTools"><button class="fxBtn go" data-act="next">' + (lastQ ? '최종 결과' : '다음 속보 ▶') + '</button></div>';
       }
-    } else main = '<h2 class="fxTitle">🏆 최종 순위</h2><div class="fxPodium">' + rows().slice(0, 3).map((x, i) => '<div class="p' + (i + 1) + '"><span>' + (i + 1) + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></div>').join('') + '</div>' + summary() + '<div class="fxTools"><button class="fxBtn" data-act="csv">기록 CSV</button><button class="fxBtn" data-act="reset">기록 지우고 새로 시작</button></div>';
-    return '<header class="fxTop"><h1>외환의 수요·공급 구별하기</h1><span class="dim">' + (connected ? '입장 연결됨' : '연결 확인 중') + '</span><button class="fxMini" data-act="rank">' + (showRank ? '🏆 순위 숨기기' : '🏆 순위 보이기') + '</button><button class="fxMini" data-act="bgm">' + (Bgm.on ? '🎵 음악 끄기' : '🔇 음악 켜기') + '</button><a class="fxLink" href="teacher.html">환율 인생게임으로 ▶</a></header><div class="fxGrid' + (showRank ? '' : ' wide') + '"><section class="fxMain">' + main + '</section>' + (showRank ? board() : '') + '</div>';
+    } else main = '<h2 class="fxTitle">최종 순위</h2><div class="fxPodium">' + rows().slice(0, 3).map((x, i) => '<div class="p' + (i + 1) + '"><span>' + (i + 1) + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></div>').join('') + '</div>' + summary() + '<div class="fxTools"><button class="fxBtn" data-act="csv">기록 CSV</button><button class="fxBtn" data-act="reset">기록 지우고 새로 시작</button></div>';
+    return '<header class="fxTop"><h1>외환의 수요·공급 구별하기</h1><span class="dim">' + (connected ? '입장 연결됨' : '연결 확인 중') + '</span><button class="fxMini" data-act="rank">' + (showRank ? '순위 숨기기' : '순위 보이기') + '</button><button class="fxMini" data-act="bgm">' + (Bgm.on ? '음악 끄기' : '음악 켜기') + '</button><a class="fxLink" href="teacher.html">환율 인생게임으로 ▶</a></header><div class="fxGrid' + (showRank ? '' : ' wide') + '"><section class="fxMain">' + main + '</section>' + (showRank ? board() : '') + '</div>';
   }
 
   // 섞기: 상승·하락이 3번 연속 나오지 않고, 같은 종류(예: 수요 증가)가 바로 이어지지 않게
