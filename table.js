@@ -66,12 +66,12 @@
     const k=c.i||0,shown=!!c.shown,all=Object.values(players),mine=host?null:my()?.clue?.[k];
     const cnt=id=>all.filter(p=>p.clue?.[k]===id).length,done=all.filter(p=>p.clue?.[k]!=null).length;
     const head='<div class="clueHead"><span class="tag">추리 '+(k+1)+' / '+c.items.length+'</span><h2>이번 속보는 비밀! 그런데…</h2></div>';
-    const lost='<div class="clueLost">'+clueFace(X.cById(it.show),' lost','')+'<p class="stamp bad">망했대!</p></div>';
+    const lost='<div class="clueLost"><p class="zoneTag">📰 속보 힌트</p><div class="lostWrap">'+clueFace(X.cById(it.show),' lost','')+'<p class="stamp bad">망했대!</p></div><p class="zoneNote">이번 속보에 이 사람은 망했대</p></div>';
     const opt=id=>{const ch=X.cById(id),ok=id===it.good;
       if(shown)return clueFace(ch,ok?' win':' fade','').replace('</div>','<em>'+(ok?'대박':'망함')+(host?' · '+cnt(id)+'명':mine===id?' · 내 선택':'')+'</em></div>');
       if(host)return clueFace(ch,'','');
       return clueFace(ch,mine===id?' on':'',mine==null?'data-clue="'+id+'"':'');};
-    const q='<h3 class="clueQ">'+(shown?'정답 공개':'그럼 둘 중에 <b>대박 난 사람</b>은?')+'</h3>';
+    const q='<p class="zoneTag pick">'+(shown?'🎉 정답 공개':'👆 둘 중에 골라!')+'</p><h3 class="clueQ">'+(shown?'대박 난 사람은?':'그럼 <b>대박 난 사람</b>은 누구?')+'</h3>';
     let tail='';
     if(shown){
       const ok=mine===it.good;
@@ -79,7 +79,7 @@
     }else tail=host?'<p class="clueCount">제출 <b>'+done+' / '+all.length+'</b>명</p>':mine!=null?'<p class="clueMine wait">골랐어! 선생님이 정답을 공개할 때까지 기다려.</p>':'<p class="clueTip">힌트: 망한 사람은 달러를 받는 사람일까, 내는 사람일까? 맞히면 '+X.plusMan(X.PTS.clue)+'</p>';
     const last=k+1>=c.items.length;
     const tools=host?'<div class="toolbar">'+(shown?(last?button('next','최종 순위 발표'):button('clueNext','다음 추리 ▶')+button('next','여기서 끝내기')):button('clueShow','정답 공개'))+'</div>':'';
-    return '<section class="clueStage'+(shown?' shown':'')+'">'+head+'<div class="clueBoard">'+lost+'<div class="clueRight">'+q+'<div class="clueOpts">'+it.opts.map(opt).join('<i class="vs">vs</i>')+'</div></div></div>'+tail+tools+'</section>';
+    return '<section class="clueStage'+(shown?' shown':'')+'">'+head+'<div class="clueBoard">'+lost+'<i class="clueArrow" aria-hidden="true">➜</i><div class="clueRight">'+q+'<div class="clueOpts">'+it.opts.map(opt).join('<i class="vs">vs</i>')+'</div></div></div>'+tail+tools+'</section>';
   }
   const chosenStudents=id=>Object.values(players).filter(p=>choice(p)?.id===id);
   const opened=id=>Boolean(hist()[round()]?.opened?.[id]);
@@ -125,9 +125,12 @@
     return '<section class="fxBoard" aria-label="환율 전광판"><header><span>공항 환전소</span></header><div class="fxQuote"><div><small>USD · 미국 달러</small><strong>$ 1</strong></div><i aria-hidden="true">=</i><div><small>KRW · 한국 원</small><strong>₩ '+X.comma(rate)+'</strong></div></div><footer>'+motion+(direction?' · 처음 1달러 = '+X.comma(X.BASE)+'원':'')+'</footer></section>';
   }
   const lobbyBoard=()=>'<div class="fxLobby"><div class="lobbyPals" aria-hidden="true"><img src="img/fx-pal-won.webp" alt=""><i>⇄</i><img src="img/fx-pal-dollar.webp" alt=""></div>'+rateBoard(X.BASE)+'</div>';
+  // 큰 금액을 한국어 단위로: 250000000 → 2억 5,000만, 20000 → 2만
+  function readKo(n){n=Math.round(n);if(n<10000)return X.comma(n);const eok=Math.floor(n/1e8),man=Math.floor(n%1e8/1e4),rest=n%1e4;
+    return [eok?X.comma(eok)+'억':'',man?X.comma(man)+'만':'',rest?X.comma(rest):''].filter(Boolean).join(' ');}
   function moneyNote(currency,amount,caption){
     const won=currency==='KRW';
-    return '<div class="fxNote '+(won?'krw':'usd')+'"><small>'+caption+' · '+(won?'한국 원':'미국 달러')+'</small><strong>'+(won?'₩':'$')+' '+X.comma(amount)+'</strong><i aria-hidden="true">'+currency+'</i></div>';
+    return '<div class="fxNote '+(won?'krw':'usd')+'"><small>'+caption+' · '+(won?'한국 원':'미국 달러')+'</small><strong>'+(won?'₩':'$')+' '+X.comma(amount)+'</strong><b class="koRead">'+readKo(amount)+(won?' 원':' 달러')+'</b><i aria-hidden="true">'+currency+'</i></div>';
   }
   function moneyAt(c,rate,r){
     const after=X.storyOf(c,r).value(rate);

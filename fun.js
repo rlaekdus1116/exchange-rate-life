@@ -11,14 +11,17 @@ window.Fun = (() => {
     layer('funDrum', '<b>' + text + '</b><span>두구두구두구</span>', 1600);
     setTimeout(done, 1500);
   }
-  function confetti(n = 70) {
-    const box = document.createElement('div'); box.className = 'funConfetti'; const colors = ['#ff8fb1', '#ffd36e', '#8fd9c5', '#a6c8ff', '#c9a8ff', '#ffa77a'];
+  // 돈비: 지폐·동전·돈주머니가 쏟아진다
+  function confetti(n = 46) {
+    const box = document.createElement('div'); box.className = 'funConfetti';
     for (let i = 0; i < n; i++) {
-      const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = colors[i % colors.length];
-      p.style.setProperty('--d', (1.6 + Math.random() * 1.6).toFixed(2) + 's'); p.style.setProperty('--x', (Math.random() * 200 - 100).toFixed(0) + 'px');
-      p.style.setProperty('--r', (Math.random() * 900 - 450).toFixed(0) + 'deg'); p.style.animationDelay = (Math.random() * .4).toFixed(2) + 's'; box.append(p);
+      const k = i % 6, p = document.createElement('i');
+      if (k < 3) { p.className = 'bill ' + (k === 1 ? 'won' : 'usd'); p.textContent = k === 1 ? '₩' : '$'; } else p.textContent = ['💰', '🪙', '💵'][k - 3];
+      p.style.left = (Math.random() * 96).toFixed(1) + '%';
+      p.style.setProperty('--d', (1.8 + Math.random() * 1.6).toFixed(2) + 's'); p.style.setProperty('--x', (Math.random() * 160 - 80).toFixed(0) + 'px');
+      p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); p.style.animationDelay = (Math.random() * .8).toFixed(2) + 's'; box.append(p);
     }
-    document.body.append(box); setTimeout(() => box.remove(), 3800);
+    document.body.append(box); setTimeout(() => box.remove(), 4600);
   }
   // 학생 화면: 맞았는지 크게. extra = ['🔥 3연속', '지금 2위 ▲1'] 같은 짧은 줄
   function splash(ok, big, extra = []) {

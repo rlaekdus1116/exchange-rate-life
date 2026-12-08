@@ -1,7 +1,7 @@
 /* 환율 인생게임 — 파스텔 테마 ('외환의 수요·공급 구별하기'와 같은 결) */
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=4") format("woff");font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=4") format("woff");font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=4") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=5") format("woff");font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=5") format("woff");font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=5") format("woff");font-weight:400;font-display:swap}
 :root{
   color-scheme:light;
   --ink:#352b43;--muted:#5d4f66;--page:#cfe3f3;--line:#514159;--paper:#fff9ed;--shadow:#5f6788;
@@ -415,3 +415,27 @@ body:has(.hostGrid) .barline{flex:none}
 .fxNote small{color:inherit;opacity:.8}
 .fxNote strong{color:inherit}
 .fxNote i{color:inherit;opacity:.75;font-weight:800}
+
+/* 금액 한국어 읽기 */
+.fxNote .koRead{display:block;font-family:var(--display);font-weight:400;font-size:min(1.15rem,8cqi);opacity:.85;white-space:nowrap}
+/* 추리판: 왼쪽 '속보 힌트'(빨간 신문 칸) ↔ 오른쪽 '고르기'(보라 칸) */
+.clueBoard{grid-template-columns:minmax(0,.85fr) auto minmax(0,1.6fr);align-items:stretch}
+.clueLost,.clueRight{border:2.5px solid var(--line);border-radius:22px;padding:12px 14px 14px;position:relative}
+.clueLost{background:repeating-linear-gradient(0deg,#ffe9ec 0 22px,#ffdfe4 22px 23px);border-style:dashed;align-content:start;gap:8px}
+.clueRight{background:#efe6ff;align-content:start}
+.zoneTag{justify-self:start;font-family:var(--display);font-size:1.15rem;padding:.1em .8em;border:2px solid var(--line);border-radius:30px;background:#ff8fa3;color:#fff;text-shadow:0 1px 0 #0003}
+.zoneTag.pick{background:var(--action)}
+.zoneNote{text-align:center;color:var(--red);font-weight:800;font-size:.95rem}
+.lostWrap{position:relative;display:grid;justify-items:center}
+.clueLost .clueCard{box-shadow:none;transform:rotate(-2deg) scale(.95)}
+.clueArrow{align-self:center;font-style:normal;font-size:2.2rem;color:var(--action)}
+.clueRight .clueQ{margin:4px 0 8px}
+.clueRight .clueCard{background:#fff}
+@media (max-width:620px){.clueBoard{grid-template-columns:1fr}.clueArrow{transform:rotate(90deg);justify-self:center}}
+.fxNote .koRead{justify-self:start;margin-top:2px;font-size:min(1.35rem,10cqi);padding:0 .45em;border-radius:8px;background:#ffffffb3;opacity:1}
+.hostGrid .clueCard img{max-height:calc(100vh - 610px);min-height:84px}
+.hostGrid .clueStage{gap:8px}.hostGrid .zoneNote{font-size:.85rem}
+.hostGrid .clueStage.shown .clueCard small,.hostGrid .clueStage.shown .zoneNote{display:none}
+.hostGrid .clueStage.shown .clueQ{display:none}
+.hostGrid .clueStage.shown .clueWhy{padding:6px 12px;font-size:1rem}
+.hostGrid .clueStage.shown .zoneTag{font-size:1rem}
