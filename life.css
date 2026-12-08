@@ -1,7 +1,7 @@
 /* 환율 인생게임 — 파스텔 테마 ('외환의 수요·공급 구별하기'와 같은 결) */
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=3") format("woff");font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=3") format("woff");font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=3") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=4") format("woff");font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=4") format("woff");font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=4") format("woff");font-weight:400;font-display:swap}
 :root{
   color-scheme:light;
   --ink:#352b43;--muted:#5d4f66;--page:#cfe3f3;--line:#514159;--paper:#fff9ed;--shadow:#5f6788;
@@ -401,3 +401,17 @@ body:has(.hostGrid) .barline{flex:none}
 .hostGrid>.panel>.pickMeter{align-self:center}
 .sortCards,.sortPool{grid-template-columns:repeat(auto-fill,minmax(11em,1fr))}
 .breaking{background:#cfe3f3ee}
+
+/* 지폐처럼: 달러는 초록 지폐, 원화는 노란 오만원권 느낌 (그린 그림, 실제 지폐 도안 아님) */
+.fxNote{padding:12px 14px 12px clamp(58px,5vw,74px);border-radius:10px;border:2px solid var(--line);
+  box-shadow:3px 3px 0 -1px #fff,3px 3px 0 1px var(--line),6px 6px 0 -1px #fff,6px 6px 0 1px var(--line);margin:0 6px 6px 0}
+.fxNote::after{content:"";position:absolute;inset:5px;border:1.5px solid #0002;border-radius:6px;pointer-events:none}
+.fxNote::before{position:absolute;left:clamp(8px,.8vw,12px);top:50%;transform:translateY(-50%);width:clamp(40px,3.6vw,54px);aspect-ratio:4/5;border-radius:50%;
+  display:grid;place-items:center;font-family:var(--display);font-size:clamp(1.4rem,2vw,2rem);border:2px solid currentColor;background:radial-gradient(circle,#fff8 0 55%,transparent 56%),repeating-conic-gradient(#0000000d 0 8deg,transparent 8deg 16deg)}
+.fxNote.usd{color:#1e4f35;background:linear-gradient(90deg,#0000 0 70%,#b9d6ab55 70%),repeating-radial-gradient(circle at 82% 50%,#d9ead0 0 4px,#cbe0bf 4px 7px)}
+.fxNote.usd::before{content:"$"}
+.fxNote.krw{color:#7a4a12;background:linear-gradient(90deg,#0000 0 70%,#f2c98a55 70%),repeating-radial-gradient(circle at 82% 50%,#fbe7bd 0 4px,#f6d9a0 4px 7px)}
+.fxNote.krw::before{content:"₩"}
+.fxNote small{color:inherit;opacity:.8}
+.fxNote strong{color:inherit}
+.fxNote i{color:inherit;opacity:.75;font-weight:800}

@@ -1,0 +1,30 @@
+/* 공통 연출 (fun.js) */
+.funDrum{position:fixed;inset:0;z-index:80;display:grid;place-content:center;justify-items:center;gap:6px;background:#2d2440cc;color:#fff;animation:funIn .2s ease-out}
+.funDrum b{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(3rem,9vw,7rem);animation:funShake .12s linear infinite}
+.funDrum span{font-family:"Jua",sans-serif;font-size:clamp(1.4rem,3vw,2.4rem);color:#ffd36e;letter-spacing:.1em}
+.funSplash{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;animation:funIn .2s ease-out;overflow:hidden}
+.funSplash.ok{background:#bff0dcdd}.funSplash.no{background:#ffd2d9dd}
+.funCard{display:grid;justify-items:center;gap:6px;padding:26px 34px;background:#fff9ed;border:3px solid #514159;border-radius:28px;box-shadow:6px 8px 0 #514159;text-align:center;animation:funPop .5s cubic-bezier(.2,.9,.3,1.5)}
+.funSplash.no .funCard{animation:funPop .4s ease-out,funNo .5s .35s ease-in-out}
+.funCard b{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(3rem,13vw,5.5rem);line-height:1}
+.funSplash.ok .funCard b{color:#1d7a5a}.funSplash.no .funCard b{color:#c0394f}
+.funCard strong{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(1.8rem,7vw,3rem);color:#553883;white-space:nowrap}
+.funCard em{font-style:normal;font-weight:800;font-size:clamp(1.05rem,4vw,1.5rem);background:#ffe9a8;border:2px solid #514159;border-radius:30px;padding:.1em .8em}
+.funSplash>i{position:absolute;top:-60px;font-style:normal;font-size:clamp(1.8rem,6vw,3rem);animation:funFall 1.6s cubic-bezier(.4,.1,.7,1) forwards}
+.funDrum.out,.funSplash.out{opacity:0;transition:opacity .35s}
+.funConfetti{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.funConfetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:funConf var(--d) cubic-bezier(.3,.2,.6,1) forwards}
+@keyframes funIn{from{opacity:0}}
+@keyframes funPop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+@keyframes funNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-16px)}40%{transform:translateX(14px)}60%{transform:translateX(-10px)}80%{transform:translateX(6px)}}
+@keyframes funShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-1deg)}50%{transform:translate(3px,-2px) rotate(1deg)}75%{transform:translate(-2px,-1px)}}
+@keyframes funFall{to{transform:translateY(calc(100vh + 120px)) rotate(360deg)}}
+@keyframes funConf{to{transform:translate(var(--x),calc(100vh + 40px)) rotate(var(--r))}}
+/* 마감 10초: 화면 테두리가 빨갛게 숨쉰다 */
+body.funHurry::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;box-shadow:inset 0 0 0 0 #ff4d6d;animation:funHurry .9s ease-in-out infinite}
+@keyframes funHurry{50%{box-shadow:inset 0 0 0 14px #ff4d6d88}}
+/* 제출할 때 이름표가 톡 */
+.funNew{animation:funPop .5s cubic-bezier(.2,.9,.3,1.5)}
+.funUp{color:#1d7a5a;font-size:.75em;font-weight:900;margin-left:4px;animation:funPop .5s}
+.funDown{color:#c0394f;font-size:.75em;font-weight:900;margin-left:4px}
+@media (prefers-reduced-motion:reduce){.funDrum b,.funSplash>i,.funConfetti{animation:none!important}}

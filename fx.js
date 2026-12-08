@@ -74,7 +74,30 @@
   const teacher = location.pathname.endsWith('/fx-teacher.html'), guest = location.hash.startsWith('#r=');
   const app = document.querySelector('#app');
   app.classList.add(teacher ? 'teacher' : 'student');
-  let showConcept = false, showStats = false, statsQ = null;
+  let showConcept = false, showStats = false, statsQ = null, prevRank = { q: null, m: {} }, revealing = false, autoQ = null, splashed, subCount = 0;
+  // 순위(돈 많은 순, 같은 돈은 같은 등수)
+  const rankMap = (s = state) => { const r = Object.entries(players).map(([id, p]) => ({ id, m: F.money(p, s) })).sort((a, b) => b.m - a.m), out = {}; let k = 0, pv; r.forEach((x, i) => { if (x.m !== pv) { k = i + 1; pv = x.m } out[x.id] = k }); return out; };
+  // 정답 공개: 두구두구 → 공개 → 꽃가루
+  function doReveal() {
+    const it = q(); if (revealing || !it || shown()) return; revealing = true; prevRank = { q: it.id, m: rankMap() };
+    window.Fun.drumroll(async () => { try { await store.setState({ shown: { [it.id]: true } }); X.Snd.fanfare(); window.Fun.confetti(); } finally { revealing = false; } });
+  }
+  // 모두 제출하면 자동 공개
+  function autoCheck() {
+    const it = q(), all = Object.values(players); if (!teacher || phase() !== 'q' || !it || shown()) return;
+    const n = all.filter(p => p.a?.[it.id]).length; if (n > subCount) X.Snd.tap(); subCount = n;
+    if (all.length && n === all.length && autoQ !== it.id) { autoQ = it.id; setTimeout(() => { if (q()?.id === it.id && !shown()) doReveal(); }, 900); }
+  }
+  // 학생: 공개되는 순간 결과 팝업
+  function studentSplash() {
+    const it = q(); if (teacher || !it || phase() !== 'q' || !shown()) { return; }
+    if (splashed === undefined) { splashed = it.id; return; } if (splashed === it.id) return; splashed = it.id;
+    const mine = my()?.a?.[it.id]; if (!mine) { window.Fun.splash(false, '답을 못 냈어'); return; }
+    const ok = !isWrong(mine, it), x = dbl(it) ? 2 : 1, gain = ((!dirOnly() && F.ok1(mine, it)) + (mine.dir === it.dir)) * F.GAIN * x + (F.FAST[(mine.r || 0) - 1] || 0) * x;
+    let streak = 0; const done = used().filter(v => state.shown?.[v.id]); for (let i = done.length - 1; i >= 0 && !isWrong(my().a?.[done[i].id], done[i]); i--) streak++;
+    const before = rankMap({ ...state, shown: { ...state.shown, [it.id]: false } })[myId()], now = rankMap()[myId()], up = before - now;
+    window.Fun.splash(ok, gain ? '+' + X.man(gain) : '+0원', [ok && streak >= 2 ? '🔥 ' + streak + '연속 정답' : '', mine.r && ok ? '⚡ ' + mine.r + '등으로 맞힘' : '', '지금 ' + now + '위' + (up > 0 ? ' ▲' + up : '')]);
+  }
   let store, state = {}, players = {}, connected = false, busy = false, last = '', draft = {}, qrCanvas, showRank = localStorage.getItem('fx.rank') !== 'off';
   const myId = () => store?.id || 'demo', my = () => players[myId()];
   const phase = () => state.phase || 'lobby', q = () => F.qOf(state), shown = () => !!(q() && state.shown?.[q().id]);
@@ -231,7 +254,8 @@
   }
   function board() {
     const r = rows(); let rank = 0, prev;
-    return '<aside class="fxBoard"><div class="boardBar"><h2>실시간 순위</h2>' + chrome + '</div><p class="dim">참여 ' + r.length + '명 · 시작 ' + X.man(F.START) + '</p><ol>' + r.map((x, i) => { if (x.m !== prev) { rank = i + 1; prev = x.m } return rank > 5 ? '' : '<li><span>' + rank + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></li>' }).join('') + '</ol>' + hotNews() + '</aside>';
+    return '<aside class="fxBoard"><div class="boardBar"><h2>실시간 순위</h2>' + chrome + '</div><p class="dim">참여 ' + r.length + '명 · 시작 ' + X.man(F.START) + '</p><ol>' + r.map((x, i) => { if (x.m !== prev) { rank = i + 1; prev = x.m } const was = shown() && prevRank.q === q()?.id ? prevRank.m[x.id] : null, mv = was ? was - rank : 0;
+      return rank > 5 ? '' : '<li><span>' + rank + '위</span><b>' + esc(x.p.name) + (mv > 0 ? '<i class="funUp">▲' + mv + '</i>' : mv < 0 ? '<i class="funDown">▼' + -mv + '</i>' : '') + '</b><em>' + X.man(x.m) + '</em></li>' }).join('') + '</ol>' + hotNews() + '</aside>';
   }
   function bar(label, n, all, cls) { return '<div class="fxBar ' + cls + '"><span>' + label + '</span><i style="width:' + (all ? 100 * n / all : 0) + '%"></i><b>' + n + '명</b></div>'; }
   function teacherView() {
@@ -242,7 +266,7 @@
       const it = q(), ans = all.map(p => p.a?.[it.id]).filter(Boolean), n = all.length;
       const spread = '<div class="row"><div>' + [['d', 'r', '수요 증가 →'], ['d', 'l', '수요 감소 ←'], ['s', 'r', '공급 증가 →'], ['s', 'l', '공급 감소 ←']].map(([k, m, t]) => bar(t, ans.filter(a => a.kind === k && a.move === m).length, n, k)).join('') + '</div><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>';
       // 정답 공개 전에는 누가 무엇을 골랐는지 TV에 보이지 않게: 제출 수와 제출한 친구만
-      if (!shown()) main = newsBox(it, true) + timer() + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button><button class="fxMini" data-act="x2">' + (dbl(it) ? '🔥 2배 취소' : '🔥 이 문제 점수 2배') + '</button><button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button></div>';
+      if (!shown()) main = newsBox(it, true) + timer() + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' + (Date.now() - (p.a[it.id].t || 0) < 1500 ? ' funNew' : '') : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button><button class="fxMini" data-act="x2">' + (dbl(it) ? '🔥 2배 취소' : '🔥 이 문제 점수 2배') + '</button><button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button></div>';
       else {
         const k1 = ans.filter(a => F.ok1(a, it)).length, k2 = ans.filter(a => a.dir === it.dir).length, lastQ = (state.q || 0) + 1 >= total();
         const good = all.filter(p => !isWrong(p.a?.[it.id], it));
@@ -280,6 +304,7 @@
 
   let scene = '';
   function render() {
+    if (q()?.id !== autoQ && !shown()) subCount = Object.values(players).filter(p => p.a?.[q()?.id]).length;
     const h = teacher ? teacherView() : student();
     if (h !== last) {
       const nm = document.querySelector('#nm'), typed = nm?.value || '', focused = nm && document.activeElement === nm;
@@ -355,16 +380,14 @@
       }
       if (act === 'x2' && q() && !shown()) { await store.setState({ dbl: { [q().id]: !dbl(q()) } }); X.Snd.ding(); }
       if (act === 'end' && confirm('여기서 끝내고 최종 순위를 보여 줄까요?')) { await store.setState({ phase: 'final' }); X.Snd.fanfare(); }
-      if (act === 'reveal' && q()) { await store.setState({ shown: { [q().id]: true } }); X.Snd.ding(); }
+      if (act === 'reveal' && q()) doReveal();
       if (act === 'next') { if ((state.q || 0) + 1 >= total()) { await store.setState({ phase: 'final' }); X.Snd.fanfare(); } else { const nq = (state.q || 0) + 1; await store.setState({ q: nq, end: { [state.order[nq]]: Date.now() + F.LIMIT } }); X.Snd.alarm(); } }
       if (act === 'reset' && confirm('기록을 지우고 처음부터 할까요? (먼저 CSV를 받아 두세요)')) { await store.clearPlayers(); await store.putState({ phase: 'lobby' }); }
     } finally { busy = false; schedule(); }
   });
 
   // 배경음(교사 화면 = TV에서만). 브라우저 규칙 때문에 첫 클릭 때 시작
-  const Bgm = (() => { let a = null, on = localStorage.getItem('exlife.bgm') !== 'off';
-    const start = () => { if (!on) return; if (!a) { a = new Audio('bgm.mp3'); a.loop = true; a.volume = .4; } a.play().catch(() => {}); };
-    return { get on() { return on }, start, toggle() { on = !on; localStorage.setItem('exlife.bgm', on ? 'on' : 'off'); on ? start() : a?.pause(); } }; })();
+  const Bgm = { get on() { return window.Music.on }, start() { window.Music.wake('quiz') }, toggle() { window.Music.toggle('quiz') } };
   if (teacher) document.addEventListener('pointerdown', () => Bgm.start(), { capture: true, passive: true });
 
   document.addEventListener('fullscreenchange', () => { last = ''; schedule(); });
@@ -374,6 +397,8 @@
   setInterval(() => {
     const l = leftMs(), it = q(), el = document.querySelector('[data-left]');
     if (el && l != null) { el.textContent = Math.max(0, Math.ceil(l / 1000)); el.parentNode.classList.toggle('hurry', l <= 10000); }
+    const hurry = l != null && !shown() && phase() === 'q' && l > 0 && l <= 10000;
+    document.body.classList.toggle('funHurry', hurry); if (teacher) window.Music.tension(hurry ? (l <= 5000 ? 2 : 1) : 0);
     if (l == null || shown() || phase() !== 'q') { big.hidden = true; lastSec = null; return; }
     const sec = Math.ceil(l / 1000);
     if (sec <= 10 && sec >= 1) {
@@ -384,6 +409,6 @@
     } else if (sec > 10) big.hidden = true;
   }, 150);
 
-  try { store = await X.makeStore(ok => { connected = ok; schedule(); }, teacher); store.onState(s => { state = s || {}; schedule(); }); store.onPlayers(a => { players = a || {}; schedule(); }); render(); }
+  try { store = await X.makeStore(ok => { connected = ok; schedule(); }, teacher); store.onState(s => { state = s || {}; schedule(); autoCheck(); studentSplash(); }); store.onPlayers(a => { players = a || {}; schedule(); autoCheck(); studentSplash(); }); render(); }
   catch { app.textContent = '수업을 열지 못했어. 선생님 화면의 QR을 다시 찍어 줘.'; }
 })();
