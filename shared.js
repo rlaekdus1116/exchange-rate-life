@@ -15,8 +15,12 @@ window.EX = (function () {
   const directionFor = (round, plan) => (plan && plan[round - 1]) || (Math.random() < .5 ? 'up' : 'down');
   const MULT = r => (r === ROUNDS ? 2 : 1);
 
-  /* ───────── 점수 ───────── */
-  const PTS = { win: 300, same: 150, lose: 0, pred: 100, quiz: 100, hint: -30, sort: 20 };
+  /* ───────── 내 돈 (단위: 만원) ─────────
+     모두 1,000만원을 들고 시작. 대박이면 늘고 망하면 줄어든다. 최종 순위 = 가진 돈 */
+  const START = 1000;
+  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20 };
+  const man = n => comma(n) + '만원';
+  const plusMan = n => (n > 0 ? '+' : n < 0 ? '−' : '') + comma(Math.abs(n)) + '만원';
 
   /* ───────── 돈 표시 ───────── */
   const comma = n => Math.round(n).toLocaleString('ko-KR');
@@ -121,19 +125,47 @@ window.EX = (function () {
   // 짝짓기: 인생 발표가 끝나고, 8개 인생이 이번 속보에 유리했는지 불리했는지 고르기. 정답 공개 뒤 맞힌 개수 × 20점
   const sortAnswer = (c,news) => c.upGood === (news.dir === 'up') ? 'good' : 'bad';
   const sortScore = (rr,news) => news?.sort === 'shown' && rr?.s ? CHARS.filter(c => rr.s[c.id] === sortAnswer(c,news)).length * PTS.sort : 0;
+  // 계산 문제: 선생님이 결과를 공개(moneyShown)하면 맞힌 학생 +100만원
+  const quizScore = (rr,news) => news?.moneyShown && rr?.mok ? PTS.quiz : 0;
   function roundScore(rr,news,round) {
-    const g = guessScore(rr,news) + sortScore(rr,news);
+    const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news);
     if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return g;
-    return g + (outcome(rr,news)==='win' ? PTS.win*MULT(round) : 0);
+    const o = outcome(rr,news);
+    return g + (o ? PTS[o]*MULT(round) : 0);
   }
   function total(p, hist) {
     let s = 0; for (let r = 1; r <= LAST_ROUND; r++) s += roundScore(((p && p.r) || {})[r], (hist || {})[r], r);
     return s;
   }
   function balance(id,p,state){
-    return total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
+    return START+total(p,state.hist||{})+Object.values(state.gifts||{}).reduce((sum,g)=>sum+(g.to===id?g.amount:0)-(g.from===id?g.amount:0),0);
   }
   const wins = (p, hist) => { let n = 0; for (let r = 1; r <= LAST_ROUND; r++) if (outcome(((p && p.r) || {})[r], (hist || {})[r]) === 'win') n++; return n; };
+
+  /* ───────── 환전 계산 문제 (학생이 금액을 직접 입력) ─────────
+     1회차는 모두 함께 '수출 사장님 1,000달러'. 2·3회차는 내가 고른 인생. 4회차부터는 없음 */
+  function moneyAt(c,rate,r){
+    const after=storyOf(c,r).value(rate);
+    let dollars;
+    if(c.id===4)dollars=after*1000;               // 휴대폰 1대 = 1,000달러
+    else if(c.id===8)dollars=after*100000/rate;   // 주식 1주 = 10만원
+    else dollars=c.id<=2?after:after/rate;
+    return {won:dollars*rate,dollars};
+  }
+  function moneyTask(c,r){
+    const role=r===1?cById(6):c;
+    if(!role||r>ROUNDS)return null;
+    const dollarAnswer=[1,2,4].includes(role.id);
+    const base=moneyAt(role,BASE,r);
+    const m=base.won/10000,principal=dollarAnswer?(m>=10000?comma(m/10000)+'억 원을':comma(m)+'만 원을'):comma(base.dollars)+'달러를';
+    const prompt=role.id===5?principal+' 갚으려면 한국 돈이 얼마나 필요할까?':principal+' 바꾸면 얼마를 받을까?';
+    return {role,unit:dollarAnswer?'달러':'만 원',prompt,dollarAnswer};
+  }
+  // 정답 (task.unit 단위의 숫자)
+  function moneyAnswer(task,dir,r){
+    const m=moneyAt(task.role,RATE[dir],r);
+    return Math.round(task.dollarAnswer?m.dollars:m.won/10000);
+  }
 
   /* 계산 문제 보기 4개 (학생마다 순서는 다르지만 다시 열어도 같은 순서) */
   function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
@@ -248,7 +280,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();

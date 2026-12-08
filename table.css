@@ -439,3 +439,48 @@ p.ask,.yenTrip,.fxPop .fxTicket{background:#242a32;color:var(--ink)}
 .mStat{position:relative;display:flex;justify-content:space-between;padding:8px 12px;margin:6px 0;border:1px solid #c9a35a77;border-radius:8px;overflow:hidden}
 .mStat span,.mStat b{position:relative;z-index:1}.mStat i{position:absolute;inset:0 auto 0 0;background:#c9a35a44}
 .mMine{opacity:.85}.mTeacher{margin:14px 0;padding:14px;border:1px dashed #c9a35a88;border-radius:12px}
+
+/* ── v35: 제목 한 줄 · 작은 글씨 키우기 · 돈 표시 · 계산 문제 채점 ── */
+html body .hosthero h2,html body .portal h1{white-space:nowrap;font-size:clamp(40px,3.9vw,78px)}
+html body .barline{font-size:20px}
+html body .toolbar .control{font-size:18px;padding:10px 15px}
+html body .scores li{font-size:22px}
+html body .scoreCount{font-size:18px}
+html body .scores h2{font-size:clamp(26px,2.2vw,36px)}
+html body .fxBoard>header small{font-size:16px}
+html body .fxBoard>footer{font-size:17px}
+html body .fxQuote small{font-size:17px}
+html body .fxProfile p{font-size:clamp(17px,1.5vw,24px)}
+html body .fxProfile small,html body .fxNames{font-size:17px}
+html body .fxNote small,html body .fxBar small{font-size:16px}
+html body .fxAccount h3{font-size:clamp(18px,1.7vw,26px)}
+html body .case small,html body .spread.cases .case small,html body .spread.cases .case .caseBrief,html body .case .caseBrief{font-size:clamp(14px,1.15vw,19px)}
+html body .rolePicker button{font-size:clamp(16px,1.3vw,22px)}
+html body .rolePicker small{font-size:.9em}
+html body .sortRow b{font-size:18px}html body .sortRow small{font-size:15px}
+html body .sortVotes span{font-size:16px}
+html body .sortCard b{font-size:clamp(15px,1.4vw,20px)}html body .sortCard .vote{font-size:15px}
+html body .fateBadge{font-size:clamp(17px,1.5vw,24px)}
+html body .lifeMain .flowLabel{font-size:clamp(15px,1.3vw,20px)}
+html body .life .kvs p{font-size:clamp(16px,1.4vw,22px)}
+html body .slimNews{font-size:clamp(16px,1.5vw,22px)}
+html body .newsBar{font-size:clamp(18px,1.8vw,28px)}
+html body .mCard.open small{font-size:15px}
+html body .guessQ small{font-size:.65em}html body .guessBtns small{font-size:.6em}html body .pickClock small{font-size:.45em}
+html body .qrsmall{font-size:14px}html body .conn{font-size:14px}html body .studentFull .control{font-size:16px}
+.myMoney{color:#ffd66e;font-size:1.15em}
+.moneyResult{margin:12px 0;padding:14px 18px;border:2px solid #a48e60;background:#2a1d28;text-align:center}
+.moneyResult b{display:block;font-size:clamp(20px,2vw,28px);color:#f6dfb8}
+.moneyResult p{margin:6px 0 0;font-size:clamp(17px,1.6vw,24px);color:#e6d9cb}
+.moneyResult strong{color:#ffd66e}
+.moneyResult.ok{border-color:#6fd3a0}.moneyResult.ok b{color:#9ff0c4}
+.moneyResult.no{border-color:#ff8a8a}.moneyResult.no b{color:#ffb0b0}
+.moneyKey{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:12px 0;padding:12px 18px;border:2px solid #d9b46a;background:#2a1d28;color:#f6dfb8;font-size:clamp(18px,1.6vw,24px)}
+.moneyKey strong{font-size:1.5em;color:#ffd66e}.moneyKey em{font-style:normal;color:#9ff0c4}.moneyKey small{flex-basis:100%;font-size:.8em;color:#cdbfb2}
+@media(max-width:760px){html body .barline{font-size:17px}html body .toolbar .control{font-size:15px;padding:8px 11px}html body .hosthero h2,html body .portal h1{font-size:clamp(34px,9vw,54px)}html body .case small,html body .spread.cases .case small,html body .spread.cases .case .caseBrief{font-size:14px}html body .scores li{font-size:18px}}
+.myRole{font-size:clamp(22px,2.4vw,32px);margin:6px 0}
+.myFacts{list-style:none;padding:0;margin:8px auto;max-width:460px;text-align:left}
+.myFacts li{display:flex;gap:10px;align-items:baseline;padding:10px 4px;border-bottom:1px dashed #6d5a63;font-size:clamp(17px,1.6vw,22px)}
+.myFacts li span{flex:none;min-width:5.5em;color:#cdbfb2;font-size:.85em}
+.myFacts li b{font-size:1.4em;color:#ffd66e}
+.myFacts li.soft{border:0;color:#cdbfb2;font-size:clamp(15px,1.3vw,18px)}
