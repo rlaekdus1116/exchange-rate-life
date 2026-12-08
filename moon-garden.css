@@ -1,0 +1,167 @@
+@font-face {
+  font-family: Garden Myeongjo;
+  src: url("fonts/garden-serif.woff") format("woff");
+  font-display: swap;
+}
+:root, html.fate {
+  --bg:#111329; --night:#181a38; --card:#222344; --ink:#fff5df;
+  --dim:#dfd6e7; --line:#756479; --brass:#f6d295; --paper:#ffe9c0;
+  --garden-line:#a98d68; --garden-panel:#191a37f5; --garden-tint:#30294b;
+  --garden-serif:"Garden Myeongjo","AppleMyungjo",Batang,serif;
+  --ui-font:var(--garden-serif);
+}
+html {background:var(--bg)}
+body.moonGarden,body.moonGarden.expanded {
+  min-height:100svh; color:var(--ink); background:var(--bg); font-family:var(--garden-serif);
+  isolation:isolate;
+}
+body.moonGarden::before {
+  content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#11132960,#1113298a),url("img/moon-garden.webp") 67% center/cover no-repeat;
+}
+.moonGarden:has(.portal,.hosthero)::before {background:radial-gradient(ellipse at 80% 80%,#322453 0,transparent 60%),#111329}
+.moonGarden #app :is(h1,h2,h3,button,strong,b),.moonGarden #dialog :is(h2,h3,button) {font-family:var(--garden-serif);letter-spacing:-.034em}
+.moonGarden #app :is(h1,h2,h3) {font-weight:600;line-height:1.25;color:var(--brass)}
+.moonGarden :is(.toolbar,.studentFull,.scoreCount,.fxNotes,.fxBoard,.fxFoot,.fxTicket,.calcScreen,.calcRow,.calcKeys) {font-family:var(--garden-serif)}
+.moonGarden .barline {background:#14162eeb;border-block:1px solid #796880;padding:10px 14px;gap:10px}
+.moonGarden .barline h1{white-space:nowrap}.moonGarden .toolbar{margin-left:auto}
+.moonGarden .hostGrid {gap:clamp(12px,1.7vw,28px);align-items:start}
+.moonGarden :is(.hostGrid>.panel,.panel.mirror,.stage,.waiting,.scores,.roundPair article,.podium>div,.yenTrip,.moneyQuestion,.moneyCount,#dialog,.sortPool,.mTeacher) {
+  color:var(--ink);background:var(--garden-panel);border:1px solid var(--garden-line);border-image:none;
+  border-radius:10px;box-shadow:0 12px 32px #09091945;
+}
+.moonGarden .stage {padding:clamp(15px,2vw,28px);margin-top:10px}
+.moonGarden #app .hostGrid>.panel:has(>.hosthero){border:0;padding:0;background:none;box-shadow:none}
+.moonGarden :is(.hosthero,.portal) {
+  position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;
+  width:100%;min-height:0;isolation:isolate;overflow:hidden;
+  border:1px solid #bda279;border-radius:clamp(28px,5vw,74px) 9px 9px 9px;
+  background:#232047;box-shadow:0 16px 50px #0708144d;text-align:left;
+}
+.moonGarden .portal {max-width:1220px;margin:12px auto 24px}
+.moonGarden :is(.hosthero,.portal)>div:first-child {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;
+  padding:clamp(26px,4.8vw,80px);padding-right:38%;min-height:clamp(290px,46svh,540px);
+  background:linear-gradient(90deg,#11132ce6 0%,#15152d8c 40%,transparent 69%),url("img/moon-garden.webp") center 54%/cover no-repeat;
+}
+.moonGarden :is(.hosthero,.portal)>div:first-child::before {
+  content:"✧";display:block;width:auto;height:auto;background:none;color:var(--brass);font:38px/1 Georgia,serif;margin:0;
+}
+.moonGarden :is(.hosthero,.portal)>div:first-child::after{
+  content:"";position:absolute;pointer-events:none;inset:10px;border:1px solid #f7dba754;
+  border-radius:clamp(20px,4.3vw,64px) 3px 3px 3px;z-index:-1;
+}
+html body.moonGarden #app :is(.hosthero h2,.portal h1){
+  font-size:clamp(40px,4.5vw,78px);line-height:1.18;letter-spacing:-.06em;color:#ffe2a7;
+  margin:0;text-shadow:0 3px 12px #141029;font-weight:600;white-space:normal;text-wrap:balance;
+}
+.moonGarden :is(.hosthero,.portal) p{color:#fff2dc;font-size:clamp(17px,1.4vw,23px);line-height:1.55;margin:0}
+.moonGarden .portal .controls {margin:0;max-width:420px;width:100%}
+.moonGarden .hosthero .control {margin-top:8px}
+.moonGarden :is(.control,.btn,.rolePicker>div button,.sortPick button,.barline .toolbar .control,.studentFull .control,#dialog form button) {
+  background:#211f3d;border:1px solid #ac916e;color:var(--paper);border-radius:6px;clip-path:none;box-shadow:none;
+}
+.moonGarden :is(.control:hover,.btn:hover,.rolePicker button:hover){background:#373052;outline:1px solid #efd198;outline-offset:2px}
+.moonGarden :is(.control[data-action=start],.control[data-action=next],.control[data-action=announce],.control[data-action=reveal],.control[data-action=lives],.control[data-action=closeLife],.control[data-action=third],#entry .btn,.yenInvite .control,.yenTrip .control,#moneyForm button,.calcOpen) {
+  background:#f4d59d;color:#281d35;border:1px solid #ffe8bf;box-shadow:inset 0 0 0 2px #f4d59d,inset 0 0 0 3px #af9063;
+}
+.moonGarden :is(input.name,#dialog select,#dialog input,#moneyForm input) {border:1px solid #a78dac;border-radius:5px;color:#fff7e9;background:#17162d}
+.moonGarden :is(.fxLobby,.yenTrip) {order:initial}
+.moonGarden .fxLobby{padding:0}
+.moonGarden .fxBoard{font-family:var(--garden-serif);background:#171830;border:1px solid #84708a;border-top:2px solid var(--garden-line);color:var(--ink)}
+.moonGarden .fxLobby .fxBoard {border:0;border-top:3px double #b08a66;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 24px;padding:16px clamp(18px,3vw,44px)}
+.moonGarden .fxBoard>header{background:#272441;color:var(--brass)}
+.moonGarden .fxLobby .fxBoard>header{display:grid;background:transparent;padding:0;gap:3px}
+.moonGarden .fxLobby .fxBoard>footer{grid-column:1/-1;padding:6px 0 0}
+.moonGarden .fxLobby .fxQuote {justify-content:flex-end;padding:0}
+.moonGarden :is(.fxBoard>header small,.fxQuote small,.fxBoard>footer,.fxProfile small,.fxProfile p,.fxNames,.fxBar small){color:var(--dim)}
+.moonGarden .fxBoard>footer,.moonGarden .fxFoot{border-color:#665770}
+.moonGarden #app .fxQuote strong{font-weight:600;color:#fff0d6;font-variant-numeric:lining-nums tabular-nums}
+.moonGarden #app .fxQuote>div:last-child strong,.moonGarden .myMoney{color:var(--brass)}
+.moonGarden .fxLobby .fxQuote strong {font-size:clamp(27px,3.6vw,52px)}
+.moonGarden .gardenJoin {padding-bottom:18px;margin-bottom:14px;border-bottom:1px solid #6d5c73}
+.moonGarden .gardenCode {display:block;margin:14px auto 0;background:white;padding:0;max-width:100%;border:4px double #c3a674;border-radius:6px;line-height:0}
+.moonGarden .gardenCode canvas {max-width:100%!important;width:clamp(98px,11vw,165px);height:auto}
+.moonGarden .scores h2{margin:0;border-bottom:1px solid #8f795e;color:var(--brass)}
+.moonGarden .scores h2::before,.moonGarden .barline h1::before{color:var(--brass)}
+.moonGarden .scoreCount{flex-wrap:wrap;justify-content:flex-start;gap:4px 8px;color:var(--dim)}
+.moonGarden .scores li b,.moonGarden .scores li[data-place="1"]>span:first-child{color:var(--brass)}
+.moonGarden .scores li[data-place="1"]>span:first-child,.moonGarden .rankGain{background:#39304e}
+.moonGarden .qrsmall{border:2px solid #b49671;background:#f4dfb8;color:#30233b;border-radius:6px;clip-path:none}
+.moonGarden:has(.gardenJoin) .qrsmall{display:none}
+.moonGarden .gardenGallery{margin:20px auto;width:min(100%,1440px)}
+.moonGarden .gardenGallery .spread{margin:auto}
+.moonGarden .spread.cases .case{--mount:#1c193b;--edge:#b49b71;border-radius:7px;clip-path:none;background:var(--mount);box-shadow:0 2px 0 #866944,0 7px 15px #07081966}
+.moonGarden .spread.cases .case .storyPlate {background:#211e3c;border-color:#8c775d;color:var(--ink);border-top:2px solid #a68b69;border-radius:0 0 4px 4px;clip-path:none}
+.moonGarden #app .spread.cases .case .storyPlate b{color:var(--brass);font-weight:600}
+.moonGarden .spread.cases .case .caseBrief{color:#f0e4de}
+.moonGarden .spread.cases .cardSeal{background:#282345;color:#ffdc9a;border-color:#dfc698}
+.moonGarden .spread.cases .case::after,.moonGarden :is(.mCard.back,.fan i,.tarot){background:#171831 url("img/moon-arcana.webp") center/100% 100% no-repeat;box-shadow:none}
+.moonGarden .mCard.back span,.moonGarden .fxNames strong{background:#282443;color:#ffe9be}
+.moonGarden .mCard.open,.moonGarden .mTeacher,.moonGarden .mStat{border-color:#ac8c69}
+.moonGarden .waiting.mine img{border:1px solid #b29b7a}
+.moonGarden :is(.pickClock,.fateBadge,.answerLabel,.mineBadge){background:#efcf97;color:#33213d;border-color:#b5956c}
+.moonGarden :is(.myFacts li span,.myFacts li.soft,.myRole,.stage>p,.roundPair p,.teacher .conn){color:var(--dim)}
+.moonGarden :is(.myFacts li b,.calcTip b,.moneyKey strong,.moneyResult strong){color:var(--brass)}
+.moonGarden #app :is(.panel .news,.stage .news,.newsBar),.moonGarden .breaking {background:#25223e;color:var(--ink);border:1px solid #9e836c;border-image:none}
+.moonGarden #app .news h2,.moonGarden .breaking b,.moonGarden .breaking span{color:#ffe3aa}
+.moonGarden #app .news p.why{color:var(--dim)}.moonGarden #app .news .tag,.moonGarden #app .newsBar .tag{background:#f0d19c!important;color:#38243e!important}
+.moonGarden :is(.sortRow,.sortCard,.sortPool,.result-list article,.roundPair article,.life .kvs p,.comparison,.moneyKey,.moneyResult,.guessCount p,.sortVotes span,.calc,.mTeacher,.mCard.open){background:#24223e;color:var(--ink);border-color:#94836c}
+.moonGarden :is(.rolePicker button[aria-pressed=true],.sortPick button[aria-pressed=true],.sortPick button[aria-pressed=true]:last-child){background:#f4d6a2;color:#302139;border-color:#fff0c9}
+.moonGarden :is(.guessBtns button.up,.sortBox.good,.wrapup .good,.roundPair .good,.sortCard.ok){background:#243d40;border-color:#85ab9e;color:#d5ffdf}
+.moonGarden :is(.guessBtns button.down,.sortBox.bad,.wrapup .bad,.roundPair .bad,.sortCard.no){background:#412b43;border-color:#c294aa;color:#ffe0e4}
+.moonGarden :is(.moneyQuestion p,.calcTip,.moneyKey small){color:var(--dim)}
+.moonGarden .calcScreen{background:#13142b}.moonGarden .calcKeys button,.moonGarden .calcRow button{background:#36304e}.moonGarden .calcKeys button.op{background:#48405c;color:#ffe2a7}.moonGarden .calcRow .put{background:#315649}
+.moonGarden .fxPop{background:#0a0a20db}.moonGarden .fxPop .fxTicket{border:1px solid #ba9e77;background:#1c1c36;color:var(--ink);border-radius:12px;clip-path:none}
+.moonGarden .fxFoot,.moonGarden .yenTrip{background:#26223e;color:var(--ink)}
+.moonGarden .fxBar b{color:#ddd4dd}.moonGarden .fxBar:last-child b{color:var(--accent)}
+.moonGarden .fxTicket{--accent:#b8e8c9}.moonGarden .fxPop.bad .fxTicket{--accent:#ffc0c5}
+.moonGarden .fxNote{background:#293c3a;border-color:#8cae9c;color:#dcf7df}.moonGarden .fxNote.krw{background:#403445;border-color:#ad91a7;color:#ffe4c3}
+.moonGarden :is(.fxStamp,.fxProfile h2,.fxAccount h3){font-family:var(--garden-serif)}
+.moonGarden p.ask,.moonGarden .roundPair mark,.moonGarden .term{background:#2e2746;color:#ffedca}
+.moonGarden #dialog::backdrop{background:#0d0c23ca}
+.moonGarden :is(button,a,input,select):focus-visible{outline:3px solid #ffe2a3;outline-offset:-3px}
+@media (max-width:760px){
+ .moonGarden .hosthero,.moonGarden .portal,.moonGarden .studentFull~.portal{min-height:0}
+ .moonGarden :is(.hosthero,.portal)>div:first-child{min-height:clamp(270px,45svh,380px);padding:24px 33% 24px 19px;gap:10px;background-position:center,72% center}
+ .moonGarden :is(.hosthero,.portal)>div:first-child::before{margin:0;font-size:24px}
+ .moonGarden .fxLobby .fxBoard{gap:8px;padding:12px;display:block}
+ .moonGarden .fxLobby .fxBoard>header{display:flex}.moonGarden .fxLobby .fxQuote{justify-content:flex-start;gap:24px;padding:7px 0}
+ .moonGarden .hostGrid:has(.gardenJoin) .scores{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0}
+ .moonGarden .gardenJoin{grid-row:span 4;margin:0;padding:0 14px 0 0;border:0;border-right:1px solid #78667a}
+ .moonGarden .scores h2{font-size:22px}.moonGarden .gardenCode{margin:7px auto 0}
+ .moonGarden .stage{padding:12px 7px}.moonGarden .toolbar{margin-left:0}.moonGarden .wrap{padding:10px}
+}
+@media(max-width:440px){
+ .moonGarden .portal:has(#entry)>div:first-child{padding-right:16px;padding-top:120px;background-position:center,76% center}
+ .moonGarden .portal:has(#entry)>div:first-child::before{display:none}
+ .moonGarden :is(.hosthero,.portal)>div:first-child{padding-right:24%}
+}
+@keyframes gardenStars {from{opacity:.15;transform:translateY(4px)}to{opacity:.92;transform:translateY(-4px)}}
+@keyframes gardenArrival{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes gardenSeal{from{opacity:0;transform:rotate(-8deg) scale(.93)}to{opacity:1;transform:none}}
+@keyframes gardenUnfold{from{opacity:.3;transform:perspective(1200px) rotateX(-9deg) translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .moonGarden :is(.hosthero,.portal)>div:first-child::after{
+   background:radial-gradient(circle at 71% 26%,#ffdfaa 0 1.3px,transparent 2.5px),radial-gradient(circle at 61% 56%,#fff7e8 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 18%,#efd8fc 0 1px,transparent 2px);
+ }
+ .moonGarden :is(.hosthero,.portal)>div:first-child::before{animation:gardenStars 2.6s ease-in-out 2 alternate}
+ .moonGarden :is(.hosthero h2,.portal h1,.fxLobby){animation:gardenArrival .62s ease-out backwards}
+ .moonGarden .fxLobby{animation-delay:.18s}
+ .moonGarden .waiting.mine>img{animation:gardenSeal .55s cubic-bezier(.22,.8,.24,1) both}
+ .moonGarden .fxPop .fxTicket{transform-origin:50% 18%;animation:gardenUnfold .52s cubic-bezier(.18,.7,.2,1) both}
+ .moonGarden .mCard.open{animation:gardenSeal .48s ease-out both}
+ .moonGarden button.case:is(:hover,:focus-visible){translate:0 -4px;transition:translate .18s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+ .moonGarden *, .moonGarden *::before,.moonGarden *::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+.moonGarden .fxLobby{display:flex;align-items:center;background:#181931;border-top:3px double #ab906e}
+.moonGarden .fxLobby .fxBoard{flex:1;min-width:0;border-top:0}
+.gardenDeck{position:relative;width:clamp(84px,10vw,148px);height:98px;flex:none;margin-left:clamp(12px,2vw,30px)}
+.gardenDeck i{position:absolute;top:6%;left:31%;height:84%;aspect-ratio:2/3;background:#191931 url("img/moon-arcana.webp") center/100% 100%;border:1px solid #b79d79;border-radius:4px;box-shadow:0 3px 9px #09071c80;transform-origin:50% 95%;transform:rotate(var(--arc))}
+.gardenDeck i:nth-child(1){--arc:-23deg}.gardenDeck i:nth-child(2){--arc:0deg}.gardenDeck i:nth-child(3){--arc:23deg}
+@keyframes gardenDeal{from{opacity:0;transform:translateY(9px) rotate(-32deg)}to{opacity:1;transform:rotate(var(--arc))}}
+@media(prefers-reduced-motion:no-preference){.gardenDeck i{animation:gardenDeal .7s cubic-bezier(.2,.8,.3,1) backwards}.gardenDeck i:nth-child(2){animation-delay:.12s}.gardenDeck i:nth-child(3){animation-delay:.24s}}
+@media(max-width:760px){.gardenDeck{width:74px;height:76px;margin-left:8px}.moonGarden .fxLobby .fxBoard{padding-left:7px}.moonGarden .fxLobby .fxQuote{gap:12px}}
+@media(max-width:370px){.gardenDeck{display:none}}
