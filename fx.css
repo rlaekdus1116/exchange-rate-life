@@ -1,6 +1,6 @@
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=2") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=2") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=2") format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root {
   color-scheme: light;
   --ink:#352b43; --muted:#594b61; --page:#efc4e0; --line:#514159; --paper:#fff9ed;
@@ -206,9 +206,6 @@ h1,h2,h3,.fxOpt b,.fxBtn,.cashRoute b,.fxGain,.fxHead strong,.fxCount span,.fxTi
 @media(max-width:620px){.desktopGlobe{width:44px;height:44px}.desktopStar{width:20px;height:24px}}
 
 /* ── 큰 타이머(교사) · 2배 · 시작 버튼 · 끝내기 · 정답 한 화면 · 맞힌 학생 창 ── */
-.teacherClock{display:flex;justify-content:center;margin:6px 0}
-.teacherClock .fxTimer{font-size:clamp(2rem,4vw,3.4rem);padding:.1em .7em;border-width:3px;margin:0}
-.teacherClock .fxTimer span{font-size:1.25em}
 .x2{font-style:normal;margin-left:10px;padding:2px 12px;border-radius:30px;background:#ff8a5c;color:#fff;font-weight:900;border:1.5px solid var(--line);animation:x2pulse 1s ease-in-out infinite alternate}
 @keyframes x2pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 .fxNews.double{box-shadow:0 0 0 4px #ff8a5c}
@@ -233,4 +230,18 @@ h1,h2,h3,.fxOpt b,.fxBtn,.cashRoute b,.fxGain,.fxHead strong,.fxCount span,.fxTi
 .hotNews{margin-top:12px;padding:10px 14px;border-radius:14px;background:#fff1cd;border:1.5px solid var(--line)}
 .hotNews h3{margin:0 0 4px;font-size:1.05rem}.hotNews p{margin:2px 0;font-size:1.1rem}
 .revealView .hotNews{margin:0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.revealView .hotNews h3{margin:0}
-html.noScroll,html.noScroll body{overflow:hidden;height:100vh}
+html.noScroll{overflow:hidden;height:100vh}html.noScroll body{overflow:hidden;height:100vh}
+.fxPopBox .fxDone{margin-top:6px}.fxPopBox .fxDone span{font-size:1.15rem}
+/* 교사 화면(TV): 전체화면에서도 아래가 비지 않게 세로로 꽉 채우기 */
+#app.teacher{max-width:none;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+#app.teacher .fxGrid{flex:1 1 auto}
+#app.teacher .fxMain{display:flex;flex-direction:column}
+#app.teacher .fxMain>.fxNews.big{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+#app.teacher .fxMain>.fxHero,#app.teacher .fxMain>.revealView{flex:1 1 auto}
+#app.teacher .revealView{max-height:none;height:calc(100vh - 150px)}
+#app.teacher .fxBoard{align-self:stretch}
+#app.teacher .fxGrid{align-items:stretch}
+#app.teacher .fxMain>.fxTimer{align-self:flex-start}
+[data-act=contDir]{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2}[data-act=contDir] small{font-family:"FX Sans",sans-serif;font-size:.6em;opacity:.8}
+/* 갤럭시탭: 학생 화면을 크게 */
+@media (min-width:700px) and (min-height:700px){#app.student{zoom:1.3}}
