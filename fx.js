@@ -33,8 +33,8 @@
     const dir = (kind === 'd') === (move === 'r') ? 'up' : 'down';
     return { id: 'q' + i, kind, move, dir, t, why: why + ' → 외화 ' + (kind === 'd' ? '수요' : '공급') + (move === 'r' ? ' ↑' : ' ↓') + ' → 환율 ' + (dir === 'up' ? '상승' : '하락') };
   });
-  // 'h3' = 심화 이어하기에서 다시 나온 q3 (답을 따로 저장하려고 id만 바꿈)
-  const H = {}, byId = id => { const b = QS.find(x => x.id === String(id).replace(/^h/, 'q')); if (!b || id[0] !== 'h') return b; return H[id] || (H[id] = { ...b, id }); };
+  // 'q3' = 첫 판, 'h3'·'k3'·'m3'… = 이어서 하기에서 다시 나온 q3 (판마다 답을 따로 저장하려고 id만 바꿈)
+  const H = {}, byId = id => { id = String(id); const b = QS.find(x => x.id === id.replace(/^[a-z]/, 'q')); if (!b || id[0] === 'q') return b; return H[id] || (H[id] = { ...b, id }); };
   const qOf = s => byId((s.order || [])[s.q || 0] || '');
   // ① 정답: 늘어나는 곡선(수요/공급)을 골라 오른쪽으로 옮겼는가
   const ok1 = (a, q) => !!a && a.kind === q.kind && a.move === q.move;
@@ -43,7 +43,8 @@
     for (const [k, a] of Object.entries((p && p.a) || {})) {
       const q = byId(k); if (!q || !s?.shown?.[k] || !a) continue;
       const x2 = s.dbl?.[k] ? 2 : 1;
-      if (s.mode !== 'dir' && ok1(a, q)) m += GAIN * x2; if (a.dir === q.dir) m += GAIN * x2;
+      if (s.ko?.[k]) { if (a.kind === q.kind) m += GAIN * x2; }
+      else { if (s.mode !== 'rate' && (s.mode === 'dir' ? a.kind === q.kind : ok1(a, q))) m += GAIN * x2; if (a.dir === q.dir) m += GAIN * x2; }
       if (a.r) m += (FAST[a.r - 1] || 0) * x2;
     }
     for (const [k, l] of Object.entries((p && p.lk) || {})) if ((s?.order || []).includes(k) && l && typeof l.v === 'number') m += l.v;
@@ -77,12 +78,17 @@
         await store.setPlayer(id, { lk: { [q.id]: luckDraw(id, p.lk[q.id], state, players) } }); return;
       } if (state.phase !== 'q' || !q || state.shown?.[q.id] || existing.a?.[q.id]) return;
       if (state.end?.[q.id] && Date.now() > state.end[q.id] + 1000) return;
-      const a = p?.a?.[q.id]; if (!a || !['up', 'down'].includes(a.dir)) return;
-      const dirMode = state.mode === 'dir';
-      if (!dirMode && (!['d', 's'].includes(a.kind) || !['r', 'l'].includes(a.move))) return;
+      const a = p?.a?.[q.id]; if (!a) return;
+      if (state.ko?.[q.id]) {   // 기초 앞 4문제: 수요·공급만
+        if (!['d', 's'].includes(a.kind)) return; const r = a.kind === q.kind ? (seen[q.id] = (seen[q.id] || 0) + 1) : 0;
+        await store.setPlayer(id, { a: { [q.id]: { kind: a.kind, t: Date.now(), ...(r && r <= FAST.length ? { r } : {}) } } }); return;
+      }
+      if (!['up', 'down'].includes(a.dir)) return;
+      const dirMode = state.mode === 'dir', rateMode = state.mode === 'rate';
+      if (!rateMode && (!['d', 's'].includes(a.kind) || (!dirMode && !['r', 'l'].includes(a.move)))) return;
       // 다 맞힌 학생은 맞힌 순서(r)를 기록 → 1·2·3등 보너스
-      const right = a.dir === q.dir && (dirMode || ok1(a, q)), r = right ? (seen[q.id] = (seen[q.id] || 0) + 1) : 0;
-      const keep = dirMode ? { dir: a.dir } : { kind: a.kind, move: a.move, dir: a.dir };
+      const right = a.dir === q.dir && (rateMode || (dirMode ? a.kind === q.kind : ok1(a, q))), r = right ? (seen[q.id] = (seen[q.id] || 0) + 1) : 0;
+      const keep = rateMode ? { dir: a.dir } : dirMode ? { kind: a.kind, dir: a.dir } : { kind: a.kind, move: a.move, dir: a.dir };
       await store.setPlayer(id, { a: { [q.id]: { ...keep, t: Date.now(), ...(r && r <= FAST.length ? { r } : {}) } } });
     }
   };
@@ -118,7 +124,7 @@
     const it = q(); if (teacher || !it || phase() !== 'q' || !shown()) { return; }
     if (splashed === undefined) { splashed = it.id; return; } if (splashed === it.id) return; splashed = it.id;
     const mine = my()?.a?.[it.id]; if (!mine) { window.Fun.splash(false, '답을 못 냈어', ['🎁 행운 상자는 받을 수 있어!']); return; }
-    const ok = !isWrong(mine, it), x = dbl(it) ? 2 : 1, gain = ((!dirOnly() && F.ok1(mine, it)) + (mine.dir === it.dir)) * F.GAIN * x + (F.FAST[(mine.r || 0) - 1] || 0) * x;
+    const ok = !isWrong(mine, it), x = dbl(it) ? 2 : 1, gain = (koQ(it) ? (mine.kind === it.kind) : (!rateOnly() && ok1Of(mine, it)) + (mine.dir === it.dir)) * F.GAIN * x + (F.FAST[(mine.r || 0) - 1] || 0) * x;
     let streak = 0; const done = used().filter(v => state.shown?.[v.id]); for (let i = done.length - 1; i >= 0 && !isWrong(my().a?.[done[i].id], done[i]); i--) streak++;
     const before = rankMap({ ...state, shown: { ...state.shown, [it.id]: false } })[myId()], now = rankMap()[myId()], up = before - now;
     window.Fun.splash(ok, gain ? '+' + X.man(gain) : '+0원', [ok && streak >= 2 ? '🔥 ' + streak + '연속 정답' : '', mine.r && ok ? '⚡ ' + mine.r + '등으로 맞힘' : '', '지금 ' + now + '위' + (up > 0 ? ' ▲' + up : ''), ok ? '' : '🎁 행운 상자가 기다려!']);
@@ -127,11 +133,14 @@
   const myId = () => store?.id || 'demo', my = () => players[myId()];
   const phase = () => state.phase || 'lobby', q = () => F.qOf(state), shown = () => !!(q() && state.shown?.[q().id]);
   const total = () => (state.order || []).length;
-  const dirOnly = () => state.mode === 'dir', dbl = it => !!(it && state.dbl?.[it.id]);
+  const dirOnly = () => state.mode === 'dir', rateOnly = () => state.mode === 'rate', dbl = it => !!(it && state.dbl?.[it.id]);
   const used = () => (state.order || []).map(F.byId).filter(Boolean);
   const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const fsBtn = () => !(document.fullscreenEnabled || document.webkitFullscreenEnabled) ? '' : '<button type="button" class="fxMini" data-fs>' + (fsOn() ? '전체화면 끄기' : '⛶ 전체화면') + '</button>';
-  const isWrong = (a, x) => !a || a.dir !== x.dir || (!dirOnly() && !F.ok1(a, x));
+  const ok1Of = (a, x) => !!a && (dirOnly() ? a.kind === x.kind : F.ok1(a, x));   // ① 맞혔나: 버튼 버전은 수요·공급, 곡선 버전은 곡선+방향
+  const isWrong = (a, x) => !a || (koQ(x) ? a.kind !== x.kind : a.dir !== x.dir || (!rateOnly() && !ok1Of(a, x)));
+  const koQ = it => !!(it && state.ko?.[it.id]);   // 기초 앞 4문제: 수요·공급만 묻는다
+  const parts = it => rateOnly() || koQ(it) ? 1 : 2;
   const leftMs = () => { const it = q(), e = it && state.end?.[it.id]; return e ? e - (store?.clock || Date.now)() : null; };
   const timeUp = () => { const l = leftMs(); return l != null && l <= 0; };
   const timer = () => { const l = leftMs(); if (l == null || shown()) return ''; return '<div class="fxTimer' + (l <= 10000 ? ' hurry' : '') + '"><span data-left>' + (l > 0 ? Math.ceil(l / 1000) : 0) + '</span>초</div>'; };
@@ -209,21 +218,24 @@
     if (phase() === 'lobby') return head + welcome('입장 완료!', '선생님이 시작하면 속보가 도착해.') + concept();
     if (phase() === 'final') {
       const r = rows(), rank = 1 + r.filter(x => x.m > m).length, mine = my().a || {};
-      const done = used().filter(x => state.shown?.[x.id]), right = done.reduce((n, x) => n + (dirOnly() ? 0 : F.ok1(mine[x.id], x)) + (mine[x.id]?.dir === x.dir), 0);
+      const done = used().filter(x => state.shown?.[x.id]), right = done.reduce((n, x) => n + (koQ(x) ? mine[x.id]?.kind === x.kind : (!rateOnly() && ok1Of(mine[x.id], x)) + (mine[x.id]?.dir === x.dir)), 0);
       const wrong = wrongList();
-      return head + '<section class="fxCard center statusCard">' + bill('dollar') + '<h2>' + rank + '위 · ' + X.man(m) + '</h2><p>맞힌 개수 <b>' + right + '</b> / ' + done.length * (dirOnly() ? 1 : 2) + '</p>' + (wrong.length ? '<button class="fxBtn" data-wrong>틀린 문제 ' + wrong.length + '개 저장하기</button><p class="dim">사진으로 저장돼. 오답 노트에 붙여 봐!</p>' : '<p class="fxGain">🎉 전부 맞혔어!</p>') + '</section>' + summary();
+      return head + '<section class="fxCard center statusCard">' + bill('dollar') + '<h2>' + rank + '위 · ' + X.man(m) + '</h2><p>맞힌 개수 <b>' + right + '</b> / ' + done.reduce((n, x) => n + parts(x), 0) + '</p>' + (wrong.length ? '<button class="fxBtn" data-wrong>틀린 문제 ' + wrong.length + '개 저장하기</button><p class="dim">사진으로 저장돼. 오답 노트에 붙여 봐!</p>' : '<p class="fxGain">🎉 전부 맞혔어!</p>') + '</section>' + summary();
     }
     const it = q(); if (!it) return head + '<section class="fxCard center"><p>잠깐만 기다려 줘…</p></section>';
     const mine = my().a?.[it.id];
     if (shown()) {
-      const ok1 = !dirOnly() && F.ok1(mine, it), ok2 = mine?.dir === it.dir, fast = (F.FAST[(mine?.r || 0) - 1] || 0) * (dbl(it) ? 2 : 1), gain = (ok1 + ok2) * F.GAIN * (dbl(it) ? 2 : 1) + fast;
-      return head + newsBox(it) + (mine ? '<section class="fxResult' + (dirOnly() ? ' one' : '') + '">' + (dirOnly() ? '' : '<div class="' + (ok1 ? 'ok' : 'no') + '"><small>① 움직인 곡선</small><b>' + (ok1 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + MOVE(mine) + '</span></div>') + '<div class="' + (ok2 ? 'ok' : 'no') + '"><small>' + (dirOnly() ? '환율은?' : '② 환율은?') + '</small><b>' + (ok2 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + DIR[mine.dir] + '</span></div></section><p class="fxGain">' + (gain ? '+' + X.man(gain) : '이번엔 0원') + (fast ? '<br><small>⚡ ' + mine.r + '등으로 맞혀서 보너스 +' + X.man(fast) + '</small>' : '') + '</p>' : '<section class="fxCard center"><p>이번 속보는 답을 안 냈어</p></section>') + luckBox(it) + answerBox(it);
+      const ok1 = !rateOnly() && ok1Of(mine, it), ko = koQ(it), ok2 = mine?.dir === it.dir, fast = (F.FAST[(mine?.r || 0) - 1] || 0) * (dbl(it) ? 2 : 1), gain = (ok1 + ok2) * F.GAIN * (dbl(it) ? 2 : 1) + fast;
+      return head + newsBox(it) + (mine ? '<section class="fxResult' + (rateOnly() || ko ? ' one' : '') + '">' + (rateOnly() ? '' : '<div class="' + (ok1 ? 'ok' : 'no') + '"><small>' + (dirOnly() ? '① 수요? 공급?' : '① 움직인 곡선') + '</small><b>' + (ok1 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + (dirOnly() ? KIND[mine.kind] + ' 요인' : MOVE(mine)) + '</span></div>') + (ko ? '' : '<div class="' + (ok2 ? 'ok' : 'no') + '"><small>' + (rateOnly() ? '환율은?' : '② 환율은?') + '</small><b>' + (ok2 ? '✓ 정답' : '× 오답') + '</b><span>내 답: ' + DIR[mine.dir] + '</span></div>') + '</section><p class="fxGain">' + (gain ? '+' + X.man(gain) : '이번엔 0원') + (fast ? '<br><small>⚡ ' + mine.r + '등으로 맞혀서 보너스 +' + X.man(fast) + '</small>' : '') + '</p>' : '<section class="fxCard center"><p>이번 속보는 답을 안 냈어</p></section>') + luckBox(it) + answerBox(it);
     }
     if (!mine && timeUp()) return head + newsBox(it) + '<section class="fxCard center"><h2>⏰ 시간 끝!</h2><p>이번 속보는 답을 못 냈어. 정답을 기다려 봐.</p></section>';
-    if (mine) return head + newsBox(it) + timer() + '<section class="fxCard center statusCard">' + bill('won') + '<h2>제출 완료!</h2><p>' + (dirOnly() ? DIR[mine.dir] : '① ' + MOVE(mine) + '<br>② ' + DIR[mine.dir]) + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
+    if (mine) return head + newsBox(it) + timer() + '<section class="fxCard center statusCard">' + bill('won') + '<h2>제출 완료!</h2><p>' + (koQ(it) ? KIND[mine.kind] + ' 요인' : rateOnly() ? DIR[mine.dir] : '① ' + (dirOnly() ? KIND[mine.kind] + ' 요인' : MOVE(mine)) + '<br>② ' + DIR[mine.dir]) + '</p><p class="dim">선생님이 정답을 공개할 때까지 기다려</p></section>';
     const d = draft[it.id] || {};
     const opt = (k, v, label, sub) => '<button type="button" aria-pressed="' + (d[k] === v) + '" class="fxOpt ' + v + (d[k] === v ? ' on' : '') + '" data-pick="' + k + ':' + v + '"><b>' + label + '</b><small>' + sub + '</small></button>';
-    if (dirOnly()) return head + newsBox(it) + timer() + '<div class="decision solo"><section class="fxQ"><h3>이 뉴스 뒤에 환율은?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 상승', '') + opt('dir', 'down', '▼ 하락', '') + '</div></section><button class="fxBtn" data-send ' + (d.dir && !busy ? '' : 'disabled') + '>제출하기</button></div>';
+    if (rateOnly()) return head + newsBox(it) + timer() + '<div class="decision solo"><section class="fxQ"><h3>이 뉴스 뒤에 환율은?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 상승', '') + opt('dir', 'down', '▼ 하락', '') + '</div></section><button class="fxBtn" data-send ' + (d.dir && !busy ? '' : 'disabled') + '>제출하기</button></div>';
+    if (dirOnly()) return head + newsBox(it) + timer() + '<div class="decision solo"><section class="fxQ"><h3>① 이 뉴스는?</h3><div class="fxOpts">' + opt('kind', 'd', '외화 수요 요인', '') + opt('kind', 's', '외화 공급 요인', '') + '</div></section>' +
+      (d.kind && !koQ(it) ? '<section class="fxQ step2"><h3>② 그럼 환율은?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 상승', '') + opt('dir', 'down', '▼ 하락', '') + '</div></section>' : '') +
+      '<button class="fxBtn" data-send ' + (d.kind && (d.dir || koQ(it)) && !busy ? '' : 'disabled') + '>제출하기</button></div>';
     return head + newsBox(it) + timer() + (showConcept ? concept(true) + '<button type="button" class="fxMini wide" data-concept>개념 카드 닫기</button>' : '<button type="button" class="fxMini wide" data-concept>수요·공급 뜻 보기</button>') +
       '<div class="workbench"><section class="fxQ"><h3>① 바뀌는 곡선을 왼쪽이나 오른쪽으로 끌어 봐</h3>' + dragGraph(d) + '</section>' +
       '<div class="decision"><section class="fxQ"><h3>② 환율은 어떻게 될까?</h3><div class="fxOpts">' + opt('dir', 'up', '▲ 상승', '') + opt('dir', 'down', '▼ 하락', '') + '</div></section>' +
@@ -251,7 +263,7 @@
       g.fillStyle = '#80450a'; g.font = font('800', 28); g.fillText('틀린 문제 ' + (i + 1), pad, y + 46);
       g.fillStyle = '#352b43'; g.font = font('800', 40); t.forEach((l, k) => g.fillText(l, pad, y + 100 + k * 52));
       const yy = y + 100 + t.length * 52;
-      g.font = font('700', 32); g.fillStyle = '#9a392e'; g.fillText('내 답: ' + (a ? (a.kind ? MOVE(a) + ' / ' : '') + DIR[a.dir] : '답을 안 냈어'), pad, yy + 10);
+      g.font = font('700', 32); g.fillStyle = '#9a392e'; g.fillText('내 답: ' + (a ? (a.move ? MOVE(a) + ' / ' : a.kind ? KIND[a.kind] + ' 요인' + (a.dir ? ' / ' : '') : '') + (DIR[a.dir] || '') : '답을 안 냈어'), pad, yy + 10);
       g.fillStyle = '#146451'; g.fillText('정답: ' + MOVE(x) + ' / ' + DIR[x.dir], pad, yy + 60);
       g.fillStyle = '#352b43'; g.font = font('600', 30); why.forEach((l, k) => g.fillText(l, pad + 20, yy + 110 + k * 42));
       y += h + 40;
@@ -294,26 +306,29 @@
   function teacherView() {
     const ph = phase(), all = Object.values(players);
     let main;
-    if (ph === 'lobby') main = '<section class="fxHero">' + welcome('달러를<br><em>살까, 팔까?</em>', '속보를 보고 달러 거래와 환율의 변화를 골라 봐.') + concept() + '<div class="joinPanel"><div class="fxQR" id="qrBig"></div><div><h2>QR로 수업 입장</h2><p>입장 ' + all.length + '명 · 속보 ' + F.PER * 4 + '개 · 한 문제 30초</p><div class="startRow"><button class="fxBtn go" data-act="start" ' + (all.length ? '' : 'disabled') + '>기본 시작<small>곡선 끌기 + 환율</small></button><button class="fxBtn go hard" data-act="startDir" ' + (all.length ? '' : 'disabled') + '>심화 시작<small>환율 상승·하락만</small></button></div></div></div></section>';
+    if (ph === 'lobby') main = '<section class="fxHero">' + welcome('달러를<br><em>살까, 팔까?</em>', '속보를 보고 달러 거래와 환율의 변화를 골라 봐.') + concept() + '<div class="joinPanel"><div class="fxQR" id="qrBig"></div><div><h2>QR로 수업 입장</h2><p>입장 ' + all.length + '명 · 속보 ' + F.PER * 4 + '개 · 한 문제 30초</p><div class="startRow three"><button class="fxBtn go" data-act="startDir" ' + (all.length ? '' : 'disabled') + '>기초<small>수요·공급 → 환율</small></button><button class="fxBtn go mid" data-act="start" ' + (all.length ? '' : 'disabled') + '>기본<small>곡선 끌기 + 환율</small></button><button class="fxBtn go hard" data-act="startRate" ' + (all.length ? '' : 'disabled') + '>심화<small>환율만</small></button></div></div></div></section>';
     else if (ph === 'q' && q()) {
       const it = q(), ans = all.map(p => p.a?.[it.id]).filter(Boolean), n = all.length;
       const spread = '<div class="row"><div>' + [['d', 'r', '수요 증가 →'], ['d', 'l', '수요 감소 ←'], ['s', 'r', '공급 증가 →'], ['s', 'l', '공급 감소 ←']].map(([k, m, t]) => bar(t, ans.filter(a => a.kind === k && a.move === m).length, n, k)).join('') + '</div><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>';
       // 정답 공개 전에는 누가 무엇을 골랐는지 TV에 보이지 않게: 제출 수와 제출한 친구만
       if (!shown()) main = newsBox(it, true) + timer() + '<section class="fxStats"><h3>제출 ' + ans.length + ' / ' + n + '명</h3><div class="fxDone">' + all.map(p => '<span class="' + (p.a?.[it.id] ? 'on' + (Date.now() - (p.a[it.id].t || 0) < 1500 ? ' funNew' : '') : '') + '">' + esc(p.name) + '</span>').join('') + '</div></section><div class="fxTools"><button class="fxBtn go" data-act="reveal">정답 공개</button><button class="fxMini" data-act="x2">' + (dbl(it) ? '🔥 2배 취소' : '🔥 이 문제 점수 2배') + '</button><button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button></div>';
       else {
-        const k1 = ans.filter(a => F.ok1(a, it)).length, k2 = ans.filter(a => a.dir === it.dir).length, lastQ = (state.q || 0) + 1 >= total();
+        const k1 = ans.filter(a => ok1Of(a, it)).length, k2 = ans.filter(a => a.dir === it.dir).length, lastQ = (state.q || 0) + 1 >= total();
         const good = all.filter(p => !isWrong(p.a?.[it.id], it));
-        const stats = '<section class="fxStats">' + (dirOnly() ? '<h3>맞힌 학생 ' + k2 + ' / ' + n + '명</h3><h3 class="sub">친구들이 고른 답</h3><div class="row"><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>' : '<div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread) + '<h3 class="sub">다 맞힌 친구 ' + good.length + '명</h3><div class="fxDone">' + (good.length ? good.map(p => '<span>' + esc(p.name) + '</span>').join('') : '<span>아직 없어</span>') + '</div>' + '</section>';
+        const stats = '<section class="fxStats">' + (koQ(it) ? '<h3>맞힌 학생 ' + k1 + ' / ' + n + '명</h3><div class="row"><div>' + bar('수요 요인', ans.filter(a => a.kind === 'd').length, n, 'up') + bar('공급 요인', ans.filter(a => a.kind === 's').length, n, 'down') + '</div></div>' : rateOnly() ? '<h3>맞힌 학생 ' + k2 + ' / ' + n + '명</h3><div class="row"><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>' : dirOnly() ? '<div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3>' + bar('수요 요인', ans.filter(a => a.kind === 'd').length, n, 'up') + bar('공급 요인', ans.filter(a => a.kind === 's').length, n, 'down') + '</div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>' : '<div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread) + '<h3 class="sub">다 맞힌 친구 ' + good.length + '명</h3><div class="fxDone">' + (good.length ? good.map(p => '<span>' + esc(p.name) + '</span>').join('') : '<span>아직 없어</span>') + '</div>' + '</section>';
         // 정답 화면은 스크롤 없이 한 화면에. 맞힌 학생 수는 버튼을 눌러야 창으로 뜬다
         if (statsQ !== it.id) { statsQ = it.id; showStats = false; }
         main = '<div class="revealView">' + newsBox(it) + (showRank ? '' : hotNews()) + answerBox(it) + '<div class="fxTools"><button class="fxBtn go" data-act="next">' + (lastQ ? '최종 결과' : '다음 속보 ▶') + '</button><span class="luckCount">🎁 ' + all.filter(p => p.lk?.[it.id] != null).length + ' / ' + all.length + '</span><button class="fxMini" data-act="stats">📊 맞힌 학생 보기</button>' + (lastQ ? '' : '<button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button>') + '</div></div>' +
           (showStats ? '<div class="fxPop" data-act="stats"><div class="fxPopBox">' + stats + '<button class="fxBtn" data-act="stats">닫기</button></div></div>' : '');
       }
-    } else main = '<h2 class="fxTitle">최종 순위</h2><div class="fxPodium">' + rows().slice(0, 3).map((x, i) => '<div class="p' + (i + 1) + '"><span>' + (i + 1) + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></div>').join('') + '</div><div class="fxTools">' + (dirOnly() ? '' : '<button class="fxBtn go" data-act="contDir">심화 이어서 하기 ▶<small>환율 상승·하락만 · 돈 그대로</small></button>') + '<button class="fxBtn" data-act="csv">기록 CSV</button><button class="fxBtn" data-act="reset">기록 지우고 새로 시작</button></div>' + summary();
-    return '<header class="fxTop"><h1>외환의 수요·공급 구별하기</h1><span class="dim">' + (connected ? '입장 연결됨' : '연결 확인 중') + '</span><button class="fxMini" data-act="rank">' + (showRank ? '순위 숨기기' : '순위 보이기') + '</button><button class="fxMini" data-act="bgm">' + (Bgm.on ? '음악 끄기' : '음악 켜기') + '</button>' + fsBtn() + (ph === 'q' ? '<span class="modeTag">' + (dirOnly() ? '심화 · 환율만' : '기본 · 곡선 + 환율') + '</span>' : '') + '<a class="fxLink" href="teacher.html">환율 인생게임으로 ▶</a></header><div class="fxGrid' + (showRank ? '' : ' wide') + '"><section class="fxMain">' + main + '</section>' + (showRank ? board() : '') + '</div>';
+    } else main = '<h2 class="fxTitle">최종 순위</h2><div class="fxPodium">' + rows().slice(0, 3).map((x, i) => '<div class="p' + (i + 1) + '"><span>' + (i + 1) + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></div>').join('') + '</div><div class="fxTools">' + (rateOnly() ? '' : '<button class="fxBtn go" data-act="contDir">' + (dirOnly() ? '기본으로 이어서 하기 ▶<small>곡선 끌기 + 환율 · 돈 그대로</small>' : '심화로 이어서 하기 ▶<small>환율만 · 돈 그대로</small>') + '</button>') + '<button class="fxBtn" data-act="csv">기록 CSV</button><button class="fxBtn" data-act="reset">기록 지우고 새로 시작</button></div>' + summary();
+    return '<header class="fxTop"><h1>외환의 수요·공급 구별하기</h1><span class="dim">' + (connected ? '입장 연결됨' : '연결 확인 중') + '</span><button class="fxMini" data-act="rank">' + (showRank ? '순위 숨기기' : '순위 보이기') + '</button><button class="fxMini" data-act="bgm">' + (Bgm.on ? '음악 끄기' : '음악 켜기') + '</button>' + fsBtn() + (ph === 'q' ? '<span class="modeTag">' + (rateOnly() ? '심화 · 환율만' : dirOnly() ? '기초 · 수요·공급 → 환율' : '기본 · 곡선 끌기 + 환율') + '</span>' : '') + '<a class="fxLink" href="teacher.html">환율 인생게임으로 ▶</a></header><div class="fxGrid' + (showRank ? '' : ' wide') + '"><section class="fxMain">' + main + '</section>' + (showRank ? board() : '') + '</div>';
   }
 
   // 섞기: 상승·하락이 3번 연속 나오지 않고, 같은 종류(예: 수요 증가)가 바로 이어지지 않게
+  // 기초: 유형별(수요↑·수요↓·공급↑·공급↓) 하나씩을 앞으로
+  function kindsFirst(order) { const head = [], seenT = {}; for (const id of order) { const x = F.byId(id), t = x.kind + x.move; if (!seenT[t]) { seenT[t] = 1; head.push(id); } } return head.concat(order.filter(id => !head.includes(id))); }
+  const koFirst = order => Object.fromEntries(order.slice(0, 4).map(id => [id, true]));
   function mixOrder() {
     let best = null;
     for (let t = 0; t < 2000; t++) {
@@ -393,8 +408,8 @@
     const lb = e.target.closest('[data-luck]');
     if (lb && guest && !busy && q() && shown() && my()?.lk?.[q().id] == null) { busy = true; try { X.Snd.flip(); await store.setPlayer(myId(), { lk: { [q().id]: Number(lb.dataset.luck) } }); } finally { busy = false; schedule(); } return; }
     if (e.target.closest('[data-send]') && guest && !busy && q() && !shown()) {
-      const it = q(), d = draft[it.id]; if (!d?.dir || (!dirOnly() && (!d?.kind || !d?.move)) || timeUp()) return; busy = true; schedule();
-      try { X.Snd.flip(); await store.setPlayer(myId(), { a: { [it.id]: dirOnly() ? { dir: d.dir } : { kind: d.kind, move: d.move, dir: d.dir } } }); } finally { busy = false; schedule(); } return;
+      const it = q(), d = draft[it.id]; if (koQ(it) ? !d?.kind : (!d?.dir || (!rateOnly() && (!d?.kind || (!dirOnly() && !d?.move))))) return; if (timeUp()) return; busy = true; schedule();
+      try { X.Snd.flip(); await store.setPlayer(myId(), { a: { [it.id]: koQ(it) ? { kind: d.kind } : rateOnly() ? { dir: d.dir } : dirOnly() ? { kind: d.kind, dir: d.dir } : { kind: d.kind, move: d.move, dir: d.dir } } }); } finally { busy = false; schedule(); } return;
     }
     const act = e.target.closest('[data-act]')?.dataset.act; if (!teacher || !act || busy) return;
     if (act === 'qr') { const d = document.createElement('dialog'); d.className = 'fxDialog'; d.append(qr(Math.min(440, innerHeight * .6))); const p = document.createElement('p'); p.textContent = '누르면 닫혀요'; d.append(p); document.body.append(d); d.showModal(); d.onclick = () => d.remove(); return; }
@@ -403,15 +418,16 @@
     if (act === 'rank') { showRank = !showRank; localStorage.setItem('fx.rank', showRank ? 'on' : 'off'); last = ''; schedule(); return; }
     busy = true;
     try {
-      if (act === 'start' || act === 'startDir') {
-        const order = mixOrder(), slots = order.slice(2).sort(() => Math.random() - .5).slice(0, 3), dblMap = Object.fromEntries(slots.map(id => [id, true]));
-        await store.putState({ phase: 'q', q: 0, order, shown: {}, mode: act === 'startDir' ? 'dir' : 'full', dbl: dblMap, end: { [order[0]]: Date.now() + F.LIMIT } }); X.Snd.alarm();
+      if (act === 'start' || act === 'startDir' || act === 'startRate') {
+        const order = act === 'startDir' ? kindsFirst(mixOrder()) : mixOrder(), slots = order.slice(2).sort(() => Math.random() - .5).slice(0, 3), dblMap = Object.fromEntries(slots.map(id => [id, true]));
+        await store.putState({ phase: 'q', q: 0, order, shown: {}, mode: act === 'startDir' ? 'dir' : act === 'startRate' ? 'rate' : 'full', ko: act === 'startDir' ? koFirst(order) : {}, dbl: dblMap, end: { [order[0]]: Date.now() + F.LIMIT } }); X.Snd.alarm();
       }
       if (act === 'stats') { showStats = !showStats; last = ''; return; }
-      if (act === 'contDir' && confirm('지금 돈 그대로 심화(환율만)를 이어서 할까요?')) {
+      if (act === 'contDir' && !rateOnly() && confirm('지금 돈 그대로 ' + (dirOnly() ? '기본(곡선 끌기)' : '심화(환율만)') + '으로 이어서 할까요?')) {
         for (const [id, p] of Object.entries(players)) await store.setPlayer(id, { base: F.money(p, state) });
-        const order = mixOrder().map(id => 'h' + id.slice(1)), slots = order.slice(2).sort(() => Math.random() - .5).slice(0, 3);
-        await store.putState({ phase: 'q', q: 0, order, shown: {}, mode: 'dir', dbl: Object.fromEntries(slots.map(id => [id, true])), end: { [order[0]]: Date.now() + F.LIMIT } }); X.Snd.alarm();
+        const L = 'hkmnpstuvwxyz', was = String((state.order || [])[0] || 'q')[0], pre = L[L.indexOf(was) + 1] || 'h', nextMode = dirOnly() ? 'full' : 'rate';
+        const order = mixOrder().map(id => pre + id.slice(1)), slots = order.slice(2).sort(() => Math.random() - .5).slice(0, 3);
+        await store.putState({ phase: 'q', q: 0, order, shown: {}, mode: nextMode, ko: {}, dbl: Object.fromEntries(slots.map(id => [id, true])), end: { [order[0]]: Date.now() + F.LIMIT } }); X.Snd.alarm();
       }
       if (act === 'x2' && q() && !shown()) { await store.setState({ dbl: { [q().id]: !dbl(q()) } }); X.Snd.ding(); }
       if (act === 'end' && confirm('여기서 끝내고 최종 순위를 보여 줄까요?')) { await store.setState({ phase: 'final' }); X.Snd.fanfare(); }

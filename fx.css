@@ -264,3 +264,8 @@ button.gift:hover{background:#ffe7f0}
 .luck.zero .luckWin{color:#8a7a8f}.luck.jump{background:#ffe08a}
 @keyframes luckBob{to{transform:translateY(-5px) rotate(3deg)}}
 .luckCount{font-weight:800;color:var(--muted);padding:0 6px}
+.decision.solo .fxQ+.fxQ{margin-top:12px}
+.startRow.three{grid-template-columns:1fr;gap:6px}
+.startRow.three .fxBtn{flex-direction:row;justify-content:space-between;gap:10px;padding:.35em .9em;font-size:1.15rem}
+.startRow.three .fxBtn small{margin:0;font-size:.62em;text-align:right}
+.startRow .fxBtn.mid{background:#ffd27a}
