@@ -13,12 +13,12 @@ window.EX = (function () {
   const PLANS = [['up','down','down'],['down','up','up'],['up','up','down'],['down','down','up']];
   const makePlan = () => PLANS[Math.floor(Math.random() * PLANS.length)];
   const directionFor = (round, plan) => (plan && plan[round - 1]) || (Math.random() < .5 ? 'up' : 'down');
-  const MULT = () => 1;              // 인생 점수는 이야기 돈 비율대로: 대박(돈 2배) +100만, 망함(반토막) −50만
+  const MULT = () => 1;              // 인생 점수는 이야기 돈 비율대로: 대박(돈 2배) +200만, 망함(반토막) −100만
 
   /* ───────── 내 돈 (단위: 만원) ─────────
      모두 1,000만원을 들고 시작. 대박이면 늘고 망하면 줄어든다. 최종 순위 = 가진 돈 */
   const START = 1000;
-  const PTS = { win: 100, same: 0, lose: -50, pred: 50, quiz: 100, hint: -30, sort: 10, clue: 50, adv: 50 };   // 학생끼리 돈 차이가 너무 벌어지지 않게 작게
+  const PTS = { win: 200, same: 0, lose: -100, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100, adv: 100 };   // 인생게임: 차이가 적당히 벌어지게(극단적이진 않게)
   const man = n => comma(n) + '만원';
   const plusMan = n => (n > 0 ? '+' : n < 0 ? '−' : '') + comma(Math.abs(n)) + '만원';
 
