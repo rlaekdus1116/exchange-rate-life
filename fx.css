@@ -1,6 +1,6 @@
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=7") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=7") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=7") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=8") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=8") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=8") format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root {
   color-scheme: light;
   --ink:#352b43; --muted:#594b61; --page:#efc4e0; --line:#514159; --paper:#fff9ed;
@@ -269,3 +269,9 @@ button.gift:hover{background:#ffe7f0}
 .startRow.three .fxBtn{flex-direction:row;justify-content:space-between;gap:10px;padding:.35em .9em;font-size:1.15rem}
 .startRow.three .fxBtn small{margin:0;font-size:.62em;text-align:right}
 .startRow .fxBtn.mid{background:#ffd27a}
+/* 머리줄 한 줄에 */
+.fxTop{flex-wrap:nowrap;white-space:nowrap}
+.fxTop h1{font-size:clamp(1rem,1.7vw,1.6rem);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fxTop .fxMini,.fxTop .fxLink,.fxTop .modeTag{font-size:clamp(.78rem,1vw,.98rem);padding:.3em .75em;flex:none}
+.fxTop .dim{font-size:clamp(.75rem,.95vw,.95rem);flex:none}
+[data-act=zero]{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2}[data-act=zero] small{font-size:.6em;opacity:.8}
