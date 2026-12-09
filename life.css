@@ -1,7 +1,7 @@
 /* 환율 인생게임 — 파스텔 테마 ('외환의 수요·공급 구별하기'와 같은 결) */
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=5") format("woff");font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=5") format("woff");font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=5") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=6") format("woff");font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=6") format("woff");font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=6") format("woff");font-weight:400;font-display:swap}
 :root{
   color-scheme:light;
   --ink:#352b43;--muted:#5d4f66;--page:#cfe3f3;--line:#514159;--paper:#fff9ed;--shadow:#5f6788;
@@ -439,3 +439,4 @@ body:has(.hostGrid) .barline{flex:none}
 .hostGrid .clueStage.shown .clueQ{display:none}
 .hostGrid .clueStage.shown .clueWhy{padding:6px 12px;font-size:1rem}
 .hostGrid .clueStage.shown .zoneTag{font-size:1rem}
+.stampWrap{display:grid;justify-items:start;gap:2px}.stampWrap small{color:var(--muted);font-weight:800;font-size:.85rem}

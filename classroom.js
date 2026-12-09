@@ -42,12 +42,14 @@ window.Classroom = (() => {
       return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(iv),additionalData:enc.encode(room+label)},key,bytes(msg))));
     }
     // Firebase 실시간 스트림(EventSource)으로 바뀌면 바로 깨운다. 스트림이 안 되는 기기는 짧은 주기로 확인한다.
-    let kick=null;const nap=ms=>new Promise(done=>{const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;done()}});
+    // 바쁜 동안(전송 중) 들어온 깨우기 신호도 놓치지 않는다: poked가 남아 있으면 쉬지 않고 바로 다시 돈다(예전엔 최대 3초 늦었다)
+    let kick=null,poked=false;const nap=ms=>new Promise(done=>{if(poked){poked=false;return done()}const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;poked=false;done()}});
+    const poke=()=>{poked=true;kick?.()};
     let live=false;
     function stream(path){
       if(!window.EventSource)return;
       try{const es=new EventSource(url+'/'+path+'.json');
-        const wake=()=>{live=true;kick?.()};
+        const wake=()=>{live=true;poke()};
         es.addEventListener('put',wake);es.addEventListener('patch',wake);
         es.onerror=()=>{live=false};
       }catch{}
@@ -60,7 +62,7 @@ window.Classroom = (() => {
       const store=local(prefix),peers=new Set(),ack=new Map(),epoch=random(8);
       let state={},players={},version=0,lastBeat=0,busyLoop=false;
       const sent=new Map();
-      store.onState(s=>{state=s;version++;kick?.()});store.onPlayers(a=>{players=a;version++;kick?.()});
+      store.onState(s=>{state=s;version++;poke()});store.onPlayers(a=>{players=a;version++;poke()});
       stream('in');
       function snapshot(id){
         const roster={};

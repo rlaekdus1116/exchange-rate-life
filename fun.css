@@ -31,3 +31,24 @@ body.funHurry::after{content:"";position:fixed;inset:0;z-index:70;pointer-events
 .funUp{color:#1d7a5a;font-size:.75em;font-weight:900;margin-left:4px;animation:funPop .5s}
 .funDown{color:#c0394f;font-size:.75em;font-weight:900;margin-left:4px}
 @media (prefers-reduced-motion:reduce){.funDrum b,.funSplash>i,.funConfetti{animation:none!important}}
+
+/* 결과 팝업 변주 */
+.funSplash.bg1.ok{background:#c9e7ffdd}.funSplash.bg2.ok{background:#fff0b3dd}.funSplash.bg3.ok{background:#e6d6ffdd}
+.funSplash.m-spin .funCard{animation:funSpin .6s cubic-bezier(.2,.9,.3,1.3)}
+.funSplash.m-drop .funCard{animation:funDrop .6s cubic-bezier(.3,1.6,.5,1)}
+.funSplash.m-zoom .funCard{animation:funZoom .5s cubic-bezier(.2,.9,.3,1.4)}
+.funSplash.m-wobble .funCard{animation:funPop .3s ease-out,funWob .7s .3s ease-in-out}
+.funSplash.m-sink .funCard{animation:funSink .7s ease-out}
+@keyframes funSpin{from{transform:rotate(-540deg) scale(.2);opacity:0}}
+@keyframes funDrop{from{transform:translateY(-110vh)}}
+@keyframes funZoom{from{transform:scale(3);opacity:0}}
+@keyframes funWob{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+@keyframes funSink{from{transform:translateY(-40px) scale(1.1);opacity:0}60%{transform:translateY(10px)}}
+/* 행운 상자 */
+.funLuck{position:fixed;inset:0;z-index:86;display:grid;place-items:center;background:#2d2440cc}
+.funLuck .gift{grid-area:1/1;font-size:clamp(6rem,30vw,11rem);animation:funGift .8s ease-in-out forwards}
+.funLuck .prize{grid-area:1/1;display:grid;justify-items:center;gap:6px;padding:22px 30px;background:#fff9ed;border:3px solid #514159;border-radius:26px;box-shadow:6px 8px 0 #514159;opacity:0;animation:funPop .5s .8s cubic-bezier(.2,.9,.3,1.6) forwards}
+.funLuck .prize b{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(2.4rem,10vw,4rem);line-height:1}
+.funLuck .prize strong{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(2rem,9vw,3.4rem);color:#553883;white-space:nowrap}
+.funLuck.jump .prize{background:#fff0b3}.funLuck.zero .prize strong{color:#8a7a8f}
+@keyframes funGift{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg) scale(1.05)}20%{transform:rotate(12deg)}30%{transform:rotate(-14deg) scale(1.1)}40%{transform:rotate(14deg)}50%{transform:rotate(-16deg) scale(1.15)}60%{transform:rotate(16deg)}80%{transform:scale(1.5);opacity:1}99%{transform:scale(2.2);opacity:0}100%{opacity:0}}

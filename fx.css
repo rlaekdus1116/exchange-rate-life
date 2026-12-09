@@ -1,6 +1,6 @@
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=5") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=5") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=5") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=6") format("woff");font-style:normal;font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=6") format("woff");font-style:normal;font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=6") format("woff");font-style:normal;font-weight:400;font-display:swap}
 :root {
   color-scheme: light;
   --ink:#352b43; --muted:#594b61; --page:#efc4e0; --line:#514159; --paper:#fff9ed;
@@ -251,3 +251,16 @@ html.noScroll{overflow:hidden;height:100vh}html.noScroll body{overflow:hidden;he
 #app.teacher .revealView>.fxAnswer>div{align-self:center}
 #app.teacher .revealView .fxGraph{height:100%;min-height:0;display:flex;flex-direction:column;box-sizing:border-box}
 #app.teacher .revealView .fxGraph svg{flex:1 1 0;min-height:0;max-height:none;height:100%;width:100%}
+
+/* 행운 상자 (학생) */
+.luck{margin:14px 0;padding:14px;border:2px solid var(--line);border-radius:20px;background:#fff1cd;text-align:center;display:grid;gap:8px}
+.luck h3{font-size:1.4rem}
+.luckRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.luck .gift{font-size:clamp(2.6rem,10vw,4rem);padding:8px 0;border:2px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--line);animation:luckBob 1.2s ease-in-out infinite alternate}
+.luck .gift:nth-child(2){animation-delay:-.4s}.luck .gift:nth-child(3){animation-delay:-.8s}
+button.gift:hover{background:#ffe7f0}
+.luck.open .gift{animation:none;opacity:.45;box-shadow:none}.luck.open .gift.mine{opacity:1;background:#fff;outline:3px solid var(--action)}
+.luckWin{font-family:"Jua",sans-serif;font-size:1.6rem;color:var(--action)}
+.luck.zero .luckWin{color:#8a7a8f}.luck.jump{background:#ffe08a}
+@keyframes luckBob{to{transform:translateY(-5px) rotate(3deg)}}
+.luckCount{font-weight:800;color:var(--muted);padding:0 6px}

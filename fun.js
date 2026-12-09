@@ -23,12 +23,24 @@ window.Fun = (() => {
     }
     document.body.append(box); setTimeout(() => box.remove(), 4600);
   }
-  // 학생 화면: 맞았는지 크게. extra = ['🔥 3연속', '지금 2위 ▲1'] 같은 짧은 줄
+  // 학생 화면: 맞았는지 크게. 매번 문구·움직임·쏟아지는 것이 바뀐다
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const OK = ['정답!', '천재인데?', '완벽해!', '환율 고수!', '바로 그거야!', '찍은 거 아니지?', '대박!'];
+  const NO = ['아깝다!', '괜찮아!', '다음엔 맞혀!', '앗, 반대야!', '거의 다 왔어!'];
+  const RAIN = { money: ['💰', '🪙', '💵'], star: ['⭐', '✨', '🌟'], party: ['🎉', '🎊', '🥳'], fire: ['🔥', '💥', '⚡'], heart: ['💜', '💗', '💙'] };
   function splash(ok, big, extra = []) {
-    const coins = ok ? Array.from({ length: 14 }, (_, i) => '<i style="left:' + (5 + i * 6.7) + '%;animation-delay:' + (i % 5) * .09 + 's">' + (i % 3 ? '💰' : '🪙') + '</i>').join('') : '';
-    layer('funSplash ' + (ok ? 'ok' : 'no'), '<div class="funCard"><b>' + (ok ? '정답!' : '아깝다!') + '</b><strong>' + big + '</strong>' + extra.filter(Boolean).map(t => '<em>' + t + '</em>').join('') + '</div>' + coins, 2600);
-    if (ok) confetti(40);
+    const motion = pick(ok ? ['pop', 'spin', 'drop', 'zoom'] : ['shake', 'wobble', 'sink']);
+    const set = ok ? RAIN[pick(Object.keys(RAIN))] : [];
+    const drops = set.map ? Array.from({ length: ok ? 16 : 0 }, (_, i) => '<i style="left:' + (3 + i * 6) + '%;animation-delay:' + (i % 6) * .08 + 's">' + set[i % set.length] + '</i>').join('') : '';
+    layer('funSplash ' + (ok ? 'ok' : 'no') + ' m-' + motion + ' bg' + Math.floor(Math.random() * 4), '<div class="funCard"><b>' + pick(ok ? OK : NO) + '</b><strong>' + big + '</strong>' + extra.filter(Boolean).map(t => '<em>' + t + '</em>').join('')  + '</div>' + drops, 2400);
     navigator.vibrate?.(ok ? [40, 40, 80] : [160]);
   }
-  return { drumroll, confetti, splash };
+  // 행운 상자 열기: 흔들흔들 → 펑
+  function luck(kind, text) {
+    const S2 = S(); [0, 150, 300, 450].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => (kind === 'zero' ? S2?.lose : S2?.win)?.(), 800);
+    layer('funLuck ' + kind, '<div class="gift">🎁</div><div class="prize"><b>' + (kind === 'jump' ? '🎰 인생역전!' : kind === 'zero' ? '💨' : '💰') + '</b><strong>' + text + '</strong></div>', 2600);
+    if (kind !== 'zero') setTimeout(() => confetti(kind === 'jump' ? 60 : 24), 800);
+    navigator.vibrate?.([30, 30, 30, 30, 120]);
+  }
+  return { drumroll, confetti, splash, luck };
 })();
