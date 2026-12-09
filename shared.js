@@ -4,7 +4,7 @@ window.EX = (function () {
   /* ───────── 환율 ───────── */
   const BASE = 1000;                 // 시작 환율: 1달러 = 1,000원
   const RATE = { up: 2000, down: 500 };
-  const ROUNDS = 3;                  // 3회차는 '운명의 속보' (점수 2배)
+  const ROUNDS = 3;
   const BONUS_ROUND = ROUNDS + 1;
   const LAST_ROUND = ROUNDS;         // 3회차까지. 그 뒤는 '추리판'(망한 사람 보고 대박 맞히기)
   // 모든 회차 무작위. (예전: 1회차 무조건 상승·2회차 무조건 하락 → 먼저 한 반이 소문내면 다음 반은 정답을 알고 고름)
@@ -13,12 +13,12 @@ window.EX = (function () {
   const PLANS = [['up','down','down'],['down','up','up'],['up','up','down'],['down','down','up']];
   const makePlan = () => PLANS[Math.floor(Math.random() * PLANS.length)];
   const directionFor = (round, plan) => (plan && plan[round - 1]) || (Math.random() < .5 ? 'up' : 'down');
-  const MULT = r => (r === ROUNDS ? 2 : 1);
+  const MULT = () => 1;              // 인생 점수는 이야기 돈 비율대로: 대박(돈 2배) +200만, 망함(반토막) −100만
 
   /* ───────── 내 돈 (단위: 만원) ─────────
      모두 1,000만원을 들고 시작. 대박이면 늘고 망하면 줄어든다. 최종 순위 = 가진 돈 */
   const START = 1000;
-  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100, adv: 100 };
+  const PTS = { win: 200, same: 0, lose: -100, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100, adv: 100 };
   const man = n => comma(n) + '만원';
   const plusMan = n => (n > 0 ? '+' : n < 0 ? '−' : '') + comma(Math.abs(n)) + '만원';
 

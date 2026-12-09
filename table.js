@@ -7,7 +7,7 @@
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
   const standings=()=>Object.entries(players).map(([id,p])=>({id,p,score:p.score??X.balance(id,p,state)})).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
   const classes=()=>{try{return JSON.parse(localStorage.getItem('exlife.classes')||'null')||{default:'기본 반'}}catch{return {default:'기본 반'}}};
-  const fate=r=>r===X.ROUNDS?'<em class="fateBadge">운명의 속보 · 돈 ×2</em>':'';
+  const fate=r=>r===X.ROUNDS?'<em class="fateBadge">마지막 속보!</em>':'';
   const newsOf=n=>(X.NEWS[n?.dir]||[])[n?.idx]||{t:'달러 값이 움직였다!',why:''};
   const classId=new URLSearchParams(location.search).get('class')||'default';
   const className=()=>classes()[classId]||'기본 반';
@@ -214,7 +214,7 @@
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
     const bar=(label,value)=>'<div class="fxBar"><small>'+label+'</small><b>'+esc(c.fmt(value))+'</b><i aria-hidden="true" style="width:'+100*value/Math.max(before,after)+'%"></i></div>';
-    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div>'+(host?moneyKey(n,round()===1?null:c):(round()===1||mine)&&my()?advResult(my(),round(),n)+moneyResult(my(),round(),n):'')+'<footer class="fxFoot"><div class="stampWrap"><small>이 인생을 고른 학생</small><b class="fxStamp">'+X.plusMan(score)+'</b><small>'+(good?'대박 +300만':'망함 −150만')+(round()===X.ROUNDS?' · 3회차는 2배':'')+'</small></div>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
+    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div>'+(host?moneyKey(n,round()===1?null:c):(round()===1||mine)&&my()?advResult(my(),round(),n)+moneyResult(my(),round(),n):'')+'<footer class="fxFoot"><div class="stampWrap"><small>이 인생을 고른 학생</small><b class="fxStamp">'+X.plusMan(score)+'</b><small>'+(good?'이야기 속 돈이 2배 → +200만':'이야기 속 돈이 반토막 → −100만')+'</small></div>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
