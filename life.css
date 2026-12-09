@@ -1,7 +1,7 @@
 /* 환율 인생게임 — 파스텔 테마 ('외환의 수요·공급 구별하기'와 같은 결) */
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=6") format("woff");font-weight:400 549;font-display:swap}
-@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=6") format("woff");font-weight:550 950;font-display:swap}
-@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=6") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Regular.woff?v=7") format("woff");font-weight:400 549;font-display:swap}
+@font-face{font-family:"FX Sans";src:url("fonts/fx-Bold.woff?v=7") format("woff");font-weight:550 950;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/fx-jua.woff?v=7") format("woff");font-weight:400;font-display:swap}
 :root{
   color-scheme:light;
   --ink:#352b43;--muted:#5d4f66;--page:#cfe3f3;--line:#514159;--paper:#fff9ed;--shadow:#5f6788;
@@ -447,3 +447,5 @@ body:has(.hostGrid) .barline{flex:none}
 .advBtns button b{font-family:var(--display);font-weight:400;font-size:1.5rem}
 .advBtns .good:hover{background:var(--good)}.advBtns .bad:hover{background:var(--bad)}
 .advQ .dim{color:var(--muted)}
+.sortDir{display:inline-block;font-family:var(--display);font-weight:400;font-size:1.5rem;padding:0 .5em;border-radius:12px;border:2px solid var(--line);background:#fff}
+.sortDir.up{color:var(--red)}.sortDir.down{color:#2e5fb3}

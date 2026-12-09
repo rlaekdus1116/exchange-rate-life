@@ -119,6 +119,7 @@
     const item=newsOf(n);
     return fate(round())+'<section class="news '+n.dir+'"><span class="tag">속보</span><h2>'+esc(item.t)+'</h2><p class="why">'+esc(item.why)+'</p>'+rateBoard(X.RATE[n.dir],n.dir)+'</section>';
   }
+  const sortDir=n=>'<b class="sortDir '+n.dir+'">'+(n.dir==='up'?'환율 상승 ▲':'환율 하락 ▼')+'</b>';
   const newsBar=n=>'<div class="newsBar '+n.dir+'"><span class="tag">속보</span><b>'+esc(newsOf(n).t)+'</b><em>'+rateText(n)+'</em></div>';
   function rateBoard(rate, direction){
     const motion=direction==='up'?'▲ 상승':direction==='down'?'▼ 하락':'기준 환율';
@@ -144,21 +145,8 @@
   }
   const moneyTask=(c,r)=>X.moneyTask(c,r);
   // 계산 문제 채점 결과 (선생님이 결과를 공개한 뒤에만 보임)
-  function moneyResult(p,r,n){
-    const task=moneyTask(choice(p,r),r);if(!task||!n?.moneyShown)return '';
-    const ans=X.moneyAnswer(task,n.dir,r),mine=p.r?.[r]?.money;
-    if(mine==null)return '<section class="moneyResult none"><b>계산 문제</b><p>제출 안 함 · 정답 <strong>'+X.comma(ans)+' '+task.unit+'</strong></p></section>';
-    const ok=p.r[r].mok;
-    return '<section class="moneyResult '+(ok?'ok':'no')+'"><b>계산 문제 '+(ok?'정답! '+X.plusMan(X.PTS.quiz):'아쉽!')+'</b><p>내 답 <strong>'+X.comma(mine)+' '+task.unit+'</strong>'+(ok?'':' · 정답 <strong>'+X.comma(ans)+' '+task.unit+'</strong>')+'</p></section>';
-  }
-  // 교사 화면: 계산 문제 정답과 맞힌 학생 수
-  function moneyKey(n,c){
-    const r=round();if(r>X.ROUNDS||!n?.moneyShown)return '';
-    const task=moneyTask(c,r);if(!task)return '';
-    const ps=Object.values(players).filter(p=>(r===1||choice(p)?.id===c?.id)&&p.r?.[r]?.money!=null),ok=ps.filter(p=>p.r[r].mok).length;
-    return '<div class="moneyKey"><span>계산 문제 정답</span><strong>'+X.comma(X.moneyAnswer(task,n.dir,r))+' '+task.unit+'</strong><em>맞힌 학생 '+ok+' / '+ps.length+'명</em></div>';
-  }
-  // 속보 뒤 먼저: 내 인생은 유리해졌을까, 불리해졌을까?
+  function moneyResult(p,r,n){ return ''; }   // 계산 문제는 뺐다
+  function moneyKey(n,c){ return ''; }   // 계산 문제는 뺐다
   function advInput(c,n){
     return newsBar(n)+'<section class="advQ"><small>'+(round()===1?'1,000달러를 가진 나':title(c))+'</small><h2>이 속보로 내 인생은?</h2><div class="advBtns"><button type="button" class="good" data-adv="good">😊<b>유리해졌다</b></button><button type="button" class="bad" data-adv="bad">😢<b>불리해졌다</b></button></div><p class="dim">맞히면 '+X.plusMan(X.PTS.adv)+' · 내 인생이 발표될 때 공개!</p></section>';
   }
@@ -172,23 +160,7 @@
     const task=moneyTask(c,round());
     if(!task)return waiting('선생님 발표를 기다려 줘.');
     if(my().r?.[round()]?.ad==null)return advInput(c,n);
-    if(my().r?.[round()]?.money!=null)return waiting('제출 완료');
-    const toWon=task.unit==='만 원';
-    return newsBar(n)+'<section class="moneyQuestion"><small>'+(round()===1?'함께 환전하기':title(task.role))+'</small><h2>'+task.prompt+'</h2><p>지금 1달러 = '+X.comma(X.RATE[n.dir])+'원</p><p class="calcTip">'+(toWon?'달러 → 원: <b>달러 × '+X.comma(X.RATE[n.dir])+'</b>':'원 → 달러: <b>원 ÷ '+X.comma(X.RATE[n.dir])+'</b>')+'</p>'+calcPad(toWon)+'<form id="moneyForm"><label><input name="estimate" type="text" inputmode="numeric" pattern="[0-9,]+" maxlength="14" autocomplete="off" required aria-label="예상 금액"><b>'+task.unit+'</b></label><button class="control">제출</button></form></section>';
-  }
-  function moneyTotal(n){
-    const r=round();if(r>X.ROUNDS||!n?.moneyShown)return '';
-    const ps=Object.values(players).filter(p=>p.r?.[r]?.money!=null);
-    return '<div class="moneyKey total"><span>계산 문제</span><em>맞힌 학생 '+ps.filter(p=>p.r[r].mok).length+' / '+ps.length+'명 · 맞힌 친구 '+X.plusMan(X.PTS.quiz)+'</em>'+(r===1?'':'<small>인생마다 정답은 그 인생 카드를 열면 나와</small>')+'</div>';
-  }
-  // 계산기: 학생 화면 계산 문제용
-  let calc={open:false,expr:''};
-  const calcValue=()=>{const e=calc.expr.replace(/×/g,'*').replace(/÷/g,'/');if(!/^[\d.+\-*/]+$/.test(e)||/[+\-*/.]$/.test(e))return null;try{const v=Function('return ('+e+')')();return Number.isFinite(v)?Math.round(v*100)/100:null}catch{return null}};
-  function calcPad(toWon){
-    if(!calc.open)return '<button type="button" class="calcOpen" data-calc="open">🧮 계산기 쓰기</button>';
-    const v=calcValue(),keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','00','=','+'];
-    const shown=calc.expr||'0';
-    return '<div class="calc"><div class="calcScreen"><span>'+esc(shown.replace(/-/g,'−'))+'</span>'+(v!=null&&/[×÷+\-]/.test(calc.expr)?'<b>= '+X.comma(v)+'</b>':'')+'</div>'+(toWon&&v!=null&&v>=10000?'<p class="calcConv">'+X.comma(v)+'원 = <b>'+X.comma(v/10000)+'만 원</b></p>':'')+'<div class="calcKeys">'+keys.map(k=>'<button type="button" data-calc="'+k+'"'+(/[÷×−+=]/.test(k)?' class="op"':'')+'>'+k+'</button>').join('')+'</div><div class="calcRow"><button type="button" data-calc="C">지우기</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="put" class="put">답 칸에 넣기</button><button type="button" data-calc="close">닫기</button></div></div>';
+    return waiting('골랐어! 내 인생 발표를 기다려 줘.');
   }
   function calcKey(k){
     if(k==='open'){calc.open=true;return}
@@ -204,7 +176,7 @@
   function moneyCount(){
     if(round()>X.ROUNDS)return '';
     const eligible=Object.values(players).filter(p=>moneyTask(choice(p),round()));
-    return '<div class="moneyCount">'+(round()===1?'함께 환전하기 · 1,000달러':'내 역할 환전하기')+'<b>제출 '+eligible.filter(p=>p.r?.[round()]?.money!=null).length+' / '+eligible.length+'명</b></div>';
+    return '<div class="moneyCount">'+(round()===1?'1,000달러를 가진 나':'내 인생')+' · 유리했을까 불리했을까?<b>제출 '+eligible.filter(p=>p.r?.[round()]?.ad!=null).length+' / '+eligible.length+'명</b></div>';
   }
   function lifePop(c,n,mine,host){
     const story=X.storyOf(c,round()),rate=X.RATE[n.dir],before=story.value(X.BASE),after=story.value(rate);
@@ -214,7 +186,7 @@
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
     const bar=(label,value)=>'<div class="fxBar"><small>'+label+'</small><b>'+esc(c.fmt(value))+'</b><i aria-hidden="true" style="width:'+100*value/Math.max(before,after)+'%"></i></div>';
-    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div>'+(host?moneyKey(n,round()===1?null:c):(round()===1||mine)&&my()?advResult(my(),round(),n)+moneyResult(my(),round(),n):'')+'<footer class="fxFoot"><div class="stampWrap"><small>이 인생을 고른 학생</small><b class="fxStamp">'+X.plusMan(score)+'</b><small>'+(good?'이야기 속 돈이 2배 → +200만':'이야기 속 돈이 반토막 → −100만')+'</small></div>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
+    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div>'+(host?moneyKey(n,round()===1?null:c):(round()===1||mine)&&my()?advResult(my(),round(),n)+moneyResult(my(),round(),n):'')+'<footer class="fxFoot"><div class="stampWrap"><small>이 인생을 고른 학생</small><b class="fxStamp">'+X.plusMan(score)+'</b><small>'+(good?'이야기 속 돈이 2배 → '+X.plusMan(X.PTS.win):'이야기 속 돈이 반토막 → '+X.plusMan(X.PTS.lose))+'</small></div>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
@@ -231,21 +203,22 @@
     const votes=c=>'<small class="vote">대박 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='good').length+' · 망함 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='bad').length+'</small>';
     if(shown){
       const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>chip(c,'',' title=""').replace('</b></div>','</b><small class="vote">맞힌 친구 '+right(c)+' / '+all.length+'</small></div>')).join('');
-      return '<section class="sortStage"><h2>짝짓기 정답</h2><p>'+rateText(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>';
+      return '<section class="sortStage"><h2>짝짓기 정답</h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>';
     }
-    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><p>'+rateText(n)+'</p><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
+    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
   }
   function studentSort(n){
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
     if(sortRound!==round()){sortRound=round();sortDraft={};sortSel=0}
     if(shown&&mine){const right=X.CHARS.filter(c=>mine[c.id]===X.sortAnswer(c,n)).length;
       const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{const ok=mine[c.id]===k;return chip(c,ok?' ok':' no').replace('</b></div>','</b><small class="vote">'+(ok?'맞힘':'내 답: '+(LABEL[mine[c.id]]||'없음'))+'</small></div>')}).join('');
-      return '<section class="sortStage mine"><h2>'+right+' / 8 맞힘 <small>'+X.plusMan(right*X.PTS.sort)+'</small></h2><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
-    if(shown)return '<section class="panel mirror"><h2>정답이 공개됐어! 앞 화면을 봐 줘.</h2></section>';
+      return '<section class="sortStage mine"><h2>짝짓기 결과 · '+right+' / 8 맞힘 <small>'+X.plusMan(right*X.PTS.sort)+'</small></h2><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
+    if(shown){const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>chip(c,'')).join('');
+      return '<section class="sortStage mine"><h2>짝짓기 정답 <small>제출 안 함</small></h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
     if(mine)return '<section class="panel mirror"><h2>제출 완료!</h2><p>선생님이 정답을 공개할 때까지 기다려.</p></section>';
     const left=cards().filter(c=>!sortDraft[c.id]);
     const inBox=k=>X.CHARS.filter(c=>sortDraft[c.id]===k).map(c=>chip(c,sortSel===c.id?' sel':'')).join('');
-    return '<section class="sortStage mine"><h2>짝짓기</h2><p>'+rateText(n)+'<br>카드를 <b>대박</b>·<b>망함</b> 상자로 끌어다 놓아. (카드를 누르고 상자를 눌러도 돼) 맞힐 때마다 '+X.plusMan(X.PTS.sort)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div>'+(left.length?'<div class="sortPool" data-sortbox="pool">'+left.map(c=>chip(c,sortSel===c.id?' sel':'')).join('')+'</div>':'')+'<button class="btn" data-sortsend '+(left.length?'disabled':'')+'>'+(left.length?left.length+'장 더 넣어 줘':'제출하기')+'</button></section>';
+    return '<section class="sortStage mine"><h2>짝짓기</h2><p>'+sortDir(n)+'<br>카드를 <b>대박</b>·<b>망함</b> 상자로 끌어다 놓아. (카드를 누르고 상자를 눌러도 돼) 맞힐 때마다 '+X.plusMan(X.PTS.sort)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div>'+(left.length?'<div class="sortPool" data-sortbox="pool">'+left.map(c=>chip(c,sortSel===c.id?' sel':'')).join('')+'</div>':'')+'<button class="btn" data-sortsend '+(left.length?'disabled':'')+'>'+(left.length?left.length+'장 더 넣어 줘':'제출하기')+'</button></section>';
   }
   function spotlight(n){
     if(n.sort)return newsBar(n)+sortBoard(n)+'<div class="toolbar">'+endRoundControls()+'</div>';
@@ -256,7 +229,7 @@
     const c=X.cById(state.focus||0);
     if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+moneyCount()+'<div class="toolbar">'+button('lives',round()===1?'1,000달러 결과 공개':'인생 살펴보기')+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
-    return newsBar(n)+moneyTotal(n)+picker+next+(c?lifePop(c,n,false,true):'');
+    return newsBar(n)+picker+next+(c?lifePop(c,n,false,true):'');
   }
   function student(){
     if(!guest)return '<section class="portal gardenPreview"><div><h1>환율 인생게임</h1><p>선생님 화면의 QR을 찍고 수업에 들어와.</p></div>'+lobbyBoard()+'</section><section class="gardenGallery" aria-label="인생 카드 미리보기">'+deck(false)+'</section>';

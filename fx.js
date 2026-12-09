@@ -3,7 +3,7 @@
    원래 게임(index.html·teacher.html)과 방·기록을 따로 쓴다. */
 (function () {
   'use strict';
-  const START = 1000, GAIN = 100; // 만원
+  const START = 1000, GAIN = 50;   // 돈 차이가 너무 벌어지지 않게 // 만원
   // 사례 20개(수요 증가·수요 감소·공급 증가·공급 감소 각 5개). 한 판에 유형별 3개씩 12개를 뽑는다 → 반마다 다르게
   // kind: d=외화 수요, s=외화 공급 / move: r=늘어남(곡선 오른쪽), l=줄어듦(곡선 왼쪽) / dir: 환율 up·down
   const RAW = [
@@ -52,9 +52,9 @@
   const LIMIT = 30000; // 한 문제 30초
   // 행운 상자 상품표 — 순위가 낮을수록(아래쪽) 큰 상품 확률이 올라간다
   const LUCK = {
-    top: [['zero', 0, 25], ['cash', 30, 35], ['cash', 50, 25], ['cash', 100, 12], ['cash', 200, 3]],
-    mid: [['cash', 30, 28], ['cash', 50, 30], ['cash', 100, 25], ['cash', 200, 12], ['jump', 0, 5]],
-    low: [['cash', 50, 22], ['cash', 100, 33], ['cash', 200, 27], ['jump', 0, 18]]
+    top: [['zero', 0, 30], ['cash', 10, 40], ['cash', 20, 22], ['cash', 50, 8]],
+    mid: [['cash', 20, 30], ['cash', 30, 30], ['cash', 50, 28], ['cash', 100, 8], ['jump', 0, 4]],
+    low: [['cash', 30, 20], ['cash', 50, 30], ['cash', 100, 30], ['jump', 0, 20]]
   };
   function luckDraw(id, b, state, players) {
     const all = Object.entries(players || {}).map(([pid, pp]) => ({ pid, m: money(pp, state) })).sort((x, y) => y.m - x.m);
@@ -62,10 +62,10 @@
     const t = LUCK[pos < .34 ? 'top' : pos > .66 ? 'low' : 'mid'], sum = t.reduce((n, r) => n + r[2], 0);
     let x = Math.random() * sum, pick = t[0]; for (const r of t) { if ((x -= r[2]) < 0) { pick = r; break; } }
     let [k, v] = pick;
-    if (k === 'jump') { const gap = (all[0]?.m || 0) - (all[i]?.m || 0); v = Math.max(150, Math.round(gap / 2 / 10) * 10); }   // 인생역전: 1등과 차이의 절반
+    if (k === 'jump') { const gap = (all[0]?.m || 0) - (all[i]?.m || 0); v = Math.max(100, Math.round(gap / 2 / 10) * 10); }   // 인생역전: 1등과 차이의 절반
     return { b, k, v };
   }
-  const FAST = [50, 30, 20], seen = {};
+  const FAST = [30, 20, 10], seen = {};
   window.FX = { FAST, QS, qOf, money, ok1, START, GAIN, LIMIT, PER, byId };
   // 교사 컴퓨터가 학생 답을 받을 때의 규칙: 문제가 열려 있고, 아직 안 냈고, 값이 올바를 때만
   window.CLASS = {
