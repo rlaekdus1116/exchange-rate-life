@@ -96,6 +96,8 @@ window.Classroom = (() => {
           }
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
             await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});
+          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.ad==null&&['good','bad'].includes(p?.r?.[r]?.ad))
+            await store.setPlayer(id,{r:{[r]:{ad:p.r[r].ad}}});
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.money==null&&Number.isSafeInteger(p?.r?.[r]?.money)&&p.r[r].money>=0)
             {const task=EX.moneyTask(EX.cById(existing.r?.[r]?.c),r),dir=state.hist?.[r]?.dir;
              await store.setPlayer(id,{r:{[r]:{money:p.r[r].money,mok:!!task&&!!dir&&p.r[r].money===EX.moneyAnswer(task,dir,r)}}});}

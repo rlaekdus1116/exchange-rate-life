@@ -28,7 +28,7 @@ mark{background:#ffcf79;color:#633722;border-radius:6px;padding:0 .2em}
 #app{position:relative;max-width:1580px;margin:auto;padding:clamp(10px,1.6vw,26px)}
 
 /* ── 공통 카드 ── */
-.panel,.scores,.stage,.waiting,.portal,.hosthero,.news,.newsBar,.moneyQuestion,.moneyCount,.moneyKey,.moneyResult,.rolePicker,.sortStage,.roundPair article,.podium>div,.wrapup,.clueStage,#dialog,.fxTicket,.barline,.result-list article,.guessCount p,.mirror{
+.panel,.scores,.stage,.waiting,.portal,.advQ,.hosthero,.news,.newsBar,.moneyQuestion,.moneyCount,.moneyKey,.moneyResult,.rolePicker,.sortStage,.roundPair article,.podium>div,.wrapup,.clueStage,#dialog,.fxTicket,.barline,.result-list article,.guessCount p,.mirror{
   background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:4px 5px 0 var(--shadow)}
 .panel{padding:clamp(14px,1.8vw,28px)}
 .panel>*+*{margin-top:14px}
@@ -440,3 +440,10 @@ body:has(.hostGrid) .barline{flex:none}
 .hostGrid .clueStage.shown .clueWhy{padding:6px 12px;font-size:1rem}
 .hostGrid .clueStage.shown .zoneTag{font-size:1rem}
 .stampWrap{display:grid;justify-items:start;gap:2px}.stampWrap small{color:var(--muted);font-weight:800;font-size:.85rem}
+.advQ{padding:clamp(16px,2vw,28px);display:grid;gap:12px;margin-top:14px;text-align:center;justify-items:center}
+.advQ>small{color:var(--muted);font-weight:800}
+.advBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.advBtns button{display:grid;justify-items:center;gap:4px;padding:18px 8px;border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);font-size:2.6rem;background:#fff}
+.advBtns button b{font-family:var(--display);font-weight:400;font-size:1.5rem}
+.advBtns .good:hover{background:var(--good)}.advBtns .bad:hover{background:var(--bad)}
+.advQ .dim{color:var(--muted)}

@@ -18,7 +18,7 @@ window.EX = (function () {
   /* ───────── 내 돈 (단위: 만원) ─────────
      모두 1,000만원을 들고 시작. 대박이면 늘고 망하면 줄어든다. 최종 순위 = 가진 돈 */
   const START = 1000;
-  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100 };
+  const PTS = { win: 300, same: 150, lose: -150, pred: 100, quiz: 100, hint: -30, sort: 20, clue: 100, adv: 100 };
   const man = n => comma(n) + '만원';
   const plusMan = n => (n > 0 ? '+' : n < 0 ? '−' : '') + comma(Math.abs(n)) + '만원';
 
@@ -127,8 +127,12 @@ window.EX = (function () {
   const sortScore = (rr,news) => news?.sort === 'shown' && rr?.s ? CHARS.filter(c => rr.s[c.id] === sortAnswer(c,news)).length * PTS.sort : 0;
   // 계산 문제: 선생님이 결과를 공개(moneyShown)하면 맞힌 학생 +100만원
   const quizScore = (rr,news) => news?.moneyShown && rr?.mok ? PTS.quiz : 0;
+  // 속보 뒤 '내 인생은 유리? 불리?': 1회차는 1,000달러를 가진 나. 내 인생이 발표될 때 +100만원
+  const advAnswer = (rr,news,round) => round === 1 ? (news.dir === 'up' ? 'good' : 'bad') : cById(rr?.c) ? sortAnswer(cById(rr.c),news) : null;
+  const advShown = (rr,news,round) => round === 1 ? !!news?.moneyShown : !!news?.opened?.[rr?.c];
+  const advScore = (rr,news,round) => rr?.ad && news?.dir && advShown(rr,news,round) && rr.ad === advAnswer(rr,news,round) ? PTS.adv : 0;
   function roundScore(rr,news,round) {
-    const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news);
+    const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news) + advScore(rr,news,round);
     if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return g;
     const o = outcome(rr,news);
     return g + (o ? PTS[o]*MULT(round) : 0);
@@ -299,7 +303,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { advAnswer, advShown, CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();
