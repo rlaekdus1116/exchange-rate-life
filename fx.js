@@ -105,7 +105,7 @@
   // 정답 공개: 두구두구 → 공개 → 꽃가루
   function doReveal() {
     const it = q(); if (revealing || !it || shown()) return; revealing = true; prevRank = { q: it.id, m: rankMap() };
-    (async () => { try { await store.setState({ shown: { [it.id]: true } }); X.Snd.ding(); } finally { revealing = false; } })();
+    (async () => { try { await store.setState({ shown: { [it.id]: true }, rv: { [it.id]: Date.now() } }); X.Snd.ding(); } finally { revealing = false; } })();
   }
   // 모두 제출하면 자동 공개
   function autoCheck() {
@@ -114,7 +114,7 @@
     if (all.length && n === all.length && autoQ !== it.id) { autoQ = it.id; setTimeout(() => { if (q()?.id === it.id && !shown()) doReveal(); }, 900); }
   }
   // 학생: 공개되는 순간 결과 팝업
-  let luckSeen = {}, booted = false;
+  let luckSeen = {}, booted = false, lastGift = -1;
   function studentLuck() {
     const it = q(); if (teacher || !it) return; const l = my()?.lk?.[it.id];
     if (!l || typeof l !== 'object' || luckSeen[it.id]) return; luckSeen[it.id] = true;
@@ -304,6 +304,12 @@
     if (l != null) return '<section class="luck"><h3>🎁 상자 여는 중…</h3></section>';
     return '<section class="luck"><h3>🎁 행운 상자! 하나 골라</h3><div class="luckRow">' + [0, 1, 2].map(i => '<button type="button" class="gift" data-luck="' + i + '">🎁</button>').join('') + '</div><p class="dim">틀려도 받을 수 있어 · 다음 속보 전에 열어!</p></section>';
   }
+  // 행운 상자: 모두 열었거나 공개 뒤 10초가 지나면 다음으로 넘어갈 수 있다(교사가 너무 빨리 넘기지 않게)
+  function giftWait(it) {
+    if (dirOnly() || !it || !shown()) return 0; const all = Object.values(players);
+    if (!all.length || all.every(p => p.lk?.[it.id] != null)) return 0;
+    const left = Math.ceil(((state.rv?.[it.id] || 0) + 10000 - Date.now()) / 1000); return left > 0 ? left : 0;
+  }
   function teacherView() {
     const ph = phase(), all = Object.values(players);
     let main;
@@ -319,7 +325,7 @@
         const stats = '<section class="fxStats">' + (koQ(it) ? '<h3>맞힌 학생 ' + k1 + ' / ' + n + '명</h3><div class="row"><div>' + bar('수요 요인', ans.filter(a => a.kind === 'd').length, n, 'up') + bar('공급 요인', ans.filter(a => a.kind === 's').length, n, 'down') + '</div></div>' : rateOnly() ? '<h3>맞힌 학생 ' + k2 + ' / ' + n + '명</h3><div class="row"><div>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>' : dirOnly() ? '<div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3>' + bar('수요 요인', ans.filter(a => a.kind === 'd').length, n, 'up') + bar('공급 요인', ans.filter(a => a.kind === 's').length, n, 'down') + '</div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3>' + bar('▲ 상승', ans.filter(a => a.dir === 'up').length, n, 'up') + bar('▼ 하락', ans.filter(a => a.dir === 'down').length, n, 'down') + '</div></div>' : '<div class="row"><div><h3>① 맞힌 학생 ' + k1 + ' / ' + n + '명</h3></div><div><h3>② 맞힌 학생 ' + k2 + ' / ' + n + '명</h3></div></div><h3 class="sub">친구들이 고른 답</h3>' + spread) + '<h3 class="sub">다 맞힌 친구 ' + good.length + '명</h3><div class="fxDone">' + (good.length ? good.map(p => '<span>' + esc(p.name) + '</span>').join('') : '<span>아직 없어</span>') + '</div>' + '</section>';
         // 정답 화면은 스크롤 없이 한 화면에. 맞힌 학생 수는 버튼을 눌러야 창으로 뜬다
         if (statsQ !== it.id) { statsQ = it.id; showStats = false; }
-        main = '<div class="revealView">' + newsBox(it) + (showRank ? '' : hotNews()) + answerBox(it) + '<div class="fxTools"><button class="fxBtn go" data-act="next">' + (lastQ ? '최종 결과' : '다음 속보 ▶') + '</button>' + (dirOnly() ? '' : '<span class="luckCount">🎁 ' + all.filter(p => p.lk?.[it.id] != null).length + ' / ' + all.length + '</span>') + '<button class="fxMini" data-act="stats">📊 맞힌 학생 보기</button>' + (lastQ ? '' : '<button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button>') + '</div></div>' +
+        main = '<div class="revealView">' + newsBox(it) + (showRank ? '' : hotNews()) + answerBox(it) + '<div class="fxTools"><button class="fxBtn go" data-act="next"' + (giftWait(it) ? ' disabled' : '') + '>' + (giftWait(it) ? '🎁 상자 여는 중… ' + giftWait(it) : lastQ ? '최종 결과' : '다음 속보 ▶') + '</button>' + (dirOnly() ? '' : '<span class="luckCount">🎁 ' + all.filter(p => p.lk?.[it.id] != null).length + ' / ' + all.length + '</span>') + '<button class="fxMini" data-act="stats">📊 맞힌 학생 보기</button>' + (lastQ ? '' : '<button class="fxMini end" data-act="end">⏹ 여기서 끝내기</button>') + '</div></div>' +
           (showStats ? '<div class="fxPop" data-act="stats"><div class="fxPopBox">' + stats + '<button class="fxBtn" data-act="stats">닫기</button></div></div>' : '');
       }
     } else main = '<h2 class="fxTitle">최종 순위</h2><div class="fxPodium">' + rows().slice(0, 3).map((x, i) => '<div class="p' + (i + 1) + '"><span>' + (i + 1) + '위</span><b>' + esc(x.p.name) + '</b><em>' + X.man(x.m) + '</em></div>').join('') + '</div><div class="fxTools">' + (rateOnly() ? '' : '<button class="fxBtn go" data-act="contDir">' + (dirOnly() ? '기본으로 이어서 하기 ▶<small>곡선 끌기 + 환율 · 돈 그대로</small>' : '심화로 이어서 하기 ▶<small>환율만 · 돈 그대로</small>') + '</button>') + '<button class="fxBtn" data-act="csv">기록 CSV</button><button class="fxBtn" data-act="zero">점수만 초기화<small>학생은 그대로</small></button><button class="fxBtn" data-act="reset">기록 지우고 새로 시작</button></div>' + summary();
@@ -407,7 +413,7 @@
     if (e.target.closest('[data-concept]') && guest) { showConcept = !showConcept; last = ''; schedule(); return; }
     if (e.target.closest('[data-undo]') && guest && q()) { const cur = draft[q().id] || {}; delete cur.kind; delete cur.move; draft[q().id] = cur; last = ''; schedule(); return; }
     const lb = e.target.closest('[data-luck]');
-    if (lb && guest && !busy && q() && shown() && my()?.lk?.[q().id] == null) { busy = true; try { X.Snd.flip(); await store.setPlayer(myId(), { lk: { [q().id]: Number(lb.dataset.luck) } }); } finally { busy = false; schedule(); } return; }
+    if (lb && guest && !busy && q() && shown() && my()?.lk?.[q().id] == null) { busy = true; window.Fun.luckWait(); try { X.Snd.flip(); await store.setPlayer(myId(), { lk: { [q().id]: Number(lb.dataset.luck) } }); } finally { busy = false; schedule(); } return; }
     if (e.target.closest('[data-send]') && guest && !busy && q() && !shown()) {
       const it = q(), d = draft[it.id]; if (koQ(it) ? !d?.kind : (!d?.dir || (!rateOnly() && (!d?.kind || (!dirOnly() && !d?.move))))) return; if (timeUp()) return; busy = true; schedule();
       try { X.Snd.flip(); await store.setPlayer(myId(), { a: { [it.id]: koQ(it) ? { kind: d.kind } : rateOnly() ? { dir: d.dir } : dirOnly() ? { kind: d.kind, dir: d.dir } : { kind: d.kind, move: d.move, dir: d.dir } } }); } finally { busy = false; schedule(); } return;
@@ -454,6 +460,7 @@
   setInterval(() => {
     const l = leftMs(), it = q(), el = document.querySelector('[data-left]');
     if (el && l != null) { el.textContent = Math.max(0, Math.ceil(l / 1000)); el.parentNode.classList.toggle('hurry', l <= 10000); }
+    if (teacher && phase() === 'q' && shown() && giftWait(q()) !== lastGift) { lastGift = giftWait(q()); schedule(); }
     const hurry = l != null && !shown() && phase() === 'q' && l > 0 && l <= 10000;
     document.body.classList.toggle('funHurry', hurry); if (teacher) window.Music.tension(hurry ? (l <= 5000 ? 2 : 1) : 0);
     if (l == null || shown() || phase() !== 'q') { big.hidden = true; lastSec = null; return; }

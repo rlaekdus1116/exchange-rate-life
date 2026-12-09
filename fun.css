@@ -52,3 +52,11 @@ body.funHurry::after{content:"";position:fixed;inset:0;z-index:70;pointer-events
 .funLuck .prize strong{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(2rem,9vw,3.4rem);color:#553883;white-space:nowrap}
 .funLuck.jump .prize{background:#fff0b3}.funLuck.zero .prize strong{color:#8a7a8f}
 @keyframes funGift{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg) scale(1.05)}20%{transform:rotate(12deg)}30%{transform:rotate(-14deg) scale(1.1)}40%{transform:rotate(14deg)}50%{transform:rotate(-16deg) scale(1.15)}60%{transform:rotate(16deg)}80%{transform:scale(1.5);opacity:1}99%{transform:scale(2.2);opacity:0}100%{opacity:0}}
+
+/* 결과 팝업은 손가락을 막지 않는다(뒤의 행운 상자를 바로 누를 수 있게) */
+.funSplash{pointer-events:none}
+.funLuck.wait .gift{animation:funGiftWait .5s ease-in-out infinite}
+@keyframes funGiftWait{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.08)}75%{transform:rotate(14deg) scale(1.08)}}
+.funLuck.quick .gift{animation:funGiftQuick .25s ease-in forwards}
+.funLuck.quick .prize{animation-delay:.15s}
+@keyframes funGiftQuick{to{transform:scale(2.2);opacity:0}}

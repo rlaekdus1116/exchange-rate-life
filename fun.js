@@ -32,15 +32,22 @@ window.Fun = (() => {
     const motion = pick(ok ? ['pop', 'spin', 'drop', 'zoom'] : ['shake', 'wobble', 'sink']);
     const set = ok ? RAIN[pick(Object.keys(RAIN))] : [];
     const drops = set.map ? Array.from({ length: ok ? 16 : 0 }, (_, i) => '<i style="left:' + (3 + i * 6) + '%;animation-delay:' + (i % 6) * .08 + 's">' + set[i % set.length] + '</i>').join('') : '';
-    layer('funSplash ' + (ok ? 'ok' : 'no') + ' m-' + motion + ' bg' + Math.floor(Math.random() * 4), '<div class="funCard"><b>' + pick(ok ? OK : NO) + '</b><strong>' + big + '</strong>' + extra.filter(Boolean).map(t => '<em>' + t + '</em>').join('')  + '</div>' + drops, 2400);
+    layer('funSplash ' + (ok ? 'ok' : 'no') + ' m-' + motion + ' bg' + Math.floor(Math.random() * 4), '<div class="funCard"><b>' + pick(ok ? OK : NO) + '</b><strong>' + big + '</strong>' + extra.filter(Boolean).map(t => '<em>' + t + '</em>').join('')  + '</div>' + drops, 1800);
     navigator.vibrate?.(ok ? [40, 40, 80] : [160]);
   }
-  // 행운 상자 열기: 흔들흔들 → 펑
+  // 행운 상자: 누르는 순간 흔들기 시작(결과가 오는 동안 기다리는 느낌 없게)
+  let waitEl = null;
+  function luckWait() {
+    waitEl?.remove(); waitEl = document.createElement('div'); waitEl.className = 'funLuck wait'; waitEl.innerHTML = '<div class="gift">🎁</div>'; document.body.append(waitEl);
+    const S2 = S(); [0, 150, 300, 450, 600].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => { waitEl?.remove(); waitEl = null; }, 6000);
+  }
+  // 행운 상자 열기: (흔들흔들) → 펑
   function luck(kind, text) {
-    const S2 = S(); [0, 150, 300, 450].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => (kind === 'zero' ? S2?.lose : S2?.win)?.(), 800);
-    layer('funLuck ' + kind, '<div class="gift">🎁</div><div class="prize"><b>' + (kind === 'jump' ? '🎰 인생역전!' : kind === 'zero' ? '💨' : '💰') + '</b><strong>' + text + '</strong></div>', 2600);
-    if (kind !== 'zero') setTimeout(() => confetti(kind === 'jump' ? 60 : 24), 800);
+    const S2 = S(), quick = !!waitEl; waitEl?.remove(); waitEl = null;
+    if (!quick) [0, 150, 300, 450].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => (kind === 'zero' ? S2?.lose : S2?.win)?.(), quick ? 100 : 800);
+    layer('funLuck ' + kind + (quick ? ' quick' : ''), '<div class="gift">🎁</div><div class="prize"><b>' + (kind === 'jump' ? '🎰 인생역전!' : kind === 'zero' ? '💨' : '💰') + '</b><strong>' + text + '</strong></div>', 2600);
+    if (kind !== 'zero') setTimeout(() => confetti(kind === 'jump' ? 60 : 24), quick ? 200 : 800);
     navigator.vibrate?.([30, 30, 30, 30, 120]);
   }
-  return { drumroll, confetti, splash, luck };
+  return { drumroll, confetti, splash, luck, luckWait };
 })();

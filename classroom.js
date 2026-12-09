@@ -46,10 +46,11 @@ window.Classroom = (() => {
     let kick=null,poked=false;const nap=ms=>new Promise(done=>{if(poked){poked=false;return done()}const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;poked=false;done()}});
     const poke=()=>{poked=true;kick?.()};
     let live=false;
-    function stream(path){
+    // onData: 스트림이 새 값을 직접 실어 오면 다시 받으러 가지 않고 바로 쓴다(왕복 한 번 절약)
+    function stream(path,onData){
       if(!window.EventSource)return;
       try{const es=new EventSource(url+'/'+path+'.json');
-        const wake=()=>{live=true;poke()};
+        const wake=e=>{live=true;if(onData)try{const d=JSON.parse(e.data);if(d&&d.path==='/'&&typeof d.data==='string')onData(d.data)}catch{}poke()};
         es.addEventListener('put',wake);es.addEventListener('patch',wake);
         es.onerror=()=>{live=false};
       }catch{}
@@ -110,21 +111,27 @@ window.Classroom = (() => {
              await store.setPlayer(id,{r:{[r]:ok&&r>EX.ROUNDS?{c:p.r[r].c,m:{a:m.a,f:m.f,o:m.o,sw:m.sw}}:{c:p.r[r].c}}});}
         }catch{/* Ignore malformed or stale messages. */}
       }
+      // 바뀐 화면을 학생마다 보내고, 다 보냈으면 작은 표시(out/_tick)를 바꾼다 → 학생 기기는 이 표시만 자주 확인
+      async function pushAll(){
+        if(Date.now()-lastBeat>18000){sent.clear();lastBeat=Date.now()}
+        // 학생 수만큼 따로 보내면(브라우저는 한 번에 6개쯤만 보냄) 25명이면 몇 바퀴를 돌아 3초 넘게 걸렸다 → 한 번에 묶어 보낸다
+        const rev=version,batch={};
+        await Promise.all([...peers].filter(pub=>sent.get(pub)!==rev).map(async pub=>{batch[pub]=await encode(await channel(pub),'response',snapshot('p_'+pub))}));
+        const pubs=Object.keys(batch);if(!pubs.length)return;
+        batch._tick=epoch+'.'+rev;
+        await io('out','PATCH',batch);pubs.forEach(pub=>sent.set(pub,rev));
+      }
       (async()=>{for(;;){
         try{
+          await pushAll();                       // 선생님이 누른 것부터 먼저 보낸다
           const inbox=await io('in');onStatus?.(true);
           const tickets=Object.entries(inbox||{});
           for(const [ticket,packet] of tickets)await receive(ticket,packet);
           // 받은 요청은 한 번에 지운다(하나씩 지우면 학생이 많을 때 입장이 몇 초씩 늦어졌다).
           if(tickets.length)await io('in','PATCH',Object.fromEntries(tickets.map(([t])=>[t,null]))).catch(()=>{});
           busyLoop=tickets.length>0;
-          if(Date.now()-lastBeat>18000){sent.clear();lastBeat=Date.now()}
-          await Promise.allSettled([...peers].map(async pub=>{
-            if(sent.get(pub)===version)return;
-            const rev=version,data=snapshot('p_'+pub),key=await channel(pub);
-            await io('out/'+pub,'PUT',await encode(key,'response',data));sent.set(pub,rev);
-          }));
-        }catch{onStatus?.(false)}await nap(busyLoop?150:live?3000:600);
+          if(busyLoop)await pushAll();           // 받은 답의 결과도 바로
+        }catch{onStatus?.(false)}await nap(busyLoop?100:300);   // 스트림이 막힌 학교망에서도 0.3초마다 확인
       }})();
       const join=new URL(C.join||'index.html',location.href);join.hash=new URLSearchParams({r:room,v:self.pub});
       return {...store,mode:'host',url:join.href,clock:()=>Date.now()};
@@ -135,22 +142,30 @@ window.Classroom = (() => {
       const ticket=random(12),body=await encode(key,'request/'+ticket,{value,at:Date.now()});
       await io('in/'+ticket,'PUT',{pub:self.pub,body});return ticket;
     }
-    stream('out/'+self.pub);
+    let taking='';
+    async function take(raw){
+      if(!raw||raw===stamp||raw===taking)return;taking=raw;
+      try{
+        const m=await decode(key,'response',raw);
+        // 교사 시계 기준으로 새 소식만 받는다(학생 기기 시계와 비교하지 않음). 교사 화면을 새로 열면 epoch가 바뀐다.
+        if(m.epoch!==epoch||m.at>=seen){
+          state=m.state;players=m.players;seen=m.at;epoch=m.epoch;stamp=raw;heard=Date.now();skew=m.at-Date.now();
+          if(m.ack&&pending.has(m.ack)){pending.get(m.ack)();pending.delete(m.ack)}
+          ss.forEach(f=>f(state));ps.forEach(f=>f(players));
+        }
+      }finally{if(taking===raw)taking=''}
+    }
+    stream('out/'+self.pub,raw=>take(raw).catch(()=>{}));
+    // 큰 화면 데이터는 바뀌었을 때만 받는다: 작은 표시(out/_tick)를 0.3초마다 보고, 바뀌면 그때 받는다
+    let tick,lastFull=0;
     (async()=>{for(;;){
       try{
         if(Date.now()>nextHello&&!pending.size){await send(null);nextHello=Date.now()+25000}
-        const raw=await io('out/'+self.pub);
-        if(raw&&raw!==stamp){
-          const m=await decode(key,'response',raw);
-          // 교사 시계 기준으로 새 소식만 받는다(학생 기기 시계와 비교하지 않음). 교사 화면을 새로 열면 epoch가 바뀐다.
-          if(m.epoch!==epoch||m.at>=seen){
-            state=m.state;players=m.players;seen=m.at;epoch=m.epoch;stamp=raw;heard=Date.now();skew=m.at-Date.now();
-            if(m.ack&&pending.has(m.ack)){pending.get(m.ack)();pending.delete(m.ack)}
-            ss.forEach(f=>f(state));ps.forEach(f=>f(players));
-          }
-        }
+        let t=null;try{t=await io('out/_tick')}catch{}
+        const due=t==null?Date.now()-lastFull>700:(t!==tick||Date.now()-lastFull>5000);   // 표시가 없으면(옛 교사 화면) 0.7초마다 통째로
+        if(due||pending.size||!heard){tick=t;lastFull=Date.now();await take(await io('out/'+self.pub))}
         onStatus?.(Date.now()-heard<42000);
-      }catch{onStatus?.(false)}await nap(pending.size||!heard?350:live?3000:700);
+      }catch{onStatus?.(false)}await nap(pending.size||!heard?200:300);
     }})();
     return {mode:'guest',id,clock:()=>Date.now()+skew,onState(cb){ss.push(cb);cb(state)},onPlayers(cb){ps.push(cb);cb(players)},async setPlayer(_,value){
       try{const t=await send(value);await new Promise(done=>{pending.set(t,done);setTimeout(()=>{if(pending.delete(t))done()},9000)})}catch{onStatus?.(false)}
