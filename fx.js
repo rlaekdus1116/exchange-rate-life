@@ -53,18 +53,21 @@
   const LIMIT = 30000; // 한 문제 30초
   // 행운 상자 상품표 — 순위가 낮을수록(아래쪽) 큰 상품 확률이 올라간다
   const LUCK = {
-    top: [['zero', 0, 30], ['cash', 10, 40], ['cash', 20, 22], ['cash', 50, 8]],
+    top: [['zero', 0, 20], ['cash', 10, 40], ['cash', 20, 22], ['cash', 50, 8]],
     mid: [['cash', 20, 30], ['cash', 30, 30], ['cash', 50, 28], ['cash', 100, 8], ['jump', 0, 4]],
     low: [['cash', 30, 20], ['cash', 50, 30], ['cash', 100, 30], ['jump', 0, 20]]
   };
   function luckDraw(id, b, state, players) {
     const all = Object.entries(players || {}).map(([pid, pp]) => ({ pid, m: money(pp, state) })).sort((x, y) => y.m - x.m);
     const i = Math.max(0, all.findIndex(x => x.pid === id)), pos = all.length > 1 ? i / (all.length - 1) : .5;
-    const t = LUCK[pos < .34 ? 'top' : pos > .66 ? 'low' : 'mid'], sum = t.reduce((n, r) => n + r[2], 0);
+    // 꽝 보호: 바로 전에 꽝이었거나 꽝을 이미 2번 받았으면 이번엔 꽝 없음
+    const past = Object.values(players?.[id]?.lk || {}).filter(l => l && typeof l === 'object'), last = past.reduce((a, l) => (l.at || 0) > (a?.at || 0) ? l : a, null);
+    const noZero = last?.k === 'zero' || past.filter(l => l.k === 'zero').length >= 2;
+    const t = LUCK[pos < .34 ? 'top' : pos > .66 ? 'low' : 'mid'].filter(r => !(noZero && r[0] === 'zero')), sum = t.reduce((n, r) => n + r[2], 0);
     let x = Math.random() * sum, pick = t[0]; for (const r of t) { if ((x -= r[2]) < 0) { pick = r; break; } }
     let [k, v] = pick;
     if (k === 'jump') { const gap = (all[0]?.m || 0) - (all[i]?.m || 0); v = Math.max(100, Math.round(gap / 2 / 10) * 10); }   // 인생역전: 1등과 차이의 절반
-    return { b, k, v };
+    return { b, k, v, at: Date.now() };
   }
   const FAST = [30, 20, 10], seen = {};
   window.FX = { FAST, QS, qOf, money, ok1, START, GAIN, LIMIT, PER, byId };
@@ -195,6 +198,7 @@
   }
   function answerBox(it) {
     const demand = it.kind === 'd';
+    if (dirOnly()) return '<section class="fxAnswer ' + it.kind + ' dirOnly"><div><p class="answerLabel">정답</p><h2><strong>' + KIND[it.kind] + ' 요인</strong></h2><p class="why">' + (demand ? '달러가 나가는 일' : '달러가 들어오는 일') + '</p></div></section>';
     return '<section class="fxAnswer ' + it.kind + '"><div><p class="answerLabel">정답</p><h2><strong>' + KIND[it.kind] + (it.move === 'r' ? ' 증가' : ' 감소') + '</strong><br>' + DIRH(it.dir) +
       '</h2><p class="why">' + esc(it.why.split(' → ')[0]) + '.</p><div class="revealFlow">' +
       bill(demand ? 'won' : 'dollar') + '<b>' + (demand ? '원화 → 달러' : '달러 → 원화') + '</b>' + bill(demand ? 'dollar' : 'won') + '</div></div>' + graph(it) + '</section>';

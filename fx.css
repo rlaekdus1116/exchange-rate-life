@@ -308,3 +308,5 @@ button.gift:hover{background:#ffe7f0}
  #app.student .fxMe b{font-size:.95rem}
  #app.student .fxMe small{font-size:.7rem}
 }
+.fxAnswer.dirOnly{grid-template-columns:1fr;text-align:center}
+.fxAnswer.dirOnly .why{font-size:1.1rem}
