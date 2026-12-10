@@ -42,14 +42,14 @@
   }
   function card(c,active,i){
     const tag=active?'button':'article';
-    return '<'+tag+' class="case" style="--i:'+i+'" '+(active?'aria-label="'+(i+1)+'번 인생 카드 고르기" data-card="'+c.id+'"':'')+'><em class="cardNo" aria-hidden="true">?</em><span class="caseWindow"><img src="'+c.img+'" alt=""></span><span class="storyPlate"><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
+    return '<'+tag+' class="case" style="--i:'+i+'" '+(active?'aria-label="'+title(c)+' 고르기" data-card="'+c.id+'"':'')+'><em class="cardNo" aria-hidden="true">?</em><span class="caseWindow"><img src="'+c.img+'" alt=""></span><span class="storyPlate"><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
   }
   const deck=active=>'<div class="spread cases">'+cards().map((c,i)=>card(c,active,i)).join('')+'</div>';
   function entry(){
     return '<section class="portal"><div><h1>환율 인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+lobbyBoard()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img class="deckBack" src="img/astral-card.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
+    return '<section class="waiting"><img class="deckBack" src="img/city-3.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
   }
   function playedRounds(s){
     let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
@@ -89,7 +89,7 @@
     return '<section class="rolePicker" aria-label="인생 고르기"><h3>'+(comparing?'어떤 인생을 비교할까?':'어떤 인생을 발표할까?')+'</h3><div>'+cards().map(c=>{
       const count=chosenStudents(c.id).length;
       const status=comparing?'':('<small>'+(opened(c.id)?'발표 끝 ✓':count?'고른 학생 '+count+'명':'아무도 안 고름')+'</small>');
-      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'"><span class="roleMedal">'+icon(roleGlyph[c.id-1])+'</span><span class="roleText">'+title(c)+status+'</span>'+'</button>';
+      return '<button type="button" data-role="'+c.id+'" aria-pressed="'+(active===c.id)+'"><img class="rolePortrait" src="'+c.img+'" alt=""><span class="roleText">'+title(c)+status+'</span>'+'</button>';
     }).join('')+'</div></section>';
   }
   function roundComparison(){
@@ -185,8 +185,18 @@
     const source=c.upGood?moneyNote('USD',dollars,'내는 돈'):moneyNote('KRW',won,'내는 돈');
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
-    const bar=(label,value)=>'<div class="fxBar"><small>'+label+'</small><b>'+esc(c.fmt(value))+'</b><i aria-hidden="true" style="width:'+100*value/Math.max(before,after)+'%"></i></div>';
-    return '<div class="lifePop fxPop '+(good?'good':'bad')+'" role="dialog" aria-modal="true" aria-labelledby="fxRole"><div class="fxTicket" data-ticket="'+round()+'-'+c.id+'">'+rateBoard(rate,n.dir)+'<div class="fxBody"><div class="fxProfile"><img src="'+c.img+'" alt=""><div><h2 id="fxRole">'+title(c)+'</h2><p>'+esc(story.brief)+'</p>'+(who?'<small>'+(mine?'내가 고른 인생 · ':'')+'선택한 학생</small><div class="fxNames">'+who+'</div>':'')+'</div></div><div class="fxAccount"><div class="fxNotes">'+source+'<span aria-hidden="true">→</span>'+target+'</div><h3>'+esc(story.what)+'</h3>'+bar('바뀌기 전',before)+bar('바뀐 뒤',after)+'</div></div>'+(host?moneyKey(n,round()===1?null:c):(round()===1||mine)&&my()?advResult(my(),round(),n)+moneyResult(my(),round(),n):'')+'<footer class="fxFoot"><div class="stampWrap"><small>이 인생을 고른 학생</small><b class="fxStamp">'+X.plusMan(score)+'</b><small>'+(good?'이야기 속 돈이 2배 → '+X.plusMan(X.PTS.win):'이야기 속 돈이 반토막 → '+X.plusMan(X.PTS.lose))+'</small></div>'+(host?button('closeLife','닫기'):'')+'</footer></div></div>';
+    const details = host ? moneyKey(n, round()===1 ? null : c) : (round()===1 || mine) && my() ? advResult(my(),round(),n)+moneyResult(my(),round(),n) : '';
+    return `<div class="lifePop cityPop" role="dialog" aria-modal="true" aria-labelledby="fxRole">
+      <article class="cityScene" data-ticket="${round()}-${c.id}">
+        <img class="scenePhoto" src="${c.img}" alt="">
+        <header class="sceneHead"><div><h2 id="fxRole">${title(c)}</h2>${who ? '<div class="sceneNames">선택한 학생 '+who+'</div>' : ''}</div>${host ? button('closeLife','닫기') : ''}</header>
+        <div class="sceneCaption"><p class="sceneRate">1달러 · ${X.BASE.toLocaleString('ko-KR')}원 → ${rate.toLocaleString('ko-KR')}원</p>
+          <h3>${esc(story.what)}</h3><p class="sceneChange"><span>${esc(c.fmt(before))}</span><i aria-hidden="true">→</i><strong>${esc(c.fmt(after))}</strong></p>
+          <p class="sceneQuote">“${esc(good ? story.win : story.lose)}”</p>
+          <div class="sceneFoot"><b>${good?'유리':'불리'} · ${X.plusMan(score)}</b><details><summary>환전 내역</summary><div class="sceneLedger"><p>${esc(story.brief)}</p><div class="fxNotes">${source}<span>→</span>${target}</div>${details}</div></details></div>
+        </div>
+      </article></div>`;
+
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
@@ -333,7 +343,7 @@
     if(o.nodeType!==n.nodeType)return false;
     if(o.nodeType===3||o.nodeType===8){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return true}
     if(o.nodeName!==n.nodeName||o.getAttribute('data-ticket')!==n.getAttribute('data-ticket'))return false;
-    for(const {name} of [...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);
+    for(const {name} of [...o.attributes])if(!n.hasAttribute(name)&&!(o.tagName==="DETAILS"&&name==="open"))o.removeAttribute(name);
     for(const {name,value} of [...n.attributes])if(o.getAttribute(name)!==value&&!(name==='value'&&o===document.activeElement))o.setAttribute(name,value);
     if(o.nodeName==='INPUT'||o.nodeName==='TEXTAREA'){if(o!==document.activeElement&&n.hasAttribute('value'))o.value=n.getAttribute('value');return true}
     patchKids(o,n);return true;
@@ -495,4 +505,5 @@
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wantFull&&!fsNow())goFull()},true);
   try{store=await X.makeStore(ok=>{connected=ok;schedule()},teacher);store.onState(onState);store.onPlayers(a=>{players=a;onState(state)});render()}catch{app.textContent='수업을 열지 못했어. 같은 브라우저에서 재입장 QR을 다시 열어 줘.'}
 })();
+
 
