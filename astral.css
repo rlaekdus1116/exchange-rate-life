@@ -1,0 +1,64 @@
+/* 환율 인생게임 · 별의 환전소 */
+:root{
+  --page:#101022;--ink:#211e37;--muted:#544e69;--line:#8c88a8;--shadow:#141021;
+  --paper:#f1eef6;--action:#55368a;--purple:#7046b8;--pink:#c6b9e6;--mint:#c2d8dc;
+  --sky:#cacce5;--yellow:#e5d4aa;--lilac:#dbd4ed;--display:"Batang","Noto Serif CJK KR","NanumMyeongjo",serif;
+}
+body{min-height:100vh;background:#101022;color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 82% 0,#393154,transparent 54%),radial-gradient(ellipse at 0 76%,#27213d,transparent 52%);z-index:0}
+#app{isolation:isolate}
+h1,h2,h3,.cardNo,.myMoney,.fxQuote strong,.fxStamp,.podium b{font-weight:800}
+.control,.btn,.tag,.pickClock span,.scores ol b{font-family:"FX Sans",sans-serif;font-weight:700}
+.panel,.scores,.stage,.waiting,.portal,.advQ,.hosthero,.news,.newsBar,.moneyQuestion,.moneyCount,.moneyKey,.moneyResult,.rolePicker,.sortStage,.roundPair article,.podium>div,.wrapup,.clueStage,#dialog,.fxTicket,.barline,.result-list article,.guessCount p,.mirror{
+  border-width:1px;border-radius:9px;box-shadow:0 6px 22px #08071755
+}
+.barline,.scores,.rolePicker,.stage,.waiting,.wrapup{background:#211e36;color:#f7f2ff;border-color:#68617f}
+.barline h1::before{width:.62em;height:.62em;border:1px solid #e7d9fc;border-radius:1px;transform:rotate(45deg);background:#8f78ba;box-shadow:inset 0 0 0 3px #352b51}
+.barline .myMoney,.scores li b{color:#e2d0ff}
+.barline .toolbar>span,.scores .scoreCount,.scores li>span:first-child,.stage>p,.waiting>p{color:#d9d2e8}
+.scores li,.scoreCount{border-color:#504861}.scores li[data-place="1"]{background:#39304c}
+.boardBar{background:#322c48;border-bottom:1px solid #736483}
+.chromeDots{display:none}.gardenJoin{background:#e2ddee;color:var(--ink);border-radius:8px}
+.control,.btn,.qrsmall,.fxBoard,.fxTicket,.fxFoot,.rolePicker button,.sortCard,.clueCard,.advBtns button,input.name{border-radius:7px;box-shadow:none}
+.control,.btn,.rolePicker button,.sortCard,.clueCard,.advBtns button{color:var(--ink)}
+.control,.btn{border-width:1px}.control:hover:enabled,.btn:hover:enabled{background:#ddd2ef}
+.control:focus-visible,.case:focus-visible,.btn:focus-visible{outline:3px solid #ab83ff;outline-offset:3px}
+.portal,.hosthero{isolation:isolate;grid-template-columns:minmax(0,1.15fr) minmax(200px,.85fr);align-content:end;align-items:end;gap:1.2rem;
+  min-height:clamp(430px,63vh,780px);padding:clamp(20px,3vw,54px);background:#19152b;border:1px solid #9987aa}
+.portal::before,.hosthero::before{inset:0;height:auto;border:0;z-index:-2;background:url(img/astral-mages.webp) center 36%/cover no-repeat}
+.portal::after,.hosthero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#100e21 1%,#151123ed 18%,#15112300 61%)}
+.portal>div:first-child,.hosthero>div:first-child{padding:0;gap:.65rem}
+.portal h1,.hosthero h2{color:#fffbff;font-size:clamp(2.25rem,4.5vw,4.8rem);letter-spacing:-.06em;text-shadow:0 2px 14px #09050f}
+.portal p,.hosthero p{color:#f3edf9}.portal .connHint{color:var(--ink)}
+.fxLobby{padding:0;width:100%}.fxBoard{background:#211e36;color:#eee9fa;border:1px solid #867a9d}
+.fxBoard header,.fxBoard footer{background:#302841;color:#f4edff;border-color:#70627e}
+.fxBoard header small,.fxQuote small,.fxQuote>i{color:#d1c6e1}.fxQuote strong{color:white}.fxQuote>div:last-child strong{color:#e1c5ff}
+.news.up .fxBoard footer,.lifePop.good .fxBoard footer{color:#ffb5c4}.news.down .fxBoard footer{color:#b9d6ff}
+.case,.mCard.back{background:#211a35 url(img/astral-card.webp) center/100% 100% no-repeat;border:1px solid #9e8fba;border-radius:7px;box-shadow:0 4px 10px #0d091944}
+.case .cardNo{color:#f2e5ff;background:#211731ce;border:1px solid #bca1d5;display:grid;place-items:center;border-radius:50%;width:1.38em;height:1.38em;font-size:clamp(1.5rem,3vw,3rem)}
+button.case:hover{box-shadow:0 0 15px #b88be9;transform:translateY(-3px)}
+.waiting .deckBack{width:clamp(80px,14vw,155px);border-radius:6px}
+.waiting.mine .myFacts{color:#ede7f5}.myFacts li span,.myFacts li.soft{color:#c8bfd9}.waiting .myFacts li b{color:#f2d4ff}
+.stage .result-list,.stage .panel,.stage .guessCount,.stage .myFacts,.wrapup .podium,.rolePicker button{color:var(--ink)}
+.news::after{width:1.5em;aspect-ratio:1;background:none;border:1px solid #786186;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px #786186;transform:rotate(45deg)}
+.newsBar,.news,.clueRight,.boardBar,.clueLost,.breaking,.fxPop{border-radius:8px}
+.clueRight{background:#e5def1}.clueLost{background:#f1e3eb}
+.fxPop{background:#0e0c1dd9}.breaking{background:#161121ef;color:#eee6fa}
+.qrsmall,.qrsmall canvas,.gardenCode{background:#fff;color:#241e36}
+.funCard{background:#f0ebf6;border:1px solid #827498;border-radius:10px;box-shadow:0 12px 42px #120c28aa}
+.funSplash.ok,.funSplash.no{background:#171027ce}.funCard strong,.funCard b,.funDrum b{font-family:var(--display);font-weight:800}
+@keyframes astralReveal{from{opacity:.35;transform:scale(.985) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes astralArrival{from{opacity:.2;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){.portal::before,.hosthero::before{animation:astralArrival 1.2s ease-out both}.fxTicket,.news{animation:astralReveal .32s ease-out}.case{animation-duration:.48s}}
+@media(max-width:760px){
+  .portal,.hosthero{grid-template-columns:1fr;min-height:0;padding:clamp(180px,49vw,310px) 16px 16px;gap:14px}
+  .portal::before,.hosthero::before{bottom:auto;height:clamp(220px,63vw,395px);background-position:center 33%}
+  .portal::after,.hosthero::after{bottom:auto;height:clamp(220px,63vw,395px);background:linear-gradient(0deg,#19152b 0%,#19152b00 50%)}
+  .portal .fxLobby,.hosthero .fxLobby{justify-items:start}.portal h1,.hosthero h2{font-size:clamp(2rem,9vw,3rem)}
+}
+.waiting.mine .myRole{color:#eee5ff}.waiting.mine .myFacts li{background:#302a43;border-color:#6f647e}.waiting.mine .myFacts li.soft{background:#3c3049}
+.sides,.term,.guessBtns,.advQ,.roundPair,.ask,.clueStage,.sortStage,.fxTicket,.news,.newsBar,.moneyCount,.moneyKey,.moneyQuestion{color:var(--ink)}
+.news,.newsBar,.clueStage,.moneyCount,.moneyKey{background:#ede9f2}.news h2,.news.guess h2{padding-inline:0 1.4em}
+.news .tag,.newsBar .tag{background:#48395d;color:#fff;border-color:#625675;border-radius:4px}
+.stage .pickClock,.waiting .pickClock,.stage .controls,.stage .btn,.sides li{color:var(--ink)}
+.lifePop.good .fxTicket,.lifePop.bad .fxTicket{background:#f0edf5;border-top:3px solid #9c7ab7}
