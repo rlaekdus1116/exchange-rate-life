@@ -44,9 +44,9 @@ window.Fun = (() => {
   // 행운 상자 열기: (흔들흔들) → 펑
   function luck(kind, text) {
     const S2 = S(), quick = !!waitEl; waitEl?.remove(); waitEl = null;
-    if (!quick) [0, 150, 300, 450].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => (kind === 'zero' ? S2?.lose : S2?.win)?.(), quick ? 100 : 800);
-    layer('funLuck ' + kind + (quick ? ' quick' : ''), '<div class="gift">🎁</div><div class="prize"><b>' + (kind === 'jump' ? '🎰 인생역전!' : kind === 'zero' ? '💨' : '💰') + '</b><strong>' + text + '</strong></div>', 2600);
-    if (kind !== 'zero') setTimeout(() => confetti(kind === 'jump' ? 60 : 24), quick ? 200 : 800);
+    if (!quick) [0, 120, 240].forEach(t => setTimeout(() => S2?.tap?.(), t)); setTimeout(() => (kind === 'zero' ? S2?.lose : S2?.win)?.(), quick ? 80 : 350);
+    layer('funLuck ' + kind + (quick ? ' quick' : ''), '<div class="gift">🎁</div><div class="prize"><b>' + (kind === 'jump' ? '🎰 인생역전!' : kind === 'zero' ? '💨' : '💰') + '</b><strong>' + text + '</strong></div>', 1700);
+    if (kind !== 'zero') setTimeout(() => confetti(kind === 'jump' ? 60 : 24), quick ? 120 : 350);
     navigator.vibrate?.([30, 30, 30, 30, 120]);
   }
   return { drumroll, confetti, splash, luck, luckWait };

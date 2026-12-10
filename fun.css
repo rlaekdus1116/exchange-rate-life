@@ -60,3 +60,4 @@ body.funHurry::after{content:"";position:fixed;inset:0;z-index:70;pointer-events
 .funLuck.quick .gift{animation:funGiftQuick .25s ease-in forwards}
 .funLuck.quick .prize{animation-delay:.15s}
 @keyframes funGiftQuick{to{transform:scale(2.2);opacity:0}}
+.funLuck .gift{animation-duration:.4s}.funLuck .prize{animation-delay:.35s}.funLuck.quick .prize{animation-delay:.1s}
