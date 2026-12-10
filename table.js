@@ -49,7 +49,7 @@
     return '<section class="portal"><div><h1>환율 인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+lobbyBoard()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img class="deckBack" src="img/city-3.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
+    return '<section class="waiting"><img class="deckBack" src="img/poster-3.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
   }
   function playedRounds(s){
     let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
@@ -125,7 +125,7 @@
     const motion=direction==='up'?'▲ 상승':direction==='down'?'▼ 하락':'기준 환율';
     return '<section class="fxBoard" aria-label="환율 전광판"><header><span>공항 환전소</span></header><div class="fxQuote"><div><small>USD · 미국 달러</small><strong>$ 1</strong></div><i aria-hidden="true">=</i><div><small>KRW · 한국 원</small><strong>₩ '+X.comma(rate)+'</strong></div></div><footer>'+motion+(direction?' · 처음 1달러 = '+X.comma(X.BASE)+'원':'')+'</footer></section>';
   }
-  const lobbyBoard=()=>'<div class="fxLobby">'+rateBoard(X.BASE)+'</div>';
+  const lobbyBoard=()=>'<div class="coverCast" aria-hidden="true"><i></i><i></i><i></i></div><div class="fxLobby">'+rateBoard(X.BASE)+'</div>';
   // 큰 금액을 한국어 단위로: 250000000 → 2억 5,000만, 20000 → 2만
   function readKo(n){n=Math.round(n);if(n<10000)return X.comma(n);const eok=Math.floor(n/1e8),man=Math.floor(n%1e8/1e4),rest=n%1e4;
     return [eok?X.comma(eok)+'억':'',man?X.comma(man)+'만':'',rest?X.comma(rest):''].filter(Boolean).join(' ');}
@@ -505,5 +505,3 @@
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wantFull&&!fsNow())goFull()},true);
   try{store=await X.makeStore(ok=>{connected=ok;schedule()},teacher);store.onState(onState);store.onPlayers(a=>{players=a;onState(state)});render()}catch{app.textContent='수업을 열지 못했어. 같은 브라우저에서 재입장 QR을 다시 열어 줘.'}
 })();
-
-

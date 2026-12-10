@@ -4,7 +4,7 @@ h1,h2,h3,.control,.btn,.myMoney,.scores ol b,.fxQuote strong,.tag{font-weight:80
 .panel,.scores,.stage,.waiting,.portal,.advQ,.hosthero,.news,.newsBar,.rolePicker,.sortStage,.roundPair article,.podium>div,.wrapup,.clueStage,#dialog,.barline,.control,.btn,.qrsmall,.clueCard,.rolePicker button,.fxBoard,.sortCard,.guessBtns button,.advBtns button{border-radius:8px;box-shadow:none;border-width:1px}
 .barline,.boardBar,.fxBoard header{background:#322f29;color:#fff6e7}.barline .toolbar>span,.fxBoard header small{color:#eadbc6}.barline .myMoney{color:#ffd592}.barline .control,.studentFull .control{color:#282621}.barline h1:before,.chromeDots,.news:after{display:none}
 .portal,.hosthero{background:#26221c;color:#fff;isolation:isolate;min-height:clamp(360px,52vh,680px);align-content:end;align-items:end}
-.portal:before,.hosthero:before{inset:0;height:auto;z-index:-2;border:0;background:url(img/city-3.webp) center 32%/cover}
+.portal:before,.hosthero:before{inset:0;height:auto;z-index:-2;border:0;background:none}
 .portal:after,.hosthero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#18130ef2,#18130ea6 29%,transparent 75%)}
 .portal p,.hosthero p{color:#fff4dc}.portal .controls,.portal .connHint,.hosthero .control,.fxLobby{color:var(--ink)}
 .portal h1,.hosthero h2{font-weight:900;letter-spacing:-.07em;text-shadow:0 2px 8px #20170e}
@@ -26,3 +26,17 @@ h1,h2,h3,.control,.btn,.myMoney,.scores ol b,.fxQuote strong,.tag{font-weight:80
 @media(prefers-reduced-motion:no-preference){.scenePhoto{animation:sceneEnter .66s ease-out}.sceneCaption{animation:captionEnter .42s ease-out}@keyframes sceneEnter{from{opacity:.55;transform:scale(1.025)}}@keyframes captionEnter{from{opacity:.1;transform:translateY(12px)}}}
 @media(max-width:760px){.portal,.hosthero{padding-top:35vw;gap:12px}.portal .fxLobby,.hosthero .fxLobby{padding-top:0}.spread.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.hostGrid .spread.cases{grid-template-columns:repeat(4,minmax(0,1fr))}.sceneCaption{padding-inline:16px}.rolePicker>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:500px){.sceneHead,.sceneCaption{padding:10px 18px}.sceneChange{font-size:clamp(30px,7vh,50px)}.sceneHead h2{font-size:24px}}
+
+/* Three urban portraits above the classroom entry controls. */
+:root{--page:#141915;--paper:#faf7eb;--yellow:#ffcc4c;--ink:#182019;--action:#18593d}
+.portal,.hosthero{position:relative;background:#111812;border:3px solid #101310;border-radius:4px;grid-template-rows:minmax(180px,1fr) auto;align-items:center;align-content:stretch;gap:0 clamp(12px,2vw,36px);padding:0 clamp(16px,2.5vw,42px) clamp(16px,2vw,30px);min-height:clamp(410px,65vh,800px)}
+.portal::before,.portal::after,.hosthero::before,.hosthero::after{display:none}
+.coverCast{grid-column:1/-1;grid-row:1;display:flex;align-self:stretch;min-height:clamp(190px,31vh,400px);margin:0 calc(-1 * clamp(16px,2.5vw,42px)) clamp(14px,2vw,28px);overflow:hidden;background:#101310;border-bottom:4px solid #101310;gap:5px}
+.coverCast i{flex:1;display:block;position:relative;transform:skewX(-6deg);overflow:hidden}
+.coverCast i::before{content:"";position:absolute;inset:0 -10%;transform:skewX(6deg);background-position:center 25%;background-size:cover}
+.coverCast i:first-child{margin-left:-3%}.coverCast i:last-child{margin-right:-3%}
+.coverCast i:nth-child(1)::before{background-image:url(img/poster-2.webp)}.coverCast i:nth-child(2)::before{background-image:url(img/poster-3.webp)}.coverCast i:nth-child(3)::before{background-image:url(img/poster-6.webp)}
+.portal>div:first-child,.hosthero>div:first-child{grid-row:2;padding-top:0}.portal .fxLobby,.hosthero .fxLobby{grid-row:2;padding:0}
+.barline,.boardBar,.fxBoard header,.case,.hostGrid .case{background:#14251d}.case,.hostGrid .case{border:3px solid #101510;border-radius:3px}
+.case .storyPlate{width:100%;color:#fff7e0}.sceneChange strong{color:#ffdc62}
+@media(max-width:760px){.portal,.hosthero{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:12px;padding-top:0;min-height:0}.coverCast{min-height:clamp(142px,38vw,242px);margin-bottom:2px}.portal .fxLobby,.hosthero .fxLobby{grid-row:3}}
