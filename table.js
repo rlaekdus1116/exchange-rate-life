@@ -310,7 +310,6 @@
     if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p class="myRole"><b>'+title(c)+'</b></p><ul class="myFacts"><li><span>하는 일</span>'+esc(X.storyOf(c,round()).brief)+'</li><li><span>지금 바꾸면</span><b>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</b></li><li class="soft">속보가 뜨면 이 금액이 바뀌어</li></ul></section>';
     return header+waiting('선생님이 발표하고 있어');
   }
-  let headOpen=(()=>{try{return localStorage.getItem('exlife.head')==='1'}catch{return false}})();
   let boardOpen=(()=>{try{return localStorage.getItem('exlife.board')!=='0'}catch{return true}})();
   function board(){
     const rows=standings();let rank=0,previous;
@@ -334,7 +333,7 @@
     else if(ph==='compare')main=roundComparison();
     else if(ph==='clue')main=clueView(true);
     else main=finale();
-    return '<header class="barline'+(headOpen?'':' folded')+'"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+(ph==='clue'?'추리판':r+'회차')+' · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'<a class="control" href="fx-teacher.html">수요·공급 구별하기 ▶</a>'+(ph!=='final'&&ph!=='lobby'?button('endGame','🏁 게임 종료'):'')+'</div></header><button type="button" class="headToggle" data-action="head" aria-label="'+(headOpen?'메뉴 접기':'메뉴 펼치기')+'">'+(headOpen?'▲ 메뉴 접기':'▼ 메뉴')+'</button><div class="hostGrid'+(boardOpen?'':' noBoard')+(ph==='news'&&n&&!state.lives?' tvBg':'')+'" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+(boardOpen?board():'')+'</div><button type="button" class="boardToggle" data-action="board" aria-label="'+(boardOpen?'순위 접기':'순위 펼치기')+'">'+(boardOpen?'▶':'◀ 순위')+'</button>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+(ph==='clue'?'추리판':r+'회차')+' · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'<a class="control" href="fx-teacher.html">수요·공급 구별하기 ▶</a>'+(ph!=='final'&&ph!=='lobby'?button('endGame','🏁 게임 종료'):'')+'</div></header><div class="hostGrid'+(boardOpen?'':' noBoard')+(ph==='news'&&n&&!state.lives?' tvBg':'')+'" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+(boardOpen?board():'')+'</div><button type="button" class="boardToggle" data-action="board" aria-label="'+(boardOpen?'순위 접기':'순위 펼치기')+'">'+(boardOpen?'▶':'◀ 순위')+'</button>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
@@ -495,8 +494,7 @@
     }
     if(action==='export'&&teacher){csv();return}
     if(action==='cmpClose'&&teacher){await store.setState({compareRole:null});return}
-    if(action==='head'&&teacher){headOpen=!headOpen;try{localStorage.setItem('exlife.head',headOpen?'1':'0')}catch{}last='';schedule();return}
-    if(action==='endGame'&&teacher){if(confirm('게임을 끝내고 최종 순위를 볼까?')){headOpen=false;await store.setState({phase:'final'})}return}
+    if(action==='endGame'&&teacher){if(confirm('게임을 끝내고 최종 순위를 볼까?')){document.body.classList.remove('headOpen');await store.setState({phase:'final'})}return}
     if(action==='board'&&teacher){boardOpen=!boardOpen;try{localStorage.setItem('exlife.board',boardOpen?'1':'0')}catch{}last='';schedule();return}
     if(action==='bgm'&&teacher){Bgm.toggle();last='';schedule();return}
     if(action==='blind'&&teacher){const on=!state.blind;await store.setState(on?{blind:true,seed:1+Math.floor(Math.random()*1e9),shuf:Date.now()}:{blind:false});X.Snd.flip();return}   // 뒤집을 때 순서도 새로 섞는다

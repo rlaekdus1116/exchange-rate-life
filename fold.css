@@ -1,0 +1,4 @@
+/* 위 메뉴줄 접기 (모든 화면) */
+body:not(.headOpen) :is(.barline,.fxTop,.fxHead,.studentFull){display:none!important}
+.headToggle{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:3500;border:1px solid #f3c24a;border-top:0;border-radius:0 0 10px 10px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:15px;padding:4px 16px 6px;cursor:pointer;opacity:.8}
+.headToggle:hover{opacity:1;background:#f3c24a;color:#17241d}

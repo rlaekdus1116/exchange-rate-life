@@ -269,11 +269,6 @@ html body .hostGrid .spread.cases .case .caseWindow{height:100%;padding:0;margin
 html body .hostGrid .spread.cases .case img{height:100%!important}
 html body .hostGrid .spread.cases .case.back{aspect-ratio:auto}
 
-/* 교사 위 메뉴줄: 평소엔 접고, ▼ 메뉴 눌렀을 때만 */
-html body .barline.folded{display:none!important}
-.headToggle{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:55;border:1px solid #f3c24a;border-top:0;border-radius:0 0 10px 10px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:15px;padding:4px 16px 6px;cursor:pointer;opacity:.75}
-.headToggle:hover{opacity:1;background:#f3c24a;color:#17241d}
-.barline:not(.folded)+.headToggle{position:static;transform:none;display:block;margin:-6px auto 6px;opacity:1}
 [data-action=endGame]{border-color:#e46a6a!important;color:#ffb3b3!important}
 
 /* 교사 추리판: 중요한 것만 크게 */

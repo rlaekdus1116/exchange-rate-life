@@ -51,3 +51,13 @@ window.Fun = (() => {
   }
   return { drumroll, confetti, splash, luck, luckWait };
 })();
+
+// 위 메뉴줄(이름·버튼 줄): 평소엔 접어 두고, 맨 위 가운데 '▼ 메뉴'를 눌렀을 때만 보이게 (모든 화면 공통)
+(function () {
+  const KEY = 'exlife.head', b = document.createElement('button');
+  b.type = 'button'; b.className = 'headToggle';
+  const set = open => { document.body.classList.toggle('headOpen', open); b.textContent = open ? '▲ 메뉴 접기' : '▼ 메뉴'; try { localStorage.setItem(KEY, open ? '1' : '0') } catch { } };
+  b.addEventListener('click', () => set(!document.body.classList.contains('headOpen')));
+  const start = () => { document.body.append(b); let open = false; try { open = localStorage.getItem(KEY) === '1' } catch { } set(open) };
+  document.body ? start() : addEventListener('DOMContentLoaded', start);
+})();
