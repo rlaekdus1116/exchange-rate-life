@@ -43,8 +43,9 @@ window.Classroom = (() => {
     }
     // Firebase 실시간 스트림(EventSource)으로 바뀌면 바로 깨운다. 스트림이 안 되는 기기는 짧은 주기로 확인한다.
     // 바쁜 동안(전송 중) 들어온 깨우기 신호도 놓치지 않는다: poked가 남아 있으면 쉬지 않고 바로 다시 돈다(예전엔 최대 3초 늦었다)
-    let kick=null,poked=false;const nap=ms=>new Promise(done=>{if(poked){poked=false;return done()}const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;poked=false;done()}});
-    const poke=()=>{poked=true;kick?.()};
+    // 깨우기 신호 묶음: 보내는 일과 받는 일을 따로 깨운다(받는 중이라도 선생님이 누른 건 바로 보낸다)
+    const waker=()=>{let kick=null,poked=false;return {nap:ms=>new Promise(done=>{if(poked){poked=false;return done()}const t=setTimeout(()=>{kick=null;done()},ms);kick=()=>{clearTimeout(t);kick=null;poked=false;done()}}),poke:()=>{poked=true;kick?.()}}};
+    const W=waker(),P=waker(),nap=W.nap,poke=W.poke;
     let live=false;
     // onData: 스트림이 새 값을 직접 실어 오면 다시 받으러 가지 않고 바로 쓴다(왕복 한 번 절약)
     function stream(path,onData){
@@ -63,7 +64,7 @@ window.Classroom = (() => {
       const store=local(prefix),peers=new Set(),ack=new Map(),epoch=random(8);
       let state={},players={},version=0,lastBeat=0,busyLoop=false;
       const sent=new Map();
-      store.onState(s=>{state=s;version++;poke()});store.onPlayers(a=>{players=a;version++;poke()});
+      store.onState(s=>{state=s;version++;P.poke()});store.onPlayers(a=>{players=a;version++;P.poke()});
       stream('in');
       function snapshot(id){
         const roster={};
@@ -121,16 +122,16 @@ window.Classroom = (() => {
         batch._tick=epoch+'.'+rev;
         await io('out','PATCH',batch);pubs.forEach(pub=>sent.set(pub,rev));
       }
+      // 보내기 줄: 화면이 바뀌면 받기 줄을 기다리지 않고 바로 보낸다
+      (async()=>{for(;;){try{await pushAll()}catch{onStatus?.(false)}await P.nap(400)}})();
       (async()=>{for(;;){
         try{
-          await pushAll();                       // 선생님이 누른 것부터 먼저 보낸다
           const inbox=await io('in');onStatus?.(true);
           const tickets=Object.entries(inbox||{});
           for(const [ticket,packet] of tickets)await receive(ticket,packet);
           // 받은 요청은 한 번에 지운다(하나씩 지우면 학생이 많을 때 입장이 몇 초씩 늦어졌다).
           if(tickets.length)await io('in','PATCH',Object.fromEntries(tickets.map(([t])=>[t,null]))).catch(()=>{});
-          busyLoop=tickets.length>0;
-          if(busyLoop)await pushAll();           // 받은 답의 결과도 바로
+          busyLoop=tickets.length>0;if(busyLoop)P.poke();   // 받은 답의 결과도 바로
         }catch{onStatus?.(false)}await nap(busyLoop?100:300);   // 스트림이 막힌 학교망에서도 0.3초마다 확인
       }})();
       const join=new URL(C.join||'index.html',location.href);join.hash=new URLSearchParams({r:room,v:self.pub});
@@ -165,7 +166,7 @@ window.Classroom = (() => {
         const due=t==null?Date.now()-lastFull>700:(t!==tick||Date.now()-lastFull>5000);   // 표시가 없으면(옛 교사 화면) 0.7초마다 통째로
         if(due||pending.size||!heard){tick=t;lastFull=Date.now();await take(await io('out/'+self.pub))}
         onStatus?.(Date.now()-heard<42000);
-      }catch{onStatus?.(false)}await nap(pending.size||!heard?200:300);
+      }catch{onStatus?.(false)}await nap(pending.size||!heard?150:220);
     }})();
     return {mode:'guest',id,clock:()=>Date.now()+skew,onState(cb){ss.push(cb);cb(state)},onPlayers(cb){ps.push(cb);cb(players)},async setPlayer(_,value){
       try{const t=await send(value);await new Promise(done=>{pending.set(t,done);setTimeout(()=>{if(pending.delete(t))done()},9000)})}catch{onStatus?.(false)}

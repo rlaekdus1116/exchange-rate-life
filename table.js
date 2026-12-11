@@ -52,7 +52,7 @@
     return '<section class="portal"><div><h1>환율 인생게임</h1><p>하나의 환율, 여덟 가지 인생.</p><form class="controls" id="entry"><input class="name" id="nm" required minlength="2" maxlength="30" placeholder="두 글자 이상 별명" aria-label="별명"><button class="btn" '+(!connected||joining?'disabled':'')+'>'+(joining?'입장 중…':connected?'수업 입장':'교사 화면에 연결 중…')+'</button></form>'+(!connected&&Date.now()-t0>12000?'<p class="connHint">연결이 오래 걸려? 선생님 화면이 켜져 있는지 확인하고, <b>지금 화면에 띄운 QR</b>을 다시 찍어 줘.</p>':'')+'</div>'+lobbyBoard()+'</section>';
   }
   function waiting(text) {
-    return '<section class="waiting"><img class="deckBack" src="img/poster-3.webp" alt=""><h2>'+text+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
+    return '<section class="waiting full"><img class="deckBack" src="img/poster-3.webp" alt=""><div class="waitText"><h2>'+text+'</h2>'+(text.includes('기다려')?'':'<p>선생님 발표를 기다려 줘.</p>')+'</div></section>';
   }
   function playedRounds(s){
     let count=X.ROUNDS;for(let k=X.BONUS_ROUND;k<=X.LAST_ROUND;k++)if(s.round===k||s.hist?.[k])count=k;
@@ -198,7 +198,7 @@
     const source=c.upGood?moneyNote('USD',dollars,'내는 돈'):moneyNote('KRW',won,'내는 돈');
     const target=c.upGood?moneyNote('KRW',won,'받는 돈'):moneyNote('USD',dollars,'받는 돈');
     const who=chosenStudents(c.id).map(p=>'<strong>'+esc(p.name)+'</strong>').join(' ');
-    const details = host ? moneyKey(n, round()===1 ? null : c) : (round()===1 || mine) && my() ? advResult(my(),round(),n)+moneyResult(my(),round(),n) : '';
+    const details = host ? moneyKey(n, round()===1 ? null : c) : mine && my() ? advResult(my(),round(),n)+moneyResult(my(),round(),n) : '';
     return `<div class="lifePop cityPop" role="dialog" aria-modal="true" aria-labelledby="fxRole">
       <article class="cityScene" data-ticket="${round()}-${c.id}">
         <img class="scenePhoto" src="${c.img}" alt="">
@@ -293,7 +293,7 @@
       if(!state.lives&&round()<=X.ROUNDS)return header+moneyInput(c,n);
       if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답! '+X.plusMan(X.PTS.pred):'아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
-      return header+'<section class="panel mirror">'+newsBar(n)+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?.id===f.id,false):'');
+      return header+'<section class="panel mirror">'+newsBar(n)+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?c.id===f.id:round()===1&&f.id===6,false):'');
     }
     if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p class="myRole"><b>'+title(c)+'</b></p><ul class="myFacts"><li><span>하는 일</span>'+esc(X.storyOf(c,round()).brief)+'</li><li><span>지금 바꾸면</span><b>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</b></li><li class="soft">속보가 뜨면 이 금액이 바뀌어</li></ul></section>';
     return header+waiting('선생님이 발표하고 있어');
@@ -326,9 +326,15 @@
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
   }
   let newsKey,played='',revealedRound,clueSeen;
-  function breaking(){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const d=document.createElement('div');d.className='breaking';d.innerHTML='<b>속보</b><span>달러 값이 움직였다!</span>';document.body.append(d);X.Snd.alarm();setTimeout(()=>d.remove(),2200);
+  // 속보 들어올 때: 지지직(화면 잡음) → JBS 뉴스 스튜디오 화면에 속보 자막
+  function breaking(n){
+    const t=n?esc(newsOf(n).t):'달러 값이 움직였다!';
+    const d=document.createElement('div');d.className='breaking tvBreak';
+    d.innerHTML='<canvas class="tvStatic" width="320" height="180"></canvas><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+t+'</h2></div><div class="ticker"><span>JBS 뉴스 속보 · 환율 인생게임 · 달러 값이 움직인다 · </span></div>';
+    document.body.append(d);
+    const cv=d.querySelector('canvas'),g=cv.getContext('2d'),img=g.createImageData(320,180),t0=Date.now();
+    (function snow(){if(Date.now()-t0>800||!cv.isConnected)return;const a=img.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}g.putImageData(img,0,0);setTimeout(snow,50)})();
+    X.Snd.staticBurst();setTimeout(()=>X.Snd.alarm(),650);setTimeout(()=>d.remove(),3400);
   }
   // 정답 공개 연출 + 모두 제출하면 자동 공개
   let revealing=false,autoKey='',subN=0;
@@ -345,7 +351,7 @@
   }
   function onState(s){
     const k=s.phase==='news'?s.round+'/'+s.hist?.[s.round]?.idx+'/'+s.hist?.[s.round]?.dir:null;
-    if(newsKey!==undefined&&k&&k!==newsKey)breaking();
+    if(newsKey!==undefined&&k&&k!==newsKey)breaking(s.hist?.[s.round]);
     newsKey=k;state=s;
     const c=guest&&choice(players[myId()]),n=hist()[round()];
     const rv=s.phase==='news'&&s.hist?.[s.round]?.revealed===true?s.round:0,mg=guest&&players[myId()]?.r?.[s.round]?.g;

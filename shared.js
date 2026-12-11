@@ -268,6 +268,13 @@ window.EX = (function () {
       // 카드 고르기·뒤집기: 위로 올라가는 밝은 반짝 소리(장조) — 불길하게 들리지 않게
       flip() { swish(0, .2, 1200, 6000, .08); const base = pick([784, 880, 1047]); [1, 1.25, 1.5, 2].forEach((m, i) => bell(base * m, .03 + i * .05, .07, .7)); },
       tick() { tone(vary(1500), 0, .04, 'square', .05); tone(750, 0, .05, 'sine', .05); },
+      // 지지직: 끊겼다 이어지는 TV 잡음
+      staticBurst() {
+        const a = ctx(), o2 = out(); if (!a || !on) return; const len = .7, n = Math.floor(a.sampleRate * len), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+        let gate = 1, next = 0; for (let i = 0; i < n; i++) { if (i >= next) { gate = Math.random() < .7 ? .4 + Math.random() * .6 : .05; next = i + Math.floor(a.sampleRate * (.015 + Math.random() * .05)); } d[i] = (Math.random() * 2 - 1) * gate * (1 - i / n * .5); }
+        const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; src.buffer = b; f.type = 'highpass'; f.frequency.value = 900; g.gain.value = .22;
+        src.connect(f); f.connect(g); g.connect(a.destination); src.start(t);
+      },
       // 속보: 뉴스 시그널(올라가는 아르페지오) + 북소리
       alarm() { [0, .5].forEach(t => { tone(110, t, .25, 'sine', .3); swish(t, .18, 200, 900, .12); }); [523, 659, 784, 1047, 1319].forEach((f, i) => bell(f, .12 + i * .08, .1, 1.1)); tone(880, .6, .5, 'square', .05); },
       win() { [523, 659, 784, 1047].forEach((f, i) => { bell(f, i * .09, .11, 1.2); tone(f / 2, i * .09, .3, 'triangle', .06); }); swish(.3, .5, 2000, 8000, .06); },

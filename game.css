@@ -18,7 +18,7 @@ button.case:active{transform:scale(.97)}
 @keyframes bravePulse{to{transform:scale(1.06)}}
 /* ── 속보: 뉴스 방송 화면처럼 ── */
 .news.tv{position:relative;min-height:clamp(240px,40vh,460px);display:grid;align-content:end;justify-items:stretch;gap:0;padding:0;overflow:hidden;color:#fff;border:3px solid #0d0f12;border-radius:4px;
-  background:linear-gradient(180deg,#0000 35%,#000c 100%),url("img/news-studio.webp") center/cover,
+  background:linear-gradient(180deg,#0000 35%,#000c 100%),url("img/news-studio.webp") center/cover,url("https://d8j0ntlcm91z4.cloudfront.net/user_3ExzQu1zO31VsYTrfsU5XXdmNUj/hf_20261211_014351_96e4d02e-3ceb-4f90-836b-07359a16520c.png") center/cover,
     radial-gradient(ellipse 30% 22% at 18% 30%,#3b82f655,transparent 70%),radial-gradient(ellipse 26% 20% at 80% 26%,#e11d2e44,transparent 70%),
     radial-gradient(circle at 50% 120%,#1e3a8a 0 30%,transparent 60%),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 64px),linear-gradient(180deg,#0b1a3a,#060b18)}
 .news.tv::after{display:none}
@@ -155,3 +155,45 @@ h1,h2,h3{color:inherit}
 .matchPortrait small.hit { color:#aef6c9; }
 @media(prefers-reduced-motion:no-preference){.matchBoard.revealed .matchPortrait{animation:captionEnter .3s ease-out both}.matchPortrait:nth-child(even){animation-delay:.07s}}
 @media(max-width:650px){.matchBoard.awaiting .matchGallery{grid-template-columns:repeat(2,minmax(0,1fr))}.matchTeams{grid-template-columns:1fr}.matchGallery{grid-auto-rows:minmax(116px,1fr)}}
+
+/* 기다리는 화면: 그림을 화면 전체에 꽉 채우고 글씨는 아래에 */
+.waiting.full{position:fixed;inset:0;z-index:30;margin:0;padding:0;border:0;border-radius:0;background:#0d1410;display:block;overflow:hidden}
+.waiting.full .deckBack{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0;animation:none;border:0}
+.waiting.full .waitText{position:absolute;left:0;right:0;bottom:0;padding:90px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(5,10,7,.88) 55%)}
+.waiting.full h2{margin:0;color:#fff;font-size:clamp(26px,4.4vw,54px);text-shadow:0 3px 14px #000}
+.waiting.full p{margin:8px 0 0;color:#f3d98a;font-size:clamp(16px,2.2vw,24px)}
+.studentFull{position:relative;z-index:40}
+
+/* 속보 들어올 때 전체 화면 JBS 방송 */
+.breaking.tvBreak{position:fixed;inset:0;z-index:3000;display:block;padding:0;border:0;border-radius:0;pointer-events:none;text-align:left;animation:tvIn 3.4s ease forwards;
+  background:linear-gradient(180deg,#0000 30%,#000d 100%),url("img/news-studio.webp") center/cover,url("https://d8j0ntlcm91z4.cloudfront.net/user_3ExzQu1zO31VsYTrfsU5XXdmNUj/hf_20261211_014351_96e4d02e-3ceb-4f90-836b-07359a16520c.png") center/cover,radial-gradient(ellipse at 50% 20%,#2f4d8a,#0b1530 70%)}
+.breaking.tvBreak .tvStatic{position:absolute;inset:0;z-index:5;width:100%;height:100%;image-rendering:pixelated;animation:tvSnowOut .8s linear forwards}
+.breaking.tvBreak .tvLogo{position:absolute;top:24px;left:28px;z-index:3;color:#fff;font-weight:900;font-size:clamp(20px,2.6vw,34px);text-shadow:0 2px 8px #000}
+.breaking.tvBreak .tvLogo b{background:#1d4fd8;padding:2px 10px;border-radius:4px;margin-right:6px}
+.breaking.tvBreak .tvLogo i{font-style:normal;background:#e11d2e;margin-left:10px;padding:2px 8px;border-radius:4px;font-size:.7em;animation:blinkTag .8s steps(2) infinite}
+.breaking.tvBreak .lower{position:absolute;left:0;right:0;bottom:64px;z-index:3;display:flex;align-items:stretch;animation:lowerIn .5s .75s cubic-bezier(.2,.9,.3,1.2) both}
+.breaking.tvBreak .lower .tag{background:#e11d2e;color:#fff;font-weight:900;font-size:clamp(26px,4vw,58px);padding:10px 26px;display:flex;align-items:center;border:0;border-radius:0;animation:none}
+.breaking.tvBreak .lower h2{flex:1;margin:0;background:#fff;color:#111;font-weight:900;font-size:clamp(22px,3.4vw,50px);padding:12px 24px;line-height:1.25;text-shadow:none}
+.breaking.tvBreak .ticker{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:3;background:#0b1530;color:#ffd84a;font-weight:800;font-size:clamp(16px,2vw,26px);overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.breaking.tvBreak .ticker span{display:inline-block;padding-left:100%;animation:tick 6s linear infinite}
+@keyframes tvIn{0%{opacity:0;filter:brightness(3)}6%{opacity:1;filter:brightness(1)}88%{opacity:1}100%{opacity:0}}
+@keyframes tvSnow{0%{background-position:0 0,0 0}100%{background-position:0 3px,7px 11px}}
+@keyframes tvSnowOut{0%,70%{opacity:.95}100%{opacity:0}}
+@keyframes lowerIn{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.breaking.tvBreak .tvLogo b{font-family:inherit;font-size:1em;line-height:1.2;animation:none;color:#fff;border:0;text-shadow:none}
+.breaking.tvBreak .lower h2,.breaking.tvBreak .tvLogo{font-family:inherit}
+
+/* 교사 '어떤 인생을 발표할까?' 화면: 큰 그림 카드로 */
+html body .hostGrid .newsBar{font-size:clamp(20px,2.2vw,34px);padding:14px 20px}
+html body .hostGrid .rolePicker{padding:14px 16px}
+html body .hostGrid .rolePicker h3{font-size:clamp(24px,2.6vw,40px);margin:0 0 12px}
+html body .hostGrid .rolePicker>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html body .hostGrid .rolePicker>div button{position:relative;display:block;padding:0;min-height:0;overflow:hidden;border-radius:10px;text-align:left}
+html body .hostGrid .rolePicker .rolePortrait{display:block;width:100%;height:clamp(150px,calc((100svh - 400px)/2),340px);object-fit:cover;object-position:center 25%;border:0;border-radius:0;margin:0}
+html body .hostGrid .rolePicker .roleText{position:absolute;left:0;right:0;bottom:0;display:block;padding:34px 14px 12px;background:linear-gradient(transparent,#000d 45%);color:#fff;font-size:clamp(18px,1.7vw,30px);font-weight:900;line-height:1.2}
+html body .hostGrid .rolePicker .roleText small{display:block;margin-top:4px;font-size:.62em;font-weight:700;color:#f3d98a!important}
+html body .hostGrid .rolePicker button[aria-pressed=true]{outline:4px solid #f3c24a;outline-offset:-4px}
+html body .hostGrid .rolePicker button:hover .rolePortrait{transform:scale(1.04);transition:transform .2s}
+html body .hostGrid [data-action=sortOpen],html body .hostGrid .rolePicker~p{display:block;width:100%;font-size:clamp(18px,1.8vw,28px);padding:14px 22px}
+html body .newsBar .tag{background:#e11d2e!important;color:#fff!important;border:0;font-weight:900}
