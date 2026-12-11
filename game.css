@@ -110,23 +110,17 @@ h1,h2,h3{color:inherit}
 .ledgerCard .fxNotes { align-items: center; gap: clamp(8px, 1.2vw, 16px); }
 .cashItem { min-width: 0; display: grid; gap: 6px; }
 .cashItem > small { font-weight: 700; color: #eee7d4; font-size: clamp(15px,1.3vw,19px); }
-.cashBill {
-  aspect-ratio: 2.8; container-type: inline-size; display: grid; align-items: center;
-  background-size: 100% 100%; background-repeat: no-repeat;
-  border: 1px solid #899a84; border-radius: 3px;
-  box-shadow: 1px 2px #b3baa3, 2px 3px #39483b;
-  color: #203f2f; text-shadow: none;
-}
-.dollarBill { background-color: #f0efdc; background-image: url("img/ledger-dollar.webp"); }
-.wonBill { background-color: #e1eddf; background-image: url("img/ledger-won.webp"); color: #154b34; }
-.cashPrint {
-  margin-left: 7%; width: 55%; display: grid; gap: 1cqi; line-height: 1.1;
-  font-family: "Ledger Serif", Georgia, Batang, serif; font-weight: 700;
-}
-.cashPrint span { font-size: clamp(10px,3.25cqi,15px); letter-spacing: .06em; }
-.cashPrint strong { font-family: inherit; font-size: min(8.1cqi,40px); letter-spacing: -.035em; white-space: nowrap; }
-.cashPrint strong.longAmount { font-size: min(6.3cqi,32px); }
-.cashPrint b { font-size: min(5.3cqi,24px); }
+.cashTotal { font: 700 clamp(23px,3vw,42px)/1.15 "Ledger Serif", Georgia, Batang, serif; color:#fff7e8; }
+.cashStack { position:relative; width:min(100%, 440px); aspect-ratio:2.22; margin-top:calc(var(--layers) * 2px + 6px); }
+.cashStack img { position:absolute; bottom:calc(var(--i) * 2px); left:calc(var(--i) * 1px);
+  width:calc(100% - 12px); height:100%; object-fit:contain; object-position:left bottom;
+  filter:drop-shadow(0 1px 1px #08140d); animation:depositNote .32s cubic-bezier(.2,.72,.25,1) both;
+  animation-delay:calc(var(--i) * 95ms); }
+@keyframes depositNote { from {opacity:0;transform:translateY(-15px) rotate(-2deg)} to {opacity:1;transform:none} }
+@media (prefers-reduced-motion:reduce) { .cashStack img { animation:none; } }
+.cashItem > b { color:#e3f4df; font-size:clamp(18px,1.7vw,25px); }
+.ledgerCard .ledgerIssuer { text-align:center; font-weight:700; margin:14px 0 0; color:#eee7d4; }
+.ledgerCard { max-height:90dvh; overflow-y:auto; }
 @media (max-width: 680px) {
   .ledgerCard .fxNotes { grid-template-columns: minmax(0,1fr); gap: 4px; }
   .ledgerCard .fxNotes > span { justify-self: center; transform: rotate(90deg); line-height: 1; }

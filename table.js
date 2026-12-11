@@ -133,17 +133,24 @@
   function readKo(n){n=Math.round(n);if(n<10000)return X.comma(n);const eok=Math.floor(n/1e8),man=Math.floor(n%1e8/1e4),rest=n%1e4;
     return [eok?X.comma(eok)+'억':'',man?X.comma(man)+'만':'',rest?X.comma(rest):''].filter(Boolean).join(' ');}
   function moneyNote(currency,amount,caption){
-    const won=currency==='KRW';
-    const name = won ? '한국 원' : '미국 달러';
-    const value = X.comma(amount);
+    const won = currency === 'KRW';
+    const unit = won ? 10000 : 100;
+    const unitName = won ? '원' : '달러';
+    const count = Math.floor(amount / unit);
+    const remainder = amount % unit;
+    const groups = [1, 10, 100, 1000, 10000];
+    const group = groups.find(size => count <= size * 10) || Math.ceil(count / 10);
+    const layers = Math.ceil(count / group);
+    const image = won ? 'img/krw-10000.webp' : 'img/usd-100.webp';
+    const notes = Array.from({length: layers}, (_, index) =>
+      `<img src="${image}" alt="" style="--i:${index}">`).join('');
+    const denomination = won ? '만원권' : '100달러권';
     return `<div class="cashItem">
-      <small>${caption} · ${name}</small>
-      <div class="cashBill ${won ? 'wonBill' : 'dollarBill'}">
-        <div class="cashPrint"><span>수업용 견본</span>
-          <strong class="${value.length > 9 ? 'longAmount' : ''}">${won ? '₩' : '$'}${value}</strong>
-          <b>${readKo(amount)} ${won ? '원' : '달러'}</b>
-        </div>
-      </div>
+      <small>${caption} · ${won ? '한국 원' : '미국 달러'}</small>
+      <strong class="cashTotal">${readKo(amount)}${unitName}</strong>
+      ${layers ? `<div class="cashStack" aria-hidden="true" style="--layers:${layers}">${notes}</div>` : ''}
+      <b>${denomination} ${X.comma(count)}장${remainder ? ' + ' + X.comma(remainder) + unitName : ''}</b>
+      ${group > 1 ? `<small>한 묶음 ${X.comma(group)}장${count % group ? ' · 마지막 묶음 ' + X.comma(count % group) + '장' : ''}</small>` : ''}
     </div>`;
   }
   function moneyAt(c,rate,r){
@@ -206,7 +213,7 @@
         <div class="sceneCaption"><p class="sceneRate">1달러 · ${X.BASE.toLocaleString('ko-KR')}원 → ${rate.toLocaleString('ko-KR')}원</p>
           <h3>${esc(story.what)}</h3><p class="sceneChange"><span>${esc(c.fmt(before))}</span><i aria-hidden="true">→</i><strong>${esc(c.fmt(after))}</strong></p>
           <p class="sceneQuote">“${esc(good ? story.win : story.lose)}”</p>
-          <div class="sceneFoot"><b>${good?'유리':'불리'} · ${X.plusMan(score)}</b><details><summary>💱 환전 내역 보기</summary><div class="sceneLedger" data-ledger-close><div class="ledgerCard"><header><h3>💱 환전 내역</h3><button type="button" class="control" data-ledger-close>닫기</button></header><p>${esc(story.brief)}</p><div class="fxNotes">${source}<span>→</span>${target}</div>${details}</div></div></details></div>
+          <div class="sceneFoot"><b>${good?'유리':'불리'} · ${X.plusMan(score)}</b><details><summary>💱 환전 내역 보기</summary><div class="sceneLedger" data-ledger-close><div class="ledgerCard"><header><h3>💱 환전 내역</h3><button type="button" class="control" data-ledger-close>닫기</button></header><p>${esc(story.brief)}</p><div class="fxNotes">${source}<span>→</span>${target}</div><p class="ledgerIssuer">종암은행 발행</p>${details}</div></div></details></div>
         </div>
       </article></div>`;
 
