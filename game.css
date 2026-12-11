@@ -284,3 +284,11 @@ html body .hostGrid .clueStage .clueCard b{font-size:clamp(26px,2.6vw,46px)}
 html body .hostGrid .clueStage .clueQ{font-size:clamp(26px,2.6vw,44px);margin:4px 0}
 html body .hostGrid .clueStage .zoneTag{font-size:clamp(18px,1.6vw,26px)}
 html body .hostGrid .clueStage .stamp{font-size:clamp(44px,5vw,90px)}
+
+/* 글씨체 하나로 통일 (지폐 숫자만 예외) */
+html body,html body :is(h1,h2,h3,h4,p,span,b,strong,em,small,button,a,li,label,input,select,mark,i,div,td,th,figcaption,summary):not(.fxNote *):not(.fxNote){font-family:"FX Sans","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif!important}
+
+/* 추리판 아래 설명칸: 흰 바탕 없애고 글씨 잘 보이게 */
+html body .clueWhy,html body .clueMine,html body .clueCount{background:#213229!important;color:#fff7e0!important;border:1px solid #3d5a49!important}
+html body .clueWhy b{color:#ffcc4c!important}
+html body .clueMine.ok{background:#1c4a2e!important}html body .clueMine.no{background:#4a1c22!important}
