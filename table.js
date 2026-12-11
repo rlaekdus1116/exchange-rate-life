@@ -234,8 +234,8 @@
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
   // 속보 화면 아래로 흘러가는 웃긴 자막(여기만 고치면 바뀜)
-  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..','급식 마라탕 나온 날, 종암중 출석률 120% 기록','2학년 교실 에어컨 리모컨 실종 사건 3일째 미궁','"5분만 더 자게 해 주세요" 전국 중학생 서명 운동 돌입','체육 시간 피구공, 사회 선생님 커피 쪽으로 날아가.. 긴급 대피','종암냥이 오늘도 교무실 앞 순찰 중.. 간식 요구 계속'];
-  function tickerHtml(){const r=round()||1,a=TICKER.slice(r%TICKER.length).concat(TICKER.slice(0,r%TICKER.length)).join('   ·   ');return '<div class="ticker"><span style="animation-duration:'+Math.max(14,Math.round(a.length*0.22))+'s">'+esc(a)+'</span></div>'}
+  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..','2학년 교실 정체 불명 냄새, 원인은 {학생}으로 밝혀져..'];   // {학생} = 들어온 학생 별명 중 하나
+  function tickerHtml(){const r=round()||1,names=Object.values(players).map(p=>p?.name).filter(Boolean).sort(),who=names.length?names[((state.seed||7)+r*31)%names.length]:'종암냥이',list=TICKER.map(t=>t.replace('{학생}',who)),a=list.slice(r%list.length).concat(list.slice(0,r%list.length)).join('   ·   ');return '<div class="ticker"><span style="animation-duration:'+Math.max(14,Math.round(a.length*0.22))+'s">'+esc(a)+'</span></div>'}
   function guessHead(n){return fate(round())+'<section class="news tv guess"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div>'+tickerHtml()+'</section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 '+X.plusMan(X.PTS.pred)+'</small></h3>'}
   // 짝짓기: 8개 인생을 이번 속보에 '웃는 쪽 / 우는 쪽'으로 나누기
   // 짝짓기: '대박' 상자와 '망함' 상자에 인생 카드를 끌어다 넣기(카드를 누르고 상자를 눌러도 됨)
