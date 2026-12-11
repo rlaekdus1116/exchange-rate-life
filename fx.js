@@ -198,7 +198,7 @@
   }
   function answerBox(it) {
     const demand = it.kind === 'd';
-    if (dirOnly()) return '<section class="fxAnswer ' + it.kind + ' dirOnly"><div><p class="answerLabel">정답</p><h2><strong>' + KIND[it.kind] + ' 요인</strong></h2><p class="why">' + (demand ? '달러가 나가는 일' : '달러가 들어오는 일') + '</p></div></section>';
+    if (dirOnly() && koQ(it)) return '<section class="fxAnswer ' + it.kind + ' dirOnly"><div><p class="answerLabel">정답</p><h2><strong>' + KIND[it.kind] + ' 요인</strong></h2><p class="why">' + (demand ? '달러가 나가는 일' : '달러가 들어오는 일') + '</p></div></section>';
     return '<section class="fxAnswer ' + it.kind + '"><div><p class="answerLabel">정답</p><h2><strong>' + KIND[it.kind] + (it.move === 'r' ? ' 증가' : ' 감소') + '</strong><br>' + DIRH(it.dir) +
       '</h2><p class="why">' + esc(it.why.split(' → ')[0]) + '.</p><div class="revealFlow">' +
       bill(demand ? 'won' : 'dollar') + '<b>' + (demand ? '원화 → 달러' : '달러 → 원화') + '</b>' + bill(demand ? 'dollar' : 'won') + '</div></div>' + graph(it) + '</section>';
@@ -216,7 +216,7 @@
       '<g class="shift ' + (sh > 0 ? 'r' : 'l') + '"><path d="' + mover + '" stroke="' + col + '" stroke-width="5" fill="none"/>' + lab(244, d ? 236 : 57, name, col) + '</g>' +
       '<path d="M50 150H210V262" stroke="#73647b" stroke-dasharray="5 5" fill="none"/><circle cx="210" cy="150" r="7" fill="#73647b"/>' + '<text x="6" y="148" fill="#73647b" class="small"><tspan x="6">처음</tspan><tspan x="6" dy="1.1em">환율</tspan></text>' +
       '<g class="after"><path d="M50 ' + p1[1] + 'H' + p1[0] + 'V262" stroke="#954520" stroke-dasharray="5 5" fill="none" stroke-width="2"/><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="9" fill="#954520"/>' +
-      '<text x="6" y="' + (p1[1] - 2) + '" fill="#954520" class="small"><tspan x="6">나중</tspan><tspan x="6" dy="1.1em">환율</tspan></text>' + lab(60, up ? p1[1] - 14 : p1[1] + 30, up ? '환율 ▲' : '환율 ▼', '#954520', 'big') + '</g>' +
+      '<text x="6" y="' + (up ? Math.min(p1[1] - 2, 112) : Math.max(p1[1] - 2, 188)) + '" fill="#954520" class="small"><tspan x="6">나중</tspan><tspan x="6" dy="1.1em">환율</tspan></text>' + lab(60, up ? p1[1] - 14 : p1[1] + 30, up ? '환율 ▲' : '환율 ▼', '#954520', 'big') + '</g>' +
       '</svg><figcaption><b>' + name + '</b> → ' + (d ? '수요' : '공급') + ' 곡선 ' + (sh > 0 ? '오른쪽' : '왼쪽') + ' → 환율 ' + (up ? '▲' : '▼') + '</figcaption></figure>';
   }
 
