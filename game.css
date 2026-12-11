@@ -268,3 +268,19 @@ html body .hostGrid .spread.cases .case{height:max(120px,calc((100svh - 450px)/2
 html body .hostGrid .spread.cases .case .caseWindow{height:100%;padding:0;margin:0}
 html body .hostGrid .spread.cases .case img{height:100%!important}
 html body .hostGrid .spread.cases .case.back{aspect-ratio:auto}
+
+/* 교사 위 메뉴줄: 평소엔 접고, ▼ 메뉴 눌렀을 때만 */
+html body .barline.folded{display:none!important}
+.headToggle{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:55;border:1px solid #f3c24a;border-top:0;border-radius:0 0 10px 10px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:15px;padding:4px 16px 6px;cursor:pointer;opacity:.75}
+.headToggle:hover{opacity:1;background:#f3c24a;color:#17241d}
+.barline:not(.folded)+.headToggle{position:static;transform:none;display:block;margin:-6px auto 6px;opacity:1}
+[data-action=endGame]{border-color:#e46a6a!important;color:#ffb3b3!important}
+
+/* 교사 추리판: 중요한 것만 크게 */
+html body .hostGrid .clueStage .clueCard small,html body .hostGrid .clueStage .zoneNote{display:none}
+html body .hostGrid .clueStage .clueHead h2{font-size:clamp(28px,3vw,50px)}
+html body .hostGrid .clueStage .clueCard img{height:max(160px,calc(100svh - 640px));max-height:none;width:100%;object-fit:cover;object-position:center 25%}
+html body .hostGrid .clueStage .clueCard b{font-size:clamp(26px,2.6vw,46px)}
+html body .hostGrid .clueStage .clueQ{font-size:clamp(26px,2.6vw,44px);margin:4px 0}
+html body .hostGrid .clueStage .zoneTag{font-size:clamp(18px,1.6vw,26px)}
+html body .hostGrid .clueStage .stamp{font-size:clamp(44px,5vw,90px)}
