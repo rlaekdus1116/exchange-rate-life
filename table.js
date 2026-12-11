@@ -43,7 +43,7 @@
   function card(c,active,i){
     const tag=active?'button':'article';
     // 교사가 '카드 뒤집기'를 켜면 뒷면만(누가 누군지 화면에 아예 안 실음)
-    if(state.blind)return '<'+tag+' class="case back" style="--i:'+i+'" '+(active?'aria-label="'+(i+1)+'번 카드 고르기" data-card="'+c.id+'"':'')+'><em class="cardNo" aria-hidden="true">?</em><b class="backNo">'+(i+1)+'</b></'+tag+'>';
+    if(state.blind)return '<'+tag+' class="case back'+(Date.now()-(state.shuf||0)<4000?' shuffling':'')+'" style="--i:'+i+'" '+(active?'aria-label="'+(i+1)+'번 카드 고르기" data-card="'+c.id+'"':'')+'><em class="cardNo" aria-hidden="true">?</em><b class="backNo">'+(i+1)+'</b></'+tag+'>';
     const brave='';   // 보너스는 미리 안 알려 준다(발표 때 깜짝 공개)
     return '<'+tag+' class="case'+(brave?' brave':'')+'" style="--i:'+i+'" '+(active?'aria-label="'+title(c)+' 고르기" data-card="'+c.id+'"':'')+'>'+brave+'<em class="cardNo" aria-hidden="true">?</em><span class="caseWindow"><img src="'+c.img+'" alt=""></span><span class="storyPlate"><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
   }
@@ -88,7 +88,7 @@
   const opened=id=>Boolean(hist()[round()]?.opened?.[id]);
   const remaining=()=>X.CHARS.filter(c=>chosenStudents(c.id).length&&!opened(c.id)).length;
   function rolePicker(comparing=false){
-    const active=comparing?state.compareRole||4:state.focus;
+    const active=comparing?state.compareRole:state.focus;
     return '<section class="rolePicker" aria-label="인생 고르기"><h3>'+(comparing?'어떤 인생을 비교할까?':'어떤 인생을 발표할까?')+'</h3><div>'+cards().map(c=>{
       const count=chosenStudents(c.id).length;
       const status=comparing?'':('<small>'+(opened(c.id)?'발표 끝 ✓':count?'고른 학생 '+count+'명':'아무도 안 고름')+'</small>');
@@ -96,14 +96,16 @@
     }).join('')+'</div></section>';
   }
   function roundComparison(){
-    const c=X.cById(state.compareRole)||X.cById(4);
+    const c=X.cById(state.compareRole);
+    const thirdBtn=()=>button('third','3회차 시작 · 운명의 속보');
+    if(!c)return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+thirdBtn();
     const panels=['up','down'].map(dir=>{
       const rate=X.RATE[dir],amount=c.f(rate),good=c.upGood===(dir==='up');
       const when=[1,2].filter(r=>hist()[r]?.dir===dir);
       const cargo=c.id===4?'<div class="truck" aria-hidden="true"><span class="load">'+('<i></i>'.repeat(Math.round(amount/100)))+'</span><span class="cab"></span></div>':'';
       return '<article class="'+(good?'good':'bad')+'"><h3>달러가 '+(dir==='up'?'비싸지면 ▲':'싸지면 ▼')+'</h3><p>1달러 = '+X.comma(rate)+'원'+(when.length?' <mark>'+when.join('·')+'회차에 실제로 일어남</mark>':'')+'</p>'+cargo+'<strong>'+esc(c.fmt(amount))+'</strong><p>'+esc(c.report[dir])+'</p><p class="verdict">'+(good?'웃는 쪽':'우는 쪽')+'</p></article>';
     }).join('');
-    return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+'<h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+' · 처음(1달러 = 1,000원)에는 '+esc(c.fmt(c.f(X.BASE)))+'</h3><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 아이폰 100대가 들어 있어.</p>':'')+'<p class="ask">이 사람은 달러를 <b>'+(c.upGood?'받아서 원으로 바꾸는':'원으로 사서 내야 하는')+'</b> 사람이야. 그래서 달러가 '+(c.upGood?'비싸지면 웃어.':'비싸지면 울어.')+'</p>'+button('third','3회차 시작 · 운명의 속보(돈 ×2)');
+    return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+'<div class="cmpPop"><div class="cmpCard"><button type="button" class="control cmpClose" data-action="cmpClose">닫기 ✕</button><div class="cmpHead"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+' · 처음(1달러 = 1,000원)에는 '+esc(c.fmt(c.f(X.BASE)))+'</h3></div></div><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 아이폰 100대가 들어 있어.</p>':'')+'<p class="ask">이 사람은 달러를 <b>'+(c.upGood?'받아서 원으로 바꾸는':'원으로 사서 내야 하는')+'</b> 사람이야. 그래서 달러가 '+(c.upGood?'비싸지면 웃어.':'비싸지면 울어.')+'</p></div></div>'+thirdBtn();
   }
   function endRoundControls(){
     const left=remaining(),n=hist()[round()];
@@ -231,7 +233,10 @@
   }
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
-  function guessHead(n){return fate(round())+'<section class="news tv guess"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div><div class="ticker"><span>환율 인생게임 · 이 뉴스가 환율을 바꿀까? · 1달러 = 1,000원에서 출발 · </span></div></section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 '+X.plusMan(X.PTS.pred)+'</small></h3>'}
+  // 속보 화면 아래로 흘러가는 웃긴 자막(여기만 고치면 바뀜)
+  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..','급식 마라탕 나온 날, 종암중 출석률 120% 기록','2학년 교실 에어컨 리모컨 실종 사건 3일째 미궁','"5분만 더 자게 해 주세요" 전국 중학생 서명 운동 돌입','체육 시간 피구공, 사회 선생님 커피 쪽으로 날아가.. 긴급 대피','종암냥이 오늘도 교무실 앞 순찰 중.. 간식 요구 계속'];
+  function tickerHtml(){const r=round()||1,a=TICKER.slice(r%TICKER.length).concat(TICKER.slice(0,r%TICKER.length)).join('   ·   ');return '<div class="ticker"><span style="animation-duration:'+Math.max(14,Math.round(a.length*0.22))+'s">'+esc(a)+'</span></div>'}
+  function guessHead(n){return fate(round())+'<section class="news tv guess"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div>'+tickerHtml()+'</section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 '+X.plusMan(X.PTS.pred)+'</small></h3>'}
   // 짝짓기: 8개 인생을 이번 속보에 '웃는 쪽 / 우는 쪽'으로 나누기
   // 짝짓기: '대박' 상자와 '망함' 상자에 인생 카드를 끌어다 넣기(카드를 누르고 상자를 눌러도 됨)
   let sortDraft={},sortRound=0,sortSel=0;
@@ -338,7 +343,7 @@
   function breaking(n){
     const t=n?esc(newsOf(n).t):'달러 값이 움직였다!';
     const d=document.createElement('div');d.className='breaking tvBreak';
-    d.innerHTML='<canvas class="tvStatic" width="320" height="180"></canvas><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+t+'</h2></div><div class="ticker"><span>JBS 뉴스 속보 · 환율 인생게임 · 달러 값이 움직인다 · </span></div>';
+    d.innerHTML='<canvas class="tvStatic" width="320" height="180"></canvas><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+t+'</h2></div>'+tickerHtml()+'';
     document.body.append(d);
     const cv=d.querySelector('canvas'),g=cv.getContext('2d'),img=g.createImageData(320,180),t0=Date.now();
     (function snow(){if(Date.now()-t0>800||!cv.isConnected)return;const a=img.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}g.putImageData(img,0,0);setTimeout(snow,50)})();
@@ -488,9 +493,10 @@
       schedule();return;
     }
     if(action==='export'&&teacher){csv();return}
+    if(action==='cmpClose'&&teacher){await store.setState({compareRole:null});return}
     if(action==='board'&&teacher){boardOpen=!boardOpen;try{localStorage.setItem('exlife.board',boardOpen?'1':'0')}catch{}last='';schedule();return}
     if(action==='bgm'&&teacher){Bgm.toggle();last='';schedule();return}
-    if(action==='blind'&&teacher){await store.setState({blind:!state.blind});X.Snd.flip();return}
+    if(action==='blind'&&teacher){const on=!state.blind;await store.setState(on?{blind:true,seed:1+Math.floor(Math.random()*1e9),shuf:Date.now()}:{blind:false});X.Snd.flip();return}   // 뒤집을 때 순서도 새로 섞는다
     if(!teacher||busy)return;
     if(action==='start')await store.setState({...playState(1),plan:X.makePlan(),seed:Math.floor(Math.random()*1e9)});
     if(action==='announce'&&phase()==='play'&&!hist()[round()]){
@@ -514,7 +520,7 @@
     if(action==='closeLife'&&phase()==='news')await store.setState({focus:0});
     if(action==='lives'&&phase()==='news'&&!state.lives&&!guessing(hist()[round()])){if(round()===1)await store.setState({lives:true,focus:6,hist:{1:{opened:{6:true},moneyShown:true}}});else await store.setState({lives:true,focus:0,hist:{[round()]:{moneyShown:true}}})}
     if(action==='next'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'){
-      if(round()===2)await store.setState({phase:'compare',compareRole:4});
+      if(round()===2)await store.setState({phase:'compare',compareRole:null});
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
     }
     if(action==='third'&&phase()==='compare'&&round()===2)await store.setState(playState(3));

@@ -230,3 +230,41 @@ html body .hostGrid.tvBg .guessQ{color:#fff;text-shadow:0 2px 8px #000}
 html body .hostGrid.noBoard{grid-template-columns:1fr}
 .boardToggle{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:50;border:1px solid #f3c24a;border-right:0;border-radius:10px 0 0 10px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:18px;padding:16px 8px;cursor:pointer;writing-mode:vertical-rl}
 .boardToggle:hover{background:#f3c24a;color:#17241d}
+
+/* 카드 고르기: 카드가 화면 가로를 꽉 채우게 */
+html body .hostGrid .spread.cases,html body .stage>.spread.cases{max-width:100%!important;width:100%;margin-left:0;margin-right:0}
+html body .hostGrid .spread.cases .case img{height:max(110px,calc((100svh - 430px)/2))!important;max-height:none!important;aspect-ratio:auto;object-fit:cover;object-position:center 30%}
+html body .stage>.spread.cases .case img{height:max(90px,calc((100svh - 360px)/2))!important;max-height:none!important;aspect-ratio:auto;object-fit:cover;object-position:center 30%}
+html body .hostGrid>.panel:has(>.spread.cases) h2{font-size:clamp(1.4rem,2.4vw,2.3rem);margin:4px 0}
+html body .hostGrid>.panel:has(>.spread.cases)>p{margin:2px 0}
+
+/* 짝짓기 정답: 대박 줄, 망함 줄 두 줄로 크게 */
+html body .sortStage:not(:has(.sortPool)) .sortBoxes{grid-template-columns:1fr!important}
+html body .sortStage:not(:has(.sortPool)) .sortBox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+html body .sortStage:not(:has(.sortPool)) .sortBox h3{writing-mode:vertical-rl;margin:0;font-size:clamp(26px,2.8vw,44px)}
+html body .sortStage:not(:has(.sortPool)) .sortBox .sortCard{--sh:max(90px,calc((100svh - 500px)/2))}
+html body .sortStage:not(:has(.sortPool)) .sortBox .sortCard b{font-size:clamp(16px,1.6vw,28px)}
+html body .sortStage .sortCard .vote{font-size:clamp(13px,1.2vw,20px)}
+
+/* 비교 화면: 인생 누르면 팝업 */
+.cmpPop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:3vh 3vw;background:#050a07cc;backdrop-filter:blur(6px);animation:fadeIn .2s}
+.cmpCard{position:relative;width:min(1200px,100%);max-height:94svh;overflow:auto;background:#17241d;border:2px solid #f3c24a;border-radius:16px;padding:20px 24px;color:#fff7e0;box-shadow:0 20px 60px #000}
+.cmpClose{position:absolute;top:12px;right:12px;z-index:2}
+.cmpHead{display:grid;grid-template-columns:clamp(120px,18vw,240px) 1fr;gap:18px;align-items:center;margin-bottom:12px}
+.cmpHead img{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:12px;border:2px solid #f3c24a}
+.cmpHead h2{margin:0 0 6px;font-size:clamp(26px,3vw,46px);color:#f3c24a}
+.cmpCard .roundPair{font-size:clamp(16px,1.5vw,24px)}
+.cmpCard .roundPair strong{font-size:clamp(28px,3.2vw,54px)}
+@keyframes fadeIn{from{opacity:0}}
+
+/* 카드 뒤집을 때 섞는 모습 */
+.case.back.shuffling{animation:cardShuffle 1.6s cubic-bezier(.5,0,.3,1) both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes cardShuffle{0%{transform:none}30%{transform:translate(calc((3.5 - var(--i)) * 18%),-30%) rotate(calc((var(--i) - 3.5) * 6deg)) scale(.85)}55%{transform:translate(calc((var(--i) - 3.5) * 14%),10%) rotate(calc((3.5 - var(--i)) * 5deg)) scale(.9)}80%{transform:translateY(-6%) scale(1.03)}100%{transform:none}}
+html body .hostGrid .spread.cases .case .storyPlate,html body .stage>.spread.cases .case .storyPlate{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,#000d 50%)!important;border:0}
+html body .hostGrid .spread.cases .case .storyPlate b,html body .stage>.spread.cases .case .storyPlate b{color:#fff;font-size:clamp(18px,1.7vw,30px);text-shadow:0 2px 6px #000}
+html body .hostGrid .spread.cases .case img{height:max(110px,calc((100svh - 450px)/2))!important}
+html body .hostGrid .spread.cases{align-items:start}
+html body .hostGrid .spread.cases .case{height:max(120px,calc((100svh - 450px)/2));min-height:0;padding:0;overflow:hidden}
+html body .hostGrid .spread.cases .case .caseWindow{height:100%;padding:0;margin:0}
+html body .hostGrid .spread.cases .case img{height:100%!important}
+html body .hostGrid .spread.cases .case.back{aspect-ratio:auto}
