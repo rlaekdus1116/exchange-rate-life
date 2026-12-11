@@ -100,3 +100,34 @@ h1,h2,h3{color:inherit}
 .sceneNav{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:8px;color:#fff;font-weight:800;text-shadow:0 2px 6px #000}
 .sceneNav .control{min-width:56px;min-height:48px;font-size:1.4rem;background:#ffcc4c!important;color:#1b1407!important;border-color:#ffcc4c!important}
 @media (max-width:900px){.portal,.hosthero{grid-template-columns:1fr!important}.portal .fxLobby,.hosthero .fxLobby{grid-row:3!important}.portal>div:first-child{grid-row:2}}
+
+@font-face {
+  font-family: "Ledger Serif";
+  src: url("fonts/ledger-serif.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+.ledgerCard .fxNotes { align-items: center; gap: clamp(8px, 1.2vw, 16px); }
+.cashItem { min-width: 0; display: grid; gap: 6px; }
+.cashItem > small { font-weight: 700; color: #eee7d4; font-size: clamp(15px,1.3vw,19px); }
+.cashBill {
+  aspect-ratio: 2.8; container-type: inline-size; display: grid; align-items: center;
+  background-size: 100% 100%; background-repeat: no-repeat;
+  border: 1px solid #899a84; border-radius: 3px;
+  box-shadow: 1px 2px #b3baa3, 2px 3px #39483b;
+  color: #203f2f; text-shadow: none;
+}
+.dollarBill { background-color: #f0efdc; background-image: url("img/ledger-dollar.webp"); }
+.wonBill { background-color: #e1eddf; background-image: url("img/ledger-won.webp"); color: #154b34; }
+.cashPrint {
+  margin-left: 7%; width: 55%; display: grid; gap: 1cqi; line-height: 1.1;
+  font-family: "Ledger Serif", Georgia, Batang, serif; font-weight: 700;
+}
+.cashPrint span { font-size: clamp(10px,3.25cqi,15px); letter-spacing: .06em; }
+.cashPrint strong { font-family: inherit; font-size: min(8.1cqi,40px); letter-spacing: -.035em; white-space: nowrap; }
+.cashPrint strong.longAmount { font-size: min(6.3cqi,32px); }
+.cashPrint b { font-size: min(5.3cqi,24px); }
+@media (max-width: 680px) {
+  .ledgerCard .fxNotes { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .ledgerCard .fxNotes > span { justify-self: center; transform: rotate(90deg); line-height: 1; }
+}

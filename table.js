@@ -134,7 +134,17 @@
     return [eok?X.comma(eok)+'억':'',man?X.comma(man)+'만':'',rest?X.comma(rest):''].filter(Boolean).join(' ');}
   function moneyNote(currency,amount,caption){
     const won=currency==='KRW';
-    return '<div class="fxNote '+(won?'krw':'usd')+'"><small>'+caption+' · '+(won?'한국 원':'미국 달러')+'</small><strong>'+(won?'₩':'$')+' '+X.comma(amount)+'</strong><b class="koRead">'+readKo(amount)+(won?' 원':' 달러')+'</b><i aria-hidden="true">'+currency+'</i></div>';
+    const name = won ? '한국 원' : '미국 달러';
+    const value = X.comma(amount);
+    return `<div class="cashItem">
+      <small>${caption} · ${name}</small>
+      <div class="cashBill ${won ? 'wonBill' : 'dollarBill'}">
+        <div class="cashPrint"><span>수업용 견본</span>
+          <strong class="${value.length > 9 ? 'longAmount' : ''}">${won ? '₩' : '$'}${value}</strong>
+          <b>${readKo(amount)} ${won ? '원' : '달러'}</b>
+        </div>
+      </div>
+    </div>`;
   }
   function moneyAt(c,rate,r){
     const after=X.storyOf(c,r).value(rate);
