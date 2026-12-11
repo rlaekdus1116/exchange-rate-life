@@ -131,8 +131,11 @@ window.EX = (function () {
   const advAnswer = (rr,news,round) => round === 1 ? (news.dir === 'up' ? 'good' : 'bad') : cById(rr?.c) ? sortAnswer(cById(rr.c),news) : null;
   const advShown = (rr,news,round) => round === 1 ? !!news?.moneyShown : !!news?.opened?.[rr?.c];
   const advScore = (rr,news,round) => rr?.ad && news?.dir && advShown(rr,news,round) && rr.ad === advAnswer(rr,news,round) ? PTS.adv : 0;
+  // 잘 안 고르는 '외국인 근로자'를 고르면 보너스(2·3회차)
+  const BRAVE = { id: 2, pts: 50 };
+  const braveScore = (rr,round) => round > 1 && rr?.c === BRAVE.id ? BRAVE.pts : 0;
   function roundScore(rr,news,round) {
-    const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news) + advScore(rr,news,round);
+    const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news) + advScore(rr,news,round) + braveScore(rr,round);
     if (news && 'opened' in news && !(news.opened || {})[rr?.c]) return g;
     const o = outcome(rr,news);
     return g + (o ? PTS[o]*MULT(round) : 0);
@@ -303,7 +306,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { advAnswer, advShown, CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { BRAVE, advAnswer, advShown, CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();
