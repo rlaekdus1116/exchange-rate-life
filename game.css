@@ -238,10 +238,10 @@ html body .stage>.spread.cases .case img{height:max(90px,calc((100svh - 360px)/2
 html body .hostGrid>.panel:has(>.spread.cases) h2{font-size:clamp(1.4rem,2.4vw,2.3rem);margin:4px 0}
 html body .hostGrid>.panel:has(>.spread.cases)>p{margin:2px 0}
 
-/* 짝짓기 정답: 대박 줄, 망함 줄 두 줄로 크게 */
-html body .sortStage:not(:has(.sortPool)) .sortBoxes{grid-template-columns:1fr!important}
-html body .sortStage:not(:has(.sortPool)) .sortBox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
-html body .sortStage:not(:has(.sortPool)) .sortBox h3{writing-mode:vertical-rl;margin:0;font-size:clamp(26px,2.8vw,44px)}
+/* 짝짓기 정답: 왼쪽 대박, 오른쪽 망함. 칸마다 카드 2×2로 크게 */
+html body .sortStage:not(:has(.sortPool)) .sortBoxes{grid-template-columns:1fr 1fr!important}
+html body .sortStage:not(:has(.sortPool)) .sortBox h3{margin:0 0 6px;text-align:center;font-size:clamp(28px,3vw,48px)}
+html body .sortStage:not(:has(.sortPool)) .sortBox .sortCards{grid-template-columns:1fr 1fr}
 html body .sortStage:not(:has(.sortPool)) .sortBox .sortCard{--sh:max(90px,calc((100svh - 500px)/2))}
 html body .sortStage:not(:has(.sortPool)) .sortBox .sortCard b{font-size:clamp(16px,1.6vw,28px)}
 html body .sortStage .sortCard .vote{font-size:clamp(13px,1.2vw,20px)}
