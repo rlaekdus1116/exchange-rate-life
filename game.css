@@ -131,3 +131,27 @@ h1,h2,h3{color:inherit}
   .ledgerCard .fxNotes { grid-template-columns: minmax(0,1fr); gap: 4px; }
   .ledgerCard .fxNotes > span { justify-self: center; transform: rotate(90deg); line-height: 1; }
 }
+
+/* 학생의 제출 대기와 공개 결과를 같은 인물 카드로 연결한다. */
+#app:has(.matchBoard) { min-height: 100dvh; display:flex; flex-direction:column; }
+.matchBoard { flex:1; display:flex; flex-direction:column; gap:10px; color:#fff7e5; padding-bottom:8px; }
+.matchBoard header { display:flex; flex-wrap:wrap; align-items:center; gap:4px 22px; }
+.matchBoard header h2 { font-size:clamp(26px,3.1vw,56px); }
+.matchBoard header p { color:#e1dbcb; font-size:clamp(16px,1.5vw,26px); }
+.matchBoard header strong { display:inline-block; margin-left:.4em; background:#ffda78; color:#20231b; border-radius:4px; padding:2px 9px; }
+.matchGallery,.matchTeams { display:grid; gap:clamp(5px,.7vw,12px); flex:1; }
+.matchBoard.awaiting .matchGallery { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.matchTeams,.matchTeam .matchGallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.matchGallery { grid-auto-rows:minmax(110px,1fr); }
+.matchTeam { display:flex; flex-direction:column; padding:clamp(5px,.6vw,12px); gap:6px; background:#173d2c; border-top:4px solid #73dfa6; }
+.matchTeam.bad { background:#452129; border-color:#ff99a8; }
+.matchTeam h3 { font-size:clamp(20px,2vw,34px); color:#acf1cc; }.matchTeam.bad h3 { color:#ffc2ca; }
+.matchPortrait { position:relative; overflow:hidden; min-width:0; border-radius:5px; background:#181d19; isolation:isolate; display:flex; align-items:flex-end; }
+.matchPortrait img { position:absolute; inset:0; z-index:-2; width:100%;height:100%;object-fit:cover;object-position:center 28%; }
+.matchPortrait::before { content:""; position:absolute; inset:25% 0 0; z-index:-1; background:linear-gradient(transparent,#090f0ade); }
+.matchPortrait>div { padding:clamp(5px,.7vw,12px); display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; }
+.matchPortrait b { font-size:clamp(16px,1.5vw,28px);line-height:1.2;text-shadow:0 1px 4px #000; }
+.matchPortrait small { background:#1b201e; color:#fff0d4; border-radius:3px; padding:2px 5px; font-size:clamp(13px,1vw,19px); }
+.matchPortrait small.hit { color:#aef6c9; }
+@media(prefers-reduced-motion:no-preference){.matchBoard.revealed .matchPortrait{animation:captionEnter .3s ease-out both}.matchPortrait:nth-child(even){animation-delay:.07s}}
+@media(max-width:650px){.matchBoard.awaiting .matchGallery{grid-template-columns:repeat(2,minmax(0,1fr))}.matchTeams{grid-template-columns:1fr}.matchGallery{grid-auto-rows:minmax(116px,1fr)}}

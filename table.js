@@ -244,12 +244,22 @@
   function studentSort(n){
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
     if(sortRound!==round()){sortRound=round();sortDraft={};sortSel=0}
-    if(shown&&mine){const right=X.CHARS.filter(c=>mine[c.id]===X.sortAnswer(c,n)).length;
-      const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{const ok=mine[c.id]===k;return chip(c,ok?' ok':' no').replace('</b></div>','</b><small class="vote">'+(ok?'맞힘':'내 답: '+(LABEL[mine[c.id]]||'없음'))+'</small></div>')}).join('');
-      return '<section class="sortStage mine"><h2>짝짓기 결과 · '+right+' / 8 맞힘 <small>'+X.plusMan(right*X.PTS.sort)+'</small></h2><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
-    if(shown){const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>chip(c,'')).join('');
-      return '<section class="sortStage mine"><h2>짝짓기 정답 <small>제출 안 함</small></h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>'}
-    if(mine)return '<section class="panel mirror"><h2>제출 완료!</h2><p>선생님이 정답을 공개할 때까지 기다려.</p></section>';
+    if(shown || mine){
+      const photo=(c,label,matched)=>`<article class="matchPortrait"><img src="${c.img}" alt=""><div><b>${title(c)}</b>${label ? '<small class="'+(matched?'hit':'pick')+'">'+label+'</small>' : ''}</div></article>`;
+      if(!shown){
+        const portraits=cards().map(c=>photo(c,'내 선택 · '+(LABEL[mine[c.id]]||'없음'),false)).join('');
+        return '<section class="matchBoard awaiting"><header><h2>제출 완료!</h2><p>선생님이 정답을 공개하면 결과가 열려.</p></header><div class="matchGallery">'+portraits+'</div></section>';
+      }
+      const right=X.CHARS.filter(c=>mine?.[c.id]===X.sortAnswer(c,n)).length;
+      const groups=['good','bad'].map(k=>{
+        const portraits=X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{
+          const hit=mine?.[c.id]===k;
+          return photo(c,mine?(hit?'✓ 맞힘':'내 답 · '+(LABEL[mine[c.id]]||'없음')):'',hit);
+        }).join('');
+        return '<section class="matchTeam '+k+'"><h3>'+LABEL[k]+'</h3><div class="matchGallery">'+portraits+'</div></section>';
+      }).join('');
+      return '<section class="matchBoard revealed"><header><h2>짝짓기 결과</h2>'+(mine?'<p><b>'+right+' / '+X.CHARS.length+' 맞힘</b> <strong>'+X.plusMan(right*X.PTS.sort)+'</strong></p>':'<p>제출 안 함</p>')+'</header><div class="matchTeams">'+groups+'</div></section>';
+    }
     const left=cards().filter(c=>!sortDraft[c.id]);
     const inBox=k=>X.CHARS.filter(c=>sortDraft[c.id]===k).map(c=>chip(c,sortSel===c.id?' sel':'')).join('');
     return '<section class="sortStage mine"><h2>짝짓기</h2><p>'+sortDir(n)+'<br>카드를 <b>대박</b>·<b>망함</b> 상자로 끌어다 놓아. (카드를 누르고 상자를 눌러도 돼) 맞힐 때마다 '+X.plusMan(X.PTS.sort)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div>'+(left.length?'<div class="sortPool" data-sortbox="pool">'+left.map(c=>chip(c,sortSel===c.id?' sel':'')).join('')+'</div>':'')+'<button class="btn" data-sortsend '+(left.length?'disabled':'')+'>'+(left.length?left.length+'장 더 넣어 줘':'제출하기')+'</button></section>';
