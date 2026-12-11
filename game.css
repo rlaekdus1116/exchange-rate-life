@@ -191,3 +191,42 @@ html body .hostGrid .rolePicker button[aria-pressed=true]{outline:4px solid #f3c
 html body .hostGrid .rolePicker button:hover .rolePortrait{transform:scale(1.04);transition:transform .2s}
 html body .hostGrid [data-action=sortOpen],html body .hostGrid .rolePicker~p{display:block;width:100%;font-size:clamp(18px,1.8vw,28px);padding:14px 22px}
 html body .newsBar .tag{background:#e11d2e!important;color:#fff!important;border:0;font-weight:900}
+
+/* 기다리는 화면: 글씨 없이 그림만 꽉 */
+.waiting.full .waitText{display:none}
+.waiting.full{z-index:30}
+
+/* 발표 때 외국인 근로자 깜짝 보너스 */
+.sceneFoot .braveWin{background:#f3c24a;color:#1b1406;padding:6px 14px;border-radius:999px;animation:stamp .5s cubic-bezier(.2,.9,.3,1.5)}
+
+/* 짝짓기: 큰 그림 카드로 한 화면에 */
+html body .sortStage{padding:12px 16px}
+html body .sortStage h2{font-size:clamp(22px,2.4vw,38px);margin:0 0 6px}
+html body .sortStage>p{margin:0 0 8px}
+html body .sortStage .sortBoxes{gap:12px}
+html body .sortStage .sortBox{min-height:0;padding:8px 10px}
+html body .sortStage .sortBox h3{margin:0 0 6px;font-size:clamp(22px,2.4vw,38px)}
+html body .sortStage .sortCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:clamp(48px,7svh,100px)}
+html body .sortStage .sortPool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px}
+html body .sortStage .sortCard{position:relative;display:block;padding:0;min-height:0;overflow:hidden;border-radius:10px;text-align:left}
+html body .sortStage .sortCard img{display:block;width:100%;height:var(--sh,clamp(96px,calc((100svh - 600px)/2),280px));object-fit:cover;object-position:center 25%;border:0;border-radius:0;margin:0}
+html body .sortStage .sortCard b{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 8px;background:linear-gradient(transparent,#000d 45%);color:#fff;font-size:clamp(16px,1.6vw,28px);font-weight:900;line-height:1.2}
+html body .sortStage .sortCard .vote{position:absolute;top:6px;left:6px;background:#000b;color:#f3d98a!important;padding:3px 8px;border-radius:6px;font-size:clamp(13px,1.1vw,18px);font-weight:800}
+html body .sortStage .sortBox .sortCard{--sh:clamp(70px,calc((100svh - 420px)/2.6),220px)}
+html body .sortStage .sortBox .sortCard b{font-size:clamp(14px,1.3vw,22px)}
+html body .sortStage .sortCard.sel{outline:4px solid #f3c24a;outline-offset:-4px}
+@media(max-width:700px){html body .sortStage .sortPool,html body .sortStage .sortCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 속보 화면: 스튜디오 그림을 화면 전체 배경으로 */
+html body:has(.hostGrid.tvBg),html body:has(.panel.mirror .news.tv){background:linear-gradient(180deg,#0003,#000a),url("img/news-studio.webp") center/cover,url("https://d8j0ntlcm91z4.cloudfront.net/user_3ExzQu1zO31VsYTrfsU5XXdmNUj/hf_20261211_014351_96e4d02e-3ceb-4f90-836b-07359a16520c.png") center/cover,radial-gradient(ellipse at 50% 20%,#2f4d8a,#0b1530 70%)!important;background-attachment:fixed!important}
+html body:has(.hostGrid.tvBg) #app,html body:has(.panel.mirror .news.tv) #app{background:transparent!important}
+html body .hostGrid.tvBg>.panel,html body .panel.mirror:has(.news.tv){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html body .hostGrid.tvBg .news.tv,html body .panel.mirror .news.tv{background:transparent!important;border:0!important;box-shadow:none!important;min-height:clamp(200px,34svh,500px)}
+html body .hostGrid.tvBg .scores,html body:has(.hostGrid.tvBg) .barline{background:#0b1530cc!important}
+html body .hostGrid.tvBg .guessCount p{background:#0b1530cc!important}
+html body .hostGrid.tvBg .guessQ{color:#fff;text-shadow:0 2px 8px #000}
+
+/* 실시간 순위 접기·펼치기 */
+html body .hostGrid.noBoard{grid-template-columns:1fr}
+.boardToggle{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:50;border:1px solid #f3c24a;border-right:0;border-radius:10px 0 0 10px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:18px;padding:16px 8px;cursor:pointer;writing-mode:vertical-rl}
+.boardToggle:hover{background:#f3c24a;color:#17241d}

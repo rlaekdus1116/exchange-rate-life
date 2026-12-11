@@ -132,7 +132,7 @@ window.EX = (function () {
   const advShown = (rr,news,round) => round === 1 ? !!news?.moneyShown : !!news?.opened?.[rr?.c];
   const advScore = (rr,news,round) => rr?.ad && news?.dir && advShown(rr,news,round) && rr.ad === advAnswer(rr,news,round) ? PTS.adv : 0;
   // 잘 안 고르는 '외국인 근로자'를 고르면 보너스(2·3회차)
-  const BRAVE = { id: 2, pts: 50 };
+  const BRAVE = { id: 2, pts: 150 };   // 외국인 근로자: 2·3회차에 고르면 발표 때 깜짝 +150만
   const braveScore = (rr,round) => round > 1 && rr?.c === BRAVE.id ? BRAVE.pts : 0;
   function roundScore(rr,news,round) {
     const g = guessScore(rr,news) + sortScore(rr,news) + quizScore(rr,news) + advScore(rr,news,round) + braveScore(rr,round);

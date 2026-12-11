@@ -44,7 +44,7 @@
     const tag=active?'button':'article';
     // 교사가 '카드 뒤집기'를 켜면 뒷면만(누가 누군지 화면에 아예 안 실음)
     if(state.blind)return '<'+tag+' class="case back" style="--i:'+i+'" '+(active?'aria-label="'+(i+1)+'번 카드 고르기" data-card="'+c.id+'"':'')+'><em class="cardNo" aria-hidden="true">?</em><b class="backNo">'+(i+1)+'</b></'+tag+'>';
-    const brave=c.id===X.BRAVE.id&&round()>1?'<em class="braveTag">★ 고르면 '+X.plusMan(X.BRAVE.pts)+' 보너스</em>':'';
+    const brave='';   // 보너스는 미리 안 알려 준다(발표 때 깜짝 공개)
     return '<'+tag+' class="case'+(brave?' brave':'')+'" style="--i:'+i+'" '+(active?'aria-label="'+title(c)+' 고르기" data-card="'+c.id+'"':'')+'>'+brave+'<em class="cardNo" aria-hidden="true">?</em><span class="caseWindow"><img src="'+c.img+'" alt=""></span><span class="storyPlate"><b>'+title(c)+'</b><small class="caseBrief">'+esc(X.storyOf(c,round()).brief)+'</small></span></'+tag+'>';
   }
   const deck=active=>'<div class="spread cases">'+cards().map((c,i)=>card(c,active,i)).join('')+'</div>';
@@ -113,7 +113,7 @@
     if(round()<X.ROUNDS)return button('next',round()===2?'두 회차 비교하기':'다음 회차 시작');
     return button('clue','추리판 시작 · '+X.CLUES+'문제')+button('next','최종 순위 발표');
   }
-  const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'▲ 달러 비싸짐':'▼ 달러 싸짐');
+  const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'▲ 환율 상승':'▼ 환율 하락');
   function answerLine(n){
     const all=Object.values(players),right=all.filter(p=>p.r?.[round()]?.g===n.dir).length;
     return all.length?'<p class="answer">맞힌 학생 <b>'+right+' / '+all.length+'명</b></p>':'';
@@ -213,7 +213,7 @@
         <div class="sceneCaption"><p class="sceneRate">1달러 · ${X.BASE.toLocaleString('ko-KR')}원 → ${rate.toLocaleString('ko-KR')}원</p>
           <h3>${esc(story.what)}</h3><p class="sceneChange"><span>${esc(c.fmt(before))}</span><i aria-hidden="true">→</i><strong>${esc(c.fmt(after))}</strong></p>
           <p class="sceneQuote">“${esc(good ? story.win : story.lose)}”</p>
-          <div class="sceneFoot"><b>${good?'유리':'불리'} · ${X.plusMan(score)}</b><details><summary>💱 환전 내역 보기</summary><div class="sceneLedger" data-ledger-close><div class="ledgerCard"><header><h3>💱 환전 내역</h3><button type="button" class="control" data-ledger-close>닫기</button></header><p>${esc(story.brief)}</p><div class="fxNotes">${source}<span>→</span>${target}</div><p class="ledgerIssuer">종암은행 발행</p>${details}</div></div></details></div>
+          <div class="sceneFoot"><b>${good?'유리':'불리'} · ${X.plusMan(score)}</b>${c.id===X.BRAVE.id&&round()>1?'<b class="braveWin">🎉 깜짝 보너스 '+X.plusMan(X.BRAVE.pts)+' 포함!</b>':''}<details><summary>💱 환전 내역 보기</summary><div class="sceneLedger" data-ledger-close><div class="ledgerCard"><header><h3>💱 환전 내역</h3><button type="button" class="control" data-ledger-close>닫기</button></header><p>${esc(story.brief)}</p><div class="fxNotes">${source}<span>→</span>${target}</div><p class="ledgerIssuer">종암은행 발행</p>${details}</div></div></details></div>
         </div>
       </article></div>`;
 
@@ -305,6 +305,7 @@
     if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p class="myRole"><b>'+title(c)+'</b></p><ul class="myFacts"><li><span>하는 일</span>'+esc(X.storyOf(c,round()).brief)+'</li><li><span>지금 바꾸면</span><b>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</b></li><li class="soft">속보가 뜨면 이 금액이 바뀌어</li></ul></section>';
     return header+waiting('선생님이 발표하고 있어');
   }
+  let boardOpen=(()=>{try{return localStorage.getItem('exlife.board')!=='0'}catch{return true}})();
   function board(){
     const rows=standings();let rank=0,previous;
     const join=phase()==='lobby'?'<section class="gardenJoin"><h2>수업 입장</h2><button class="gardenCode" data-action="qr" aria-label="학생 입장 QR 확대"></button></section>':'';
@@ -327,7 +328,7 @@
     else if(ph==='compare')main=roundComparison();
     else if(ph==='clue')main=clueView(true);
     else main=finale();
-    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+(ph==='clue'?'추리판':r+'회차')+' · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'<a class="control" href="fx-teacher.html">수요·공급 구별하기 ▶</a></div></header><div class="hostGrid" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+board()+'</div>';
+    return '<header class="barline"><h1>환율 인생게임</h1><div class="toolbar">'+button('classes',esc(className())+' · 반 선택')+'<span>'+(ph==='clue'?'추리판':r+'회차')+' · '+(connected?'입장 연결됨':'입장 연결 확인 중')+'</span>'+button('export','기록 CSV')+button('bgm',Bgm.on?'음악 끄기':'음악 켜기')+button('fullscreen',expanded()?'전체화면 종료':'전체화면')+'<a class="control" href="fx-teacher.html">수요·공급 구별하기 ▶</a></div></header><div class="hostGrid'+(boardOpen?'':' noBoard')+(ph==='news'&&n&&!state.lives?' tvBg':'')+'" data-phase="'+esc(ph)+'"><section class="panel">'+main+'</section>'+(boardOpen?board():'')+'</div><button type="button" class="boardToggle" data-action="board" aria-label="'+(boardOpen?'순위 접기':'순위 펼치기')+'">'+(boardOpen?'▶':'◀ 순위')+'</button>';
   }
   function qr(size){
     if(!qrCanvas){const q=new QRCode(0,1);q.addData(store.url);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*5;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#082727';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*5,(y+4)*5,5,5);qrCanvas=c}const c=document.createElement('canvas');c.width=c.height=qrCanvas.width;c.getContext('2d').drawImage(qrCanvas,0,0);c.style.maxWidth=size+'px';return c;
@@ -487,6 +488,7 @@
       schedule();return;
     }
     if(action==='export'&&teacher){csv();return}
+    if(action==='board'&&teacher){boardOpen=!boardOpen;try{localStorage.setItem('exlife.board',boardOpen?'1':'0')}catch{}last='';schedule();return}
     if(action==='bgm'&&teacher){Bgm.toggle();last='';schedule();return}
     if(action==='blind'&&teacher){await store.setState({blind:!state.blind});X.Snd.flip();return}
     if(!teacher||busy)return;
