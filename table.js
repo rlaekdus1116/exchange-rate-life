@@ -96,16 +96,46 @@
     }).join('')+'</div></section>';
   }
   function roundComparison(){
-    const c=X.cById(state.compareRole);
-    const thirdBtn=()=>button('third','3회차 시작 · 운명의 속보');
-    if(!c)return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+thirdBtn();
-    const panels=['up','down'].map(dir=>{
-      const rate=X.RATE[dir],amount=c.f(rate),good=c.upGood===(dir==='up');
-      const when=[1,2].filter(r=>hist()[r]?.dir===dir);
-      const cargo=c.id===4?'<div class="truck" aria-hidden="true"><span class="load">'+('<i></i>'.repeat(Math.round(amount/100)))+'</span><span class="cab"></span></div>':'';
-      return '<article class="'+(good?'good':'bad')+'"><h3>환율이 '+(dir==='up'?'상승하면 ▲':'하락하면 ▼')+'</h3><p>1달러 = '+X.comma(rate)+'원'+(when.length?' <mark>'+when.join('·')+'회차에 실제로 일어남</mark>':'')+'</p>'+cargo+'<strong>'+esc(c.fmt(amount))+'</strong><p>'+esc(c.report[dir])+'</p><i class="verdictEmoji" aria-label="'+(good?'좋음':'나쁨')+'">'+(good?'😄':'😭')+'</i></article>';
+    const c = X.cById(state.compareRole);
+    const picker = '<h2>환율이 바뀌면 어떻게 될까?</h2>' + rolePicker(true);
+    const next = button('third','3회차 시작 · 운명의 속보');
+    if(!c) return picker + next;
+
+    const start = c.f(X.BASE);
+    const directions = ['up','down'];
+    const largest = Math.max(start, ...directions.map(dir => c.f(X.RATE[dir])));
+    const bar = (label,value) => `<div class="cmpBar">
+      <span>${label}</span>
+      <div aria-hidden="true"><i style="width:${100 * value / largest}%"></i></div>
+      <b>${esc(c.fmt(value))}</b>
+    </div>`;
+    const panels = directions.map(dir => {
+      const rate = X.RATE[dir];
+      const amount = c.f(rate);
+      const good = c.upGood === (dir === 'up');
+      const difference = c.fmt(Math.abs(amount - start));
+      return `<article class="${good ? 'good' : 'bad'}">
+        <header><h3>환율이 ${dir === 'up' ? '오르면' : '내리면'}</h3>
+          <b>${good ? '유리' : '불리'}</b>
+        </header>
+        <p>1달러 = ${X.comma(rate)}원</p>
+        <div class="cmpBars">
+          ${bar('처음',start)}
+          ${bar('지금',amount)}
+        </div>
+        <strong>${esc(difference)} ${amount > start ? '늘어' : '줄어'}</strong>
+        <p>${esc(c.report[dir])}</p>
+      </article>`;
     }).join('');
-    return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+'<div class="cmpPop"><div class="cmpCard"><button type="button" class="control cmpClose" data-action="cmpClose">닫기 ✕</button><div class="cmpHead"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+' · 처음(1달러 = 1,000원)에는 '+esc(c.fmt(c.f(X.BASE)))+'</h3></div></div><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 아이폰 100대가 들어 있어.</p>':'')+'<p class="ask">이 사람은 달러를 <b>'+(c.upGood?'받아서 원으로 바꾸는':'원으로 사서 내야 하는')+'</b> 사람이야. 그래서 환율이 오르면 '+(c.upGood?'웃어 😄':'울어 😭')+'</p></div></div>'+thirdBtn();
+    return picker + `<div class="cmpPop"><div class="cmpCard" role="dialog" aria-labelledby="cmpName">
+      <button type="button" class="control cmpClose" data-action="cmpClose">닫기</button>
+      <div class="cmpHead">
+        <img src="${esc(c.img)}" alt="">
+        <div><h2 id="cmpName">${title(c)}</h2><p>${esc(c.sit)}</p></div>
+      </div>
+      <div class="cmpBase"><b>${esc(c.measure)}</b><span>처음엔 1달러 = ${X.comma(X.BASE)}원</span></div>
+      <div class="roundPair">${panels}</div>
+    </div></div>` + next;
   }
   function endRoundControls(){
     const left=remaining(),n=hist()[round()];

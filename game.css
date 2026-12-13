@@ -396,7 +396,38 @@ body.headOpen #app:has(.decision) .studentFull { padding-top:calc(env(safe-area-
   @keyframes resultExit { to { opacity:0; } }
 }
 
-/* 비교 팝업: 좋음/나쁨은 빈 곳에 큰 이모지로 */
-.roundPair article{position:relative}
-.roundPair .verdictEmoji{position:absolute;right:clamp(12px,2vw,28px);top:clamp(10px,1.4vw,20px);font-style:normal;font-size:clamp(60px,7vw,120px);line-height:1;pointer-events:none;filter:drop-shadow(0 4px 10px #0008)}
-.roundPair article:has(.verdictEmoji){padding-right:clamp(90px,9vw,160px)!important}
+/* 환율 비교 */
+.cmpPop { z-index:3600; grid-template-columns:minmax(0,1fr); }
+.cmpCard { padding:clamp(12px,2vmin,24px); }
+.cmpHead { grid-template-columns:clamp(126px,20vw,260px) 1fr; padding-right:76px; }
+.cmpHead img { aspect-ratio:3/2; }
+.cmpHead p,.cmpBase { font-size:clamp(18px,1.85vw,26px); }
+.cmpBase,.cmpCard article header { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.cmpBase { margin:14px 0 10px; }
+.cmpBase span { color:#dbd5c2; font-size:.88em; }
+.cmpCard .roundPair article { --tone:#ffafa5; min-width:0; gap:4px; align-content:start; }
+.cmpCard .roundPair article.good { --tone:#9ff1c3; }
+.cmpCard article header b { padding:2px .6em; background:var(--tone); color:#14251d; border-radius:5px; }
+.cmpCard article h3 { font-size:clamp(21px,2.2vw,32px); font-weight:800; }
+.cmpBars { display:grid; gap:8px; padding:14px 0; font-variant-numeric:tabular-nums; }
+.cmpBar { display:grid; grid-template-columns:auto minmax(24px,1fr) 7em; gap:10px; align-items:center; }
+.cmpBar b { text-align:right; font-size:1.13em; }
+.cmpBar div { background:#06181170; border-radius:3px; overflow:hidden; }
+.cmpBar i { display:block; background:var(--tone); height:.8em; transform-origin:left; }
+.cmpBar:first-child { color:#e0dbcf; }
+.cmpBar:first-child i { background:#c4c5b7; }
+.cmpCard .roundPair strong { font-weight:800; font-size:clamp(24px,2.65vw,40px); white-space:normal; }
+@media (prefers-reduced-motion:no-preference) {
+  .cmpBar:last-child i { animation:compareFill .5s ease-out; }
+  @keyframes compareFill { from {transform:scaleX(0)} }
+}
+@media (max-width:740px) {
+  .cmpHead { grid-template-columns:92px 1fr; padding-right:0; gap:10px; }
+  .cmpHead h2 { font-size:21px; padding-right:65px; }
+  .cmpHead img { aspect-ratio:1; }
+  .cmpHead p { font-size:16px; }
+  .cmpCard .roundPair { grid-template-columns:1fr; gap:10px; }
+  .cmpCard .roundPair article { padding:12px; }
+  .cmpBars { padding:6px 0; gap:4px; }
+  .cmpClose { padding:4px 10px; }
+}
