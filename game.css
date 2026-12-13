@@ -287,3 +287,7 @@ html body,html body :is(h1,h2,h3,h4,p,span,b,strong,em,small,button,a,li,label,i
 html body .clueWhy,html body .clueMine,html body .clueCount{background:#213229!important;color:#fff7e0!important;border:1px solid #3d5a49!important}
 html body .clueWhy b{color:#ffcc4c!important}
 html body .clueMine.ok{background:#1c4a2e!important}html body .clueMine.no{background:#4a1c22!important}
+
+/* 인생 발표 창: 아이패드 전체화면에서도 아래 화면이 비치지 않게 */
+html body .lifePop.cityPop{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;min-height:100%;min-height:100lvh;z-index:3000;box-shadow:0 0 0 100vmax #0b0f0c}
+html body .lifePop.cityPop .cityScene{height:100%}
