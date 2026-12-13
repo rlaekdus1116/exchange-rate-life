@@ -60,4 +60,7 @@ window.Fun = (() => {
   b.addEventListener('click', () => set(!document.body.classList.contains('headOpen')));
   const start = () => { document.body.append(b); let open = false; try { open = localStorage.getItem(KEY) === '1' } catch { } set(open) };
   document.body ? start() : addEventListener('DOMContentLoaded', start);
+  // 전체화면으로 바꾸면 메뉴는 바로 접는다
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (document.fullscreenElement || document.webkitFullscreenElement) set(false) });
+  new MutationObserver(() => { if (document.body.classList.contains('expanded') && document.body.classList.contains('headOpen') && !b.dataset.ex) { b.dataset.ex = 1; set(false) } else if (!document.body.classList.contains('expanded')) delete b.dataset.ex }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
