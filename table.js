@@ -285,7 +285,7 @@
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
   // 속보 화면 아래로 흘러가는 웃긴 자막(여기만 고치면 바뀜)
-  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..','2학년 교실 정체 불명 냄새, 원인은 {학생}으로 밝혀져..'];   // {학생} = 들어온 학생 별명 중 하나
+  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..'];   // 속보 화면 아래 자막
   function tickerHtml(){const r=round()||1,names=Object.values(players).map(p=>p?.name).filter(Boolean).sort(),who=names.length?names[((state.seed||7)+r*31)%names.length]:'종암냥이',list=TICKER.map(t=>t.replace('{학생}',who)),a=list.slice(r%list.length).concat(list.slice(0,r%list.length)).join('   ·   ');return '<div class="ticker"><span style="animation-duration:'+Math.max(14,Math.round(a.length*0.22))+'s">'+esc(a)+'</span></div>'}
   function guessHead(n){return fate(round())+'<section class="news tv guess"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div>'+tickerHtml()+'</section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 '+X.plusMan(X.PTS.pred)+'</small></h3>'}
   // 짝짓기: 8개 인생을 이번 속보에 '웃는 쪽 / 우는 쪽'으로 나누기
@@ -299,8 +299,9 @@
     const right=c=>all.filter(p=>p.r?.[r]?.s?.[c.id]===X.sortAnswer(c,n)).length;
     const votes=c=>'<small class="vote">대박 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='good').length+' · 망함 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='bad').length+'</small>';
     if(shown){
-      const inBox=k=>X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>chip(c,'',' title=""').replace('</b></div>','</b><small class="vote">맞힌 친구 '+right(c)+' / '+all.length+'</small></div>')).join('');
-      return '<section class="sortStage"><h2>짝짓기 정답</h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good',inBox('good'))+box('bad',inBox('bad'))+'</div></section>';
+      // 학생 화면과 같은 모양(큰 사진 카드)으로 보여 준다
+      const team=k=>'<section class="matchTeam '+k+'"><h3>'+LABEL[k]+'</h3><div class="matchGallery">'+X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>'<article class="matchPortrait"><img src="'+c.img+'" alt=""><div><b>'+title(c)+'</b><small class="hit">맞힌 친구 '+right(c)+' / '+all.length+'</small></div></article>').join('')+'</div></section>';
+      return '<section class="matchBoard revealed hostMatch"><header><h2>짝짓기 정답</h2><p>'+sortDir(n)+'</p></header><div class="matchTeams">'+team('good')+team('bad')+'</div></section>';
     }
     return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
   }
@@ -433,10 +434,10 @@
     if(newsKey!==undefined&&k&&k!==newsKey)breaking(s.hist?.[s.round]);
     newsKey=k;state=s;
     const c=guest&&choice(players[myId()]),n=hist()[round()];
-    const rv=s.phase==='news'&&s.hist?.[s.round]?.revealed===true?s.round:0,mg=guest&&players[myId()]?.r?.[s.round]?.g;
+    const rv=s.phase==='news'&&s.hist?.[s.round]?.revealed===true?s.round:0,mg=guest&&!teacher&&players[myId()]?.r?.[s.round]?.g;
     if(rv&&rv!==revealedRound&&revealedRound!==undefined&&mg){const ok=mg===s.hist[s.round].dir;(ok?X.Snd.win:X.Snd.lose)();showResult(ok,X.PTS.pred,s.hist[s.round].dir)}
     revealedRound=rv;
-    const ck=s.phase==='clue'&&s.clue?.shown?(s.clue.i||0)+1:0,cm=guest&&players[myId()]?.clue?.[s.clue?.i||0];
+    const ck=s.phase==='clue'&&s.clue?.shown?(s.clue.i||0)+1:0,cm=guest&&!teacher?players[myId()]?.clue?.[s.clue?.i||0]:null;
     if(ck&&ck!==clueSeen&&clueSeen!==undefined&&cm!=null){const it=s.clue.items[s.clue.i||0],ok=cm===it.good;(ok?X.Snd.win:X.Snd.lose)();showResult(ok,X.PTS.clue,it.dir,X.cById(it.good))}
     clueSeen=ck;
     const f=X.cById(s.focus),key=s.phase==='news'&&s.lives&&f?round()+'/'+f.id:'';

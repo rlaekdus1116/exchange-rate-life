@@ -9,9 +9,9 @@
 button.case:hover,button.case:focus-visible{transform:translateY(-6px) scale(1.03);box-shadow:0 0 0 3px #ffcc4c,0 14px 30px #000b;z-index:2}
 button.case:active{transform:scale(.97)}
 /* 카드 뒷면(교사가 '카드 뒤집기'를 켰을 때) */
-.case.back{display:grid!important;place-items:center;aspect-ratio:4/3;position:relative;background:#193b30 url("img/jongam-card-back.webp") center / cover no-repeat!important;border:1px solid #a3966f!important}
-.case.back .cardNo{display:none!important}
-.case.back .backNo{position:absolute;left:7px;top:7px;min-width:1.55em;padding:2px 4px;box-sizing:border-box;border:1px solid #b4ab83;border-radius:3px;background:#143328;color:#fff2ce;font-size:clamp(16px,1.4vw,22px);line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+.case.back{display:grid!important;place-items:center;aspect-ratio:4/3;background:radial-gradient(circle at 50% 45%,#1f3a2c 0 34%,transparent 35%),repeating-linear-gradient(45deg,#14251d 0 12px,#183024 12px 24px)!important;border:3px solid #ffcc4c!important;position:relative}
+.case.back .cardNo{display:block!important;font-style:normal;font-weight:900;font-size:clamp(2.6rem,6vw,5rem);color:#ffcc4c;text-shadow:0 3px 0 #000}
+.case.back .backNo{position:absolute;left:10px;top:6px;color:#ffe8a3;font-size:clamp(.9rem,1.4vw,1.3rem)}
 /* 외국인 근로자 보너스 띠 */
 .case.brave{position:relative;box-shadow:0 0 0 3px #ffcc4c,0 0 22px #ffcc4c88}
 .braveTag{position:absolute;z-index:3;top:8px;left:-4px;font-style:normal;font-weight:900;font-size:clamp(.72rem,1.05vw,1rem);background:#ffcc4c;color:#1b1407;padding:.2em .7em .2em .9em;border-radius:0 20px 20px 0;box-shadow:0 2px 8px #0008;animation:bravePulse 1.2s ease-in-out infinite alternate}
@@ -431,3 +431,20 @@ body.headOpen #app:has(.decision) .studentFull { padding-top:calc(env(safe-area-
   .cmpBars { padding:6px 0; gap:4px; }
   .cmpClose { padding:4px 10px; }
 }
+
+/* 교사 짝짓기 정답: 학생 화면과 같은 큰 사진 카드, 한 화면에 */
+html body .hostMatch .matchGallery{grid-auto-rows:max(110px,calc((100svh - 430px)/2))}
+html body .hostMatch .matchPortrait b{font-size:clamp(18px,1.7vw,32px)}
+html body .hostMatch .matchPortrait small{font-size:clamp(14px,1.2vw,22px)}
+html body .hostMatch header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* 학생 '선생님이 인생을 고르는 중' 방송 화면: JBS 로고와 속보 자막 안 겹치게 */
+html body .tvWait .news.tv{padding-top:clamp(56px,8vw,80px)!important}
+html body .tvWait .news.tv .tvLogo{top:12px;left:14px}
+
+/* 카드 고르기: 카드가 칸을 가로로 꽉 채우게 */
+html body .hostGrid .spread.cases .case,html body .hostGrid .spread.cases .case .caseWindow,html body .hostGrid .spread.cases .case img{width:100%!important;max-width:none!important;justify-self:stretch}
+html body .hostGrid .spread.cases{gap:10px!important;justify-items:stretch}
+html body .hostGrid .spread.cases .case{height:max(120px,calc((100svh - 400px)/2))!important}
+html body .hostGrid:has(.hostMatch) .newsBar{display:none}
+html body .hostMatch .matchGallery{grid-auto-rows:max(110px,calc((100svh - 300px)/2))!important}
