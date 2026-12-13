@@ -448,3 +448,7 @@ html body .hostGrid .spread.cases{gap:10px!important;justify-items:stretch}
 html body .hostGrid .spread.cases .case{height:max(120px,calc((100svh - 400px)/2))!important}
 html body .hostGrid:has(.hostMatch) .newsBar{display:none}
 html body .hostMatch .matchGallery{grid-auto-rows:max(110px,calc((100svh - 300px)/2))!important}
+
+/* 비교 팝업: 환율 숫자 크게 */
+html body .cmpBase span{font-size:clamp(24px,2.6vw,40px);font-weight:900;color:#ffe7a6}
+html body .cmpCard .cmpRate{font-size:clamp(28px,3.2vw,50px);font-weight:900;color:#fff;margin:6px 0 10px;line-height:1.15}

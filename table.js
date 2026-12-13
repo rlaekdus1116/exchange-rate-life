@@ -118,7 +118,7 @@
         <header><h3>환율이 ${dir === 'up' ? '오르면' : '내리면'}</h3>
           <b>${good ? '유리' : '불리'}</b>
         </header>
-        <p>1달러 = ${X.comma(rate)}원</p>
+        <p class="cmpRate">1달러 = ${X.comma(rate)}원</p>
         <div class="cmpBars">
           ${bar('처음',start)}
           ${bar('지금',amount)}
