@@ -169,8 +169,30 @@
   // 계산 문제 채점 결과 (선생님이 결과를 공개한 뒤에만 보임)
   function moneyResult(p,r,n){ return ''; }   // 계산 문제는 뺐다
   function moneyKey(n,c){ return ''; }   // 계산 문제는 뺐다
-  function advInput(c,n){
-    return newsBar(n)+'<section class="advQ"><small>'+(round()===1?'1,000달러를 가진 나':title(c))+'</small><h2>이 속보로 내 인생은?</h2><div class="advBtns"><button type="button" class="good" data-adv="good">😊<b>유리해졌다</b></button><button type="button" class="bad" data-adv="bad">😢<b>불리해졌다</b></button></div><p class="dim">맞히면 '+X.plusMan(X.PTS.adv)+' · 내 인생이 발표될 때 공개!</p></section>';
+  function advInput(role,n,submitted){
+    const first = round() === 1;
+    const name = first ? '1,000달러를 가진 나' : title(role);
+    const brief = first ? '가진 달러를 한국 돈으로 바꾸려고 해.' : esc(X.storyOf(role,round()).brief);
+    const controls = submitted
+      ? `<div class="decisionSent" role="status">선택 완료</div>`
+      : `<h2 id="decisionTitle">나한테 유리할까, 불리할까?</h2>
+         <div class="decisionButtons" role="group" aria-labelledby="decisionTitle">
+           <button type="button" data-adv="good">유리해졌다</button>
+           <button type="button" data-adv="bad">불리해졌다</button>
+         </div>`;
+    return `<section class="decision" data-ticket="decision-${round()}-${role.id}">
+      <header class="decisionNews">
+        <div><strong>속보</strong><b>${esc(newsOf(n).t)}</b></div>
+        <p>1달러 <span>${X.comma(X.BASE)}원</span> → <b>${X.comma(X.RATE[n.dir])}원</b>
+          <em class="${n.dir === 'up' ? 'rise' : 'fall'}">환율 ${n.dir === 'up' ? '상승' : '하락'}</em>
+        </p>
+      </header>
+      <div class="decisionArt"><img src="${esc(role.img)}" alt=""></div>
+      <div class="decisionStory"><h3>${name}</h3><p>${brief}</p></div>
+      <footer>${controls}
+        <p>맞히면 <b>${X.plusMan(X.PTS.adv)}</b> · 선생님이 정답을 공개해</p>
+      </footer>
+    </section>`;
   }
   function advResult(p,r,n){
     const rr=p?.r?.[r];if(!rr||!n||!X.advShown(rr,n,r))return '';
@@ -181,8 +203,7 @@
   function moneyInput(c,n){
     const task=moneyTask(c,round());
     if(!task)return waiting('선생님 발표를 기다려 줘.');
-    if(my().r?.[round()]?.ad==null)return advInput(c,n);
-    return waiting('골랐어! 내 인생 발표를 기다려 줘.');
+    return advInput(task.role,n,my().r?.[round()]?.ad != null);
   }
   function calcKey(k){
     if(k==='open'){calc.open=true;return}
