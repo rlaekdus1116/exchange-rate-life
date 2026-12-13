@@ -257,7 +257,7 @@
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
     if(sortRound!==round()){sortRound=round();sortDraft={};sortSel=0}
     if(shown || mine){
-      const photo=(c,label,matched)=>`<article class="matchPortrait"><img src="${c.img}" alt=""><div><b>${title(c)}</b>${label ? '<small class="'+(matched?'hit':'pick')+'">'+label+'</small>' : ''}</div></article>`;
+      const photo=(c,label,matched,ox)=>`<article class="matchPortrait"><img src="${c.img}" alt="">${ox?'<i class="ox '+(ox==='O'?'o':'x')+'">'+ox+'</i>':''}<div><b>${title(c)}</b>${label ? '<small class="'+(matched?'hit':'pick')+'">'+label+'</small>' : ''}</div></article>`;
       if(!shown){
         const portraits=cards().map(c=>photo(c,'내 선택 · '+(LABEL[mine[c.id]]||'없음'),false)).join('');
         return '<section class="matchBoard awaiting"><header><h2>제출 완료!</h2><p>선생님이 정답을 공개하면 결과가 열려.</p></header><div class="matchGallery">'+portraits+'</div></section>';
@@ -266,7 +266,7 @@
       const groups=['good','bad'].map(k=>{
         const portraits=X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>{
           const hit=mine?.[c.id]===k;
-          return photo(c,mine?(hit?'✓ 맞힘':'내 답 · '+(LABEL[mine[c.id]]||'없음')):'',hit);
+          return photo(c,mine&&!hit?'내 답 · '+(LABEL[mine[c.id]]||'없음'):'',hit,mine?(hit?'O':'X'):'');
         }).join('');
         return '<section class="matchTeam '+k+'"><h3>'+LABEL[k]+'</h3><div class="matchGallery">'+portraits+'</div></section>';
       }).join('');
@@ -305,7 +305,7 @@
       if(!state.lives&&round()<=X.ROUNDS)return header+moneyInput(c,n);
       if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답! '+X.plusMan(X.PTS.pred):'아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
-      return header+'<section class="panel mirror">'+newsBar(n)+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?c.id===f.id:round()===1&&f.id===6,false):'');
+      return header+'<section class="panel mirror tvWait"><section class="news tv '+n.dir+'"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div><div class="tvRate '+n.dir+'"><b>'+(n.dir==='up'?'▲ 환율 상승':'▼ 환율 하락')+'</b><span>1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원</span></div>'+tickerHtml()+'</section>'+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?c.id===f.id:round()===1&&f.id===6,false):'');
     }
     if(c)return header+'<section class="waiting mine">'+fate(round())+'<img src="'+c.img+'" alt=""><h2>'+(ph==='news'?'곧 내 인생이 열려!':'선택 완료!')+'</h2><p class="myRole"><b>'+title(c)+'</b></p><ul class="myFacts"><li><span>하는 일</span>'+esc(X.storyOf(c,round()).brief)+'</li><li><span>지금 바꾸면</span><b>'+esc(c.fmt(X.storyOf(c,round()).value(X.BASE)))+'</b></li><li class="soft">속보가 뜨면 이 금액이 바뀌어</li></ul></section>';
     return header+waiting('선생님이 발표하고 있어');

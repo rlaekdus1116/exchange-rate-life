@@ -291,3 +291,17 @@ html body .clueMine.ok{background:#1c4a2e!important}html body .clueMine.no{backg
 /* 인생 발표 창: 아이패드 전체화면에서도 아래 화면이 비치지 않게 */
 html body .lifePop.cityPop{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;min-height:100%;min-height:100lvh;z-index:3000;box-shadow:0 0 0 100vmax #0b0f0c}
 html body .lifePop.cityPop .cityScene{height:100%}
+
+/* 학생 짝짓기 결과: 가운데 큰 O / X */
+.matchPortrait{position:relative}
+.matchPortrait .ox{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-style:normal;font-weight:900;font-size:clamp(70px,22vw,170px);line-height:1;pointer-events:none;text-shadow:0 4px 18px #000c;animation:oxPop .45s cubic-bezier(.2,.9,.3,1.5) both}
+.matchPortrait .ox.o{color:#5ee08f;-webkit-text-stroke:3px #0b3a1e}
+.matchPortrait .ox.x{color:#ff5b6b;-webkit-text-stroke:3px #4a0b12}
+@keyframes oxPop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+
+/* 학생 '선생님이 인생을 고르는 중': 속보 방송 화면 + 환율 상승/하락 크게 */
+html body .tvWait .news.tv{position:relative;min-height:clamp(320px,55svh,620px);border-radius:14px;overflow:hidden;padding:0;margin-bottom:14px}
+.tvRate{position:relative;z-index:3;text-align:center;padding:6px 10px 14px}
+.tvRate b{display:block;font-size:clamp(44px,11vw,110px);font-weight:900;line-height:1.1;text-shadow:0 4px 16px #000}
+.tvRate.up b{color:#ff5b6b}.tvRate.down b{color:#6aa8ff}
+.tvRate span{display:inline-block;margin-top:6px;background:#000a;color:#fff;font-weight:800;font-size:clamp(18px,4.4vw,34px);padding:4px 14px;border-radius:8px}
