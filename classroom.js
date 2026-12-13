@@ -98,9 +98,9 @@ window.Classroom = (() => {
           }
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
             await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});
-          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.ad==null&&['good','bad'].includes(p?.r?.[r]?.ad))
+          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.MAX_ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.ad==null&&['good','bad'].includes(p?.r?.[r]?.ad))
             await store.setPlayer(id,{r:{[r]:{ad:p.r[r].ad}}});
-          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.money==null&&Number.isSafeInteger(p?.r?.[r]?.money)&&p.r[r].money>=0)
+          else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===true&&!state.lives&&r<=EX.MAX_ROUNDS&&(r===1||existing.r?.[r]?.c)&&existing.r?.[r]?.money==null&&Number.isSafeInteger(p?.r?.[r]?.money)&&p.r[r].money>=0)
             {const task=EX.moneyTask(EX.cById(existing.r?.[r]?.c),r),dir=state.hist?.[r]?.dir;
              await store.setPlayer(id,{r:{[r]:{money:p.r[r].money,mok:!!task&&!!dir&&p.r[r].money===EX.moneyAnswer(task,dir,r)}}});}
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.sort==='open'&&!existing.r?.[r]?.s&&p?.r?.[r]?.s&&typeof p.r[r].s==='object'){
@@ -109,7 +109,7 @@ window.Classroom = (() => {
           }
           else if(existing&&state.phase==='play'&&!state.pick?.done&&!existing.r?.[r]?.c&&Number.isInteger(p?.r?.[r]?.c)&&EX.cById(p.r[r].c))
             {const m=p.r[r].m,ok=m&&Array.isArray(m.a)&&m.a.length===3&&m.a.every(x=>EX.cById(x))&&m.a.includes(p.r[r].c)&&m.a.includes(m.f)&&m.a.includes(m.o)&&typeof m.sw==='boolean';
-             await store.setPlayer(id,{r:{[r]:ok&&r>EX.ROUNDS?{c:p.r[r].c,m:{a:m.a,f:m.f,o:m.o,sw:m.sw}}:{c:p.r[r].c}}});}
+             await store.setPlayer(id,{r:{[r]:ok&&r>EX.MAX_ROUNDS?{c:p.r[r].c,m:{a:m.a,f:m.f,o:m.o,sw:m.sw}}:{c:p.r[r].c}}});}
         }catch{/* Ignore malformed or stale messages. */}
       }
       // 바뀐 화면을 학생마다 보내고, 다 보냈으면 작은 표시(out/_tick)를 바꾼다 → 학생 기기는 이 표시만 자주 확인

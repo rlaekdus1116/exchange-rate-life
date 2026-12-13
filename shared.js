@@ -4,9 +4,10 @@ window.EX = (function () {
   /* ───────── 환율 ───────── */
   const BASE = 1000;                 // 시작 환율: 1달러 = 1,000원
   const RATE = { up: 2000, down: 500 };
-  const ROUNDS = 3;
+  const ROUNDS = 3;                 // 기본 3회차. 그 뒤엔 선생님이 '한 판 더'를 눌러 5회차까지 이어 갈 수 있다
+  const MAX_ROUNDS = 5;
   const BONUS_ROUND = ROUNDS + 1;
-  const LAST_ROUND = ROUNDS;         // 3회차까지. 그 뒤는 '추리판'(망한 사람 보고 대박 맞히기)
+  const LAST_ROUND = MAX_ROUNDS;     // 점수는 실제로 한 회차까지 모두 더한다(안 한 회차는 0)
   // 모든 회차 무작위. (예전: 1회차 무조건 상승·2회차 무조건 하락 → 먼저 한 반이 소문내면 다음 반은 정답을 알고 고름)
   // 두 방향 비교는 2회차 뒤 비교 화면이 실제 결과와 상관없이 '오르면/내리면'을 나란히 보여 준다.
   // 속보 방향: 3회차 안에 상승·하락이 둘 다 나오되 번갈아 나오지 않게(예: 상승→하락→하락) — 학생이 다음 방향을 예측하지 못하게
@@ -180,7 +181,7 @@ window.EX = (function () {
   }
   function moneyTask(c,r){
     const role=r===1?cById(6):c;
-    if(!role||r>ROUNDS)return null;
+    if(!role||r>MAX_ROUNDS)return null;
     const dollarAnswer=[1,2,4].includes(role.id);
     const base=moneyAt(role,BASE,r);
     const m=base.won/10000,principal=dollarAnswer?(m>=10000?comma(m/10000)+'억 원을':comma(m)+'만 원을'):comma(base.dollars)+'달러를';
@@ -313,7 +314,7 @@ window.EX = (function () {
   const face = c => c && c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : `<span class="cemo">${c ? c.e : ''}</span>`;
   const OUT = { win: { e: '', t: '대박', col: '#2fbf71' }, same: { e: '', t: '본전', col: '#8a94a6' }, lose: { e: '', t: '망함', col: '#ff5a6e' } };
 
-  return { BRAVE, advAnswer, advShown, CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
+  return { MAX_ROUNDS, BRAVE, advAnswer, advShown, CLUES, makeClues, clueScore, START, man, plusMan, moneyTask, moneyAnswer, quizScore, storyOf, makePlan, sortAnswer, sortScore, balance, BASE, RATE, ROUNDS, BONUS_ROUND, LAST_ROUND, directionFor, MULT, PTS, CHARS, cById, NEWS, OUT,
            outcome, rateOf, roundScore, total, wins, quiz, pickChar,
            makeStore, Snd, esc, norm, pid, face, comma, won, usd, hasKey: false };
 })();

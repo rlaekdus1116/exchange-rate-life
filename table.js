@@ -7,7 +7,7 @@
   const round=()=>state.round||1,phase=()=>state.phase||'lobby',hist=()=>state.hist||{},myId=()=>store?.id||'demo',my=()=>players[myId()],choice=(p,r=round())=>X.cById(p?.r?.[r]?.c);
   const standings=()=>Object.entries(players).map(([id,p])=>({id,p,score:p.score??X.balance(id,p,state)})).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name,'ko'));
   const classes=()=>{try{return JSON.parse(localStorage.getItem('exlife.classes')||'null')||{default:'기본 반'}}catch{return {default:'기본 반'}}};
-  const fate=r=>r===X.ROUNDS?'<em class="fateBadge">마지막 속보!</em>':'';
+  const fate=r=>r===X.MAX_ROUNDS?'<em class="fateBadge">마지막 속보!</em>':r>X.ROUNDS?'<em class="fateBadge">보너스 '+r+'회차!</em>':'';
   const newsOf=n=>(X.NEWS[n?.dir]||[])[n?.idx]||{t:'달러 값이 움직였다!',why:''};
   const classId=new URLSearchParams(location.search).get('class')||'default';
   const className=()=>classes()[classId]||'기본 반';
@@ -143,7 +143,8 @@
     if(!n?.sort)return button('sortOpen','짝짓기 · 누가 웃고 누가 울었을까?');
     if(n.sort==='open'){const all=Object.values(players),done=all.filter(p=>p.r?.[round()]?.s).length;return '<p>'+done+' / '+all.length+'명 제출</p>'+button('sortShow','정답 공개')}
     if(round()<X.ROUNDS)return button('next',round()===2?'두 회차 비교하기':'다음 회차 시작');
-    return button('clue','추리판 시작 · '+X.CLUES+'문제')+button('next','최종 순위 발표');
+    // 3회차부터는 선생님이 시간·반응 보고 고른다: 한 판 더(5회차까지) / 추리판 / 최종 순위
+    return (round()<X.MAX_ROUNDS?button('more','한 판 더 · '+(round()+1)+'회차'):'')+button('clue','추리판 시작 · '+X.CLUES+'문제')+button('next','최종 순위 발표');
   }
   const rateText=n=>'1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원 '+(n.dir==='up'?'▲ 환율 상승':'▼ 환율 하락');
   function answerLine(n){
@@ -247,7 +248,7 @@
     if(calc.expr.length<16)calc.expr+=k;
   }
   function moneyCount(){
-    if(round()>X.ROUNDS)return '';
+    if(round()>X.MAX_ROUNDS)return '';
     const eligible=Object.values(players).filter(p=>moneyTask(choice(p),round()));
     return '<div class="moneyCount">'+(round()===1?'1,000달러를 가진 나':'내 인생')+' · 유리했을까 불리했을까?<b>제출 '+eligible.filter(p=>p.r?.[round()]?.ad!=null).length+' / '+eligible.length+'명</b></div>';
   }
@@ -354,7 +355,7 @@
       const g=my().r?.[round()]?.g;
       if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ▲':'하락 ▼')+'</b></p>':guessBtns)+'</section>';
       if(n.sort)return header+studentSort(n);
-      if(!state.lives&&round()<=X.ROUNDS)return header+moneyInput(c,n);
+      if(!state.lives&&round()<=X.MAX_ROUNDS)return header+moneyInput(c,n);
       if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답 · '+X.plusMan(X.PTS.pred):'오답 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror tvWait"><section class="news tv '+n.dir+'"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div><div class="tvRate '+n.dir+'"><b>'+(n.dir==='up'?'▲ 환율 상승':'▼ 환율 하락')+'</b><span>1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원</span></div>'+tickerHtml()+'</section>'+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?c.id===f.id:round()===1&&f.id===6,false):'');
@@ -592,7 +593,8 @@
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
     }
     if(action==='third'&&phase()==='compare'&&round()===2)await store.setState(playState(3));
-    if(action==='clue'&&phase()==='news'&&round()===X.ROUNDS&&hist()[round()]?.sort==='shown'){await store.setState({phase:'clue',focus:0,lives:false,clue:{i:0,shown:false,items:X.makeClues()}});X.Snd.mystic();return}
+    if(action==='more'&&phase()==='news'&&!remaining()&&round()>=X.ROUNDS&&round()<X.MAX_ROUNDS&&hist()[round()]?.sort==='shown')await store.setState(playState(round()+1));
+    if(action==='clue'&&phase()==='news'&&round()>=X.ROUNDS&&hist()[round()]?.sort==='shown'){await store.setState({phase:'clue',focus:0,lives:false,clue:{i:0,shown:false,items:X.makeClues()}});X.Snd.mystic();return}
     if(action==='clueShow'&&phase()==='clue'&&!clue().shown){revealClue();return}
     if(action==='clueNext'&&phase()==='clue'&&clue().shown&&(clue().i||0)+1<clue().items.length){await store.setState({clue:{i:(clue().i||0)+1,shown:false}});X.Snd.ding();return}
     if(action==='next'&&phase()==='clue'&&clue().shown){await store.setState({phase:'final'});return}
