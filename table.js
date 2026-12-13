@@ -69,17 +69,17 @@
     const k=c.i||0,shown=!!c.shown,all=Object.values(players),mine=host?null:my()?.clue?.[k];
     const cnt=id=>all.filter(p=>p.clue?.[k]===id).length,done=all.filter(p=>p.clue?.[k]!=null).length;
     const head='<div class="clueHead"><span class="tag">추리 '+(k+1)+' / '+c.items.length+'</span><h2>이번 속보는 비밀! 그런데…</h2></div>';
-    const lost='<div class="clueLost"><p class="zoneTag">📰 속보 힌트</p><div class="lostWrap">'+clueFace(X.cById(it.show),' lost','')+'<p class="stamp bad">망했대!</p></div><p class="zoneNote">이번 속보에 이 사람은 망했대</p></div>';
+    const lost='<div class="clueLost"><p class="zoneTag">속보 힌트</p><div class="lostWrap">'+clueFace(X.cById(it.show),' lost','')+'<p class="stamp bad">망했대!</p></div><p class="zoneNote">이번 속보에 이 사람은 망했대</p></div>';
     const opt=id=>{const ch=X.cById(id),ok=id===it.good;
       if(shown)return clueFace(ch,ok?' win':' fade','').replace('</div>','<em>'+(ok?'대박':'망함')+(host?' · '+cnt(id)+'명':mine===id?' · 내 선택':'')+'</em></div>');
       if(host)return clueFace(ch,'','');
       return clueFace(ch,mine===id?' on':'',mine==null?'data-clue="'+id+'"':'');};
-    const q='<p class="zoneTag pick">'+(shown?'🎉 정답 공개':'👆 둘 중에 골라!')+'</p><h3 class="clueQ">'+(shown?'대박 난 사람은?':'그럼 <b>대박 난 사람</b>은 누구?')+'</h3>';
+    const q='<p class="zoneTag pick">'+(shown?'정답 공개':'둘 중에 골라!')+'</p><h3 class="clueQ">'+(shown?'대박 난 사람은?':'그럼 <b>대박 난 사람</b>은 누구?')+'</h3>';
     let tail='';
     if(shown){
       const ok=mine===it.good;
-      tail='<p class="clueWhy">'+clueWhy(it)+'</p>'+(host?'':'<p class="clueMine '+(mine==null?'none':ok?'ok':'no')+'">'+(mine==null?'이번엔 못 골랐어':ok?'정답! '+X.plusMan(X.PTS.clue):'아쉽! 정답은 '+title(X.cById(it.good)))+'</p>');
-    }else tail=host?'<p class="clueCount">제출 <b>'+done+' / '+all.length+'</b>명</p>':mine!=null?'<p class="clueMine wait">골랐어! 선생님이 정답을 공개할 때까지 기다려.</p>':'<p class="clueTip">힌트: 망한 사람은 달러를 받는 사람일까, 내는 사람일까? 맞히면 '+X.plusMan(X.PTS.clue)+'</p>';
+      tail='<p class="clueWhy">'+clueWhy(it)+'</p>'+(host?'':'<p class="clueMine '+(mine==null?'none':ok?'ok':'no')+'">'+(mine==null?'이번엔 못 골랐어':ok?'정답 · '+X.plusMan(X.PTS.clue):'오답 · 정답은 '+title(X.cById(it.good)))+'</p>');
+    }else tail=host?'<p class="clueCount">제출 <b>'+done+' / '+all.length+'</b>명</p>':mine!=null?'<p class="clueMine wait">선택 완료</p>':'<p class="clueTip">힌트: 망한 사람은 달러를 받는 사람일까, 내는 사람일까? 맞히면 '+X.plusMan(X.PTS.clue)+'</p>';
     const last=k+1>=c.items.length;
     const tools=host?'<div class="toolbar">'+(shown?(last?button('next','최종 순위 발표'):button('clueNext','다음 추리 ▶')+button('next','여기서 끝내기')):button('clueShow','정답 공개'))+'</div>':'';
     return '<section class="clueStage'+(shown?' shown':'')+'">'+head+'<div class="clueBoard">'+lost+'<i class="clueArrow" aria-hidden="true">➜</i><div class="clueRight">'+q+'<div class="clueOpts">'+it.opts.map(opt).join('<i class="vs">vs</i>')+'</div></div></div>'+tail+tools+'</section>';
@@ -187,10 +187,10 @@
           <em class="${n.dir === 'up' ? 'rise' : 'fall'}">환율 ${n.dir === 'up' ? '상승' : '하락'}</em>
         </p>
       </header>
-      <div class="decisionArt"><img src="${esc(role.img)}" alt=""></div>
+      <div class="decisionArt" data-role-id="${role.id}"><img src="${esc(role.img)}" alt=""></div>
       <div class="decisionStory"><h3>${name}</h3><p>${brief}</p></div>
       <footer>${controls}
-        <p>맞히면 <b>${X.plusMan(X.PTS.adv)}</b> · 선생님이 정답을 공개해</p>
+        <p>맞히면 <b>${X.plusMan(X.PTS.adv)}</b></p>
       </footer>
     </section>`;
   }
@@ -198,7 +198,7 @@
     const rr=p?.r?.[r];if(!rr||!n||!X.advShown(rr,n,r))return '';
     if(!rr.ad)return '<section class="moneyResult none"><b>유리·불리</b><p>답을 안 냈어 · 정답 <strong>'+(X.advAnswer(rr,n,r)==='good'?'유리':'불리')+'</strong></p></section>';
     const ok=rr.ad===X.advAnswer(rr,n,r);
-    return '<section class="moneyResult '+(ok?'ok':'no')+'"><b>유리·불리 '+(ok?'정답! '+X.plusMan(X.PTS.adv):'아쉽!')+'</b><p>내 답 <strong>'+(rr.ad==='good'?'유리해졌다':'불리해졌다')+'</strong></p></section>';
+    return '<section class="moneyResult '+(ok?'ok':'no')+'"><b>유리·불리 '+(ok?'정답 · '+X.plusMan(X.PTS.adv):'오답')+'</b><p>내 답 <strong>'+(rr.ad==='good'?'유리해졌다':'불리해졌다')+'</strong></p></section>';
   }
   function moneyInput(c,n){
     const task=moneyTask(c,round());
@@ -281,7 +281,7 @@
       const photo=(c,label,matched,ox)=>`<article class="matchPortrait"><img src="${c.img}" alt="">${ox?'<i class="ox '+(ox==='O'?'o':'x')+'">'+ox+'</i>':''}<div><b>${title(c)}</b>${label ? '<small class="'+(matched?'hit':'pick')+'">'+label+'</small>' : ''}</div></article>`;
       if(!shown){
         const portraits=cards().map(c=>photo(c,'내 선택 · '+(LABEL[mine[c.id]]||'없음'),false)).join('');
-        return '<section class="matchBoard awaiting"><header><h2>제출 완료!</h2><p>선생님이 정답을 공개하면 결과가 열려.</p></header><div class="matchGallery">'+portraits+'</div></section>';
+        return '<section class="matchBoard awaiting"><header><h2>제출 완료!</h2></header><div class="matchGallery">'+portraits+'</div></section>';
       }
       const right=X.CHARS.filter(c=>mine?.[c.id]===X.sortAnswer(c,n)).length;
       const groups=['good','bad'].map(k=>{
@@ -321,10 +321,10 @@
     const n=hist()[round()];
     if(ph==='news'&&n){
       const g=my().r?.[round()]?.g;
-      if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ▲':'하락 ▼')+'</b><br>선생님이 정답을 공개할 때까지 기다려!</p>':guessBtns)+'</section>';
+      if(guessing(n))return header+'<section class="panel mirror">'+guessHead(n)+(g?'<p class="answer">내 선택: <b>환율 '+(g==='up'?'상승 ▲':'하락 ▼')+'</b></p>':guessBtns)+'</section>';
       if(n.sort)return header+studentSort(n);
       if(!state.lives&&round()<=X.ROUNDS)return header+moneyInput(c,n);
-      if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답! '+X.plusMan(X.PTS.pred):'아쉽! 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
+      if(!state.lives)return header+'<section class="panel mirror">'+newsCard(n)+'<p class="answer '+(g===n.dir?'ok':'no')+'">'+(!g?'이번엔 고르지 않았어':g===n.dir?'정답 · '+X.plusMan(X.PTS.pred):'오답 정답은 환율 '+(n.dir==='up'?'상승':'하락'))+'</p></section>';
       const f=X.cById(state.focus);
       return header+'<section class="panel mirror tvWait"><section class="news tv '+n.dir+'"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div><div class="tvRate '+n.dir+'"><b>'+(n.dir==='up'?'▲ 환율 상승':'▼ 환율 하락')+'</b><span>1달러 '+X.comma(X.BASE)+'원 → '+X.comma(X.RATE[n.dir])+'원</span></div>'+tickerHtml()+'</section>'+moneyResult(my(),round(),n)+'<section class="waiting"><h2>선생님이 인생을 고르는 중…</h2>'+(c?'<p>내 인생: <b>'+title(c)+'</b></p>':'')+'</section></section>'+(f?lifePop(f,n,c?c.id===f.id:round()===1&&f.id===6,false):'');
     }
@@ -383,16 +383,31 @@
     if(n>subN)X.Snd.tap();subN=n;
     if(n===all.length&&autoKey!==key){autoKey=key;setTimeout(()=>{autoKey===key&&go()},900)}
   }
+  function showResult(ok,points,dir,role){
+    document.querySelector('.roundFeedback')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'roundFeedback';
+    overlay.setAttribute('role','status');
+    const direction = dir === 'up' ? '환율 상승' : '환율 하락';
+    overlay.innerHTML = `<div class="resultSlip ${ok ? 'correct' : 'incorrect'}">
+      <b>${ok ? '정답' : '오답'}</b>
+      <strong>${ok ? X.plusMan(points) : '0원'}</strong>
+      <p>${direction}${role ? ' · ' + title(role) + ' 대박' : ''}</p>
+    </div>`;
+    document.body.append(overlay);
+    setTimeout(() => overlay.remove(), 1900);
+    navigator.vibrate?.(ok ? [40,40,80] : [160]);
+  }
   function onState(s){
     const k=s.phase==='news'?s.round+'/'+s.hist?.[s.round]?.idx+'/'+s.hist?.[s.round]?.dir:null;
     if(newsKey!==undefined&&k&&k!==newsKey)breaking(s.hist?.[s.round]);
     newsKey=k;state=s;
     const c=guest&&choice(players[myId()]),n=hist()[round()];
     const rv=s.phase==='news'&&s.hist?.[s.round]?.revealed===true?s.round:0,mg=guest&&players[myId()]?.r?.[s.round]?.g;
-    if(rv&&rv!==revealedRound&&revealedRound!==undefined&&mg){const ok=mg===s.hist[s.round].dir;(ok?X.Snd.win:X.Snd.lose)();window.Fun.splash(ok,ok?X.plusMan(X.PTS.pred):'+0원',[s.hist[s.round].dir==='up'?'환율 상승 ▲':'환율 하락 ▼'])}
+    if(rv&&rv!==revealedRound&&revealedRound!==undefined&&mg){const ok=mg===s.hist[s.round].dir;(ok?X.Snd.win:X.Snd.lose)();showResult(ok,X.PTS.pred,s.hist[s.round].dir)}
     revealedRound=rv;
     const ck=s.phase==='clue'&&s.clue?.shown?(s.clue.i||0)+1:0,cm=guest&&players[myId()]?.clue?.[s.clue?.i||0];
-    if(ck&&ck!==clueSeen&&clueSeen!==undefined&&cm!=null){const it=s.clue.items[s.clue.i||0],ok=cm===it.good;(ok?X.Snd.win:X.Snd.lose)();window.Fun.splash(ok,ok?X.plusMan(X.PTS.clue):'+0원',[(it.dir==='up'?'환율 상승 ▲':'환율 하락 ▼')+' · '+title(X.cById(it.good))+' 대박'])}
+    if(ck&&ck!==clueSeen&&clueSeen!==undefined&&cm!=null){const it=s.clue.items[s.clue.i||0],ok=cm===it.good;(ok?X.Snd.win:X.Snd.lose)();showResult(ok,X.PTS.clue,it.dir,X.cById(it.good))}
     clueSeen=ck;
     const f=X.cById(s.focus),key=s.phase==='news'&&s.lives&&f?round()+'/'+f.id:'';
     if(key&&key!==played){
