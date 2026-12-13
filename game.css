@@ -452,3 +452,15 @@ html body .hostMatch .matchGallery{grid-auto-rows:max(110px,calc((100svh - 300px
 /* 비교 팝업: 환율 숫자 크게 */
 html body .cmpBase span{font-size:clamp(24px,2.6vw,40px);font-weight:900;color:#ffe7a6}
 html body .cmpCard .cmpRate{font-size:clamp(28px,3.2vw,50px);font-weight:900;color:#fff;margin:6px 0 10px;line-height:1.15}
+
+/* 교사 짝짓기(고르는 중): 위 속보 줄 크게, 상자는 낮게, 카드는 크게 */
+html body .hostGrid:has(.sortPool) .newsBar{font-size:clamp(24px,2.6vw,44px);padding:14px 22px}
+html body .hostGrid:has(.sortPool) .newsBar .tag{font-size:.8em;padding:4px 14px}
+html body .hostGrid .sortStage:has(.sortPool) h2{font-size:clamp(24px,2.4vw,40px)}
+html body .hostGrid .sortStage:has(.sortPool) .sortBox{padding:6px 10px}
+html body .hostGrid .sortStage:has(.sortPool) .sortBox h3{font-size:clamp(28px,3vw,48px);margin:0}
+html body .hostGrid .sortStage:has(.sortPool) .sortCards{min-height:clamp(40px,5svh,70px)}
+html body .hostGrid .sortStage:has(.sortPool) .sortPool{padding:6px}
+html body .hostGrid .sortStage:has(.sortPool) .sortPool .sortCard{--sh:max(90px,calc((100svh - 500px)/2))}
+html body .hostGrid .sortStage:has(.sortPool) .sortCard b{font-size:clamp(20px,1.9vw,34px)}
+html body .hostGrid .sortStage:has(.sortPool) .sortCard .vote{font-size:clamp(15px,1.3vw,22px)}

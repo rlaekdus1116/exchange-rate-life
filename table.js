@@ -304,7 +304,7 @@
       const team=k=>'<section class="matchTeam '+k+'"><h3>'+LABEL[k]+'</h3><div class="matchGallery">'+X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>'<article class="matchPortrait"><img src="'+c.img+'" alt=""><div><b>'+title(c)+'</b><small class="hit">맞힌 친구 '+right(c)+' / '+all.length+'</small></div></article>').join('')+'</div></section>';
       return '<section class="matchBoard revealed hostMatch"><header><h2>짝짓기 정답</h2><p>'+sortDir(n)+'</p></header><div class="matchTeams">'+team('good')+team('bad')+'</div></section>';
     }
-    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><p>'+sortDir(n)+'</p><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
+    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
   }
   function studentSort(n){
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
