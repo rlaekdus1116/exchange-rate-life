@@ -368,3 +368,8 @@ body #app:has(>.decision) {
   .decisionStory h3,.decision h2 { font-size:18px; }
   .decision footer p { font-size:14px; }
 }
+
+/* 비교 팝업: 좋음/나쁨은 빈 곳에 큰 이모지로 */
+.roundPair article{position:relative}
+.roundPair .verdictEmoji{position:absolute;right:clamp(12px,2vw,28px);top:clamp(10px,1.4vw,20px);font-style:normal;font-size:clamp(60px,7vw,120px);line-height:1;pointer-events:none;filter:drop-shadow(0 4px 10px #0008)}
+.roundPair article:has(.verdictEmoji){padding-right:clamp(90px,9vw,160px)!important}

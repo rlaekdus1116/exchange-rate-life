@@ -103,9 +103,9 @@
       const rate=X.RATE[dir],amount=c.f(rate),good=c.upGood===(dir==='up');
       const when=[1,2].filter(r=>hist()[r]?.dir===dir);
       const cargo=c.id===4?'<div class="truck" aria-hidden="true"><span class="load">'+('<i></i>'.repeat(Math.round(amount/100)))+'</span><span class="cab"></span></div>':'';
-      return '<article class="'+(good?'good':'bad')+'"><h3>달러가 '+(dir==='up'?'비싸지면 ▲':'싸지면 ▼')+'</h3><p>1달러 = '+X.comma(rate)+'원'+(when.length?' <mark>'+when.join('·')+'회차에 실제로 일어남</mark>':'')+'</p>'+cargo+'<strong>'+esc(c.fmt(amount))+'</strong><p>'+esc(c.report[dir])+'</p><p class="verdict">'+(good?'웃는 쪽':'우는 쪽')+'</p></article>';
+      return '<article class="'+(good?'good':'bad')+'"><h3>환율이 '+(dir==='up'?'상승하면 ▲':'하락하면 ▼')+'</h3><p>1달러 = '+X.comma(rate)+'원'+(when.length?' <mark>'+when.join('·')+'회차에 실제로 일어남</mark>':'')+'</p>'+cargo+'<strong>'+esc(c.fmt(amount))+'</strong><p>'+esc(c.report[dir])+'</p><i class="verdictEmoji" aria-label="'+(good?'좋음':'나쁨')+'">'+(good?'😄':'😭')+'</i></article>';
     }).join('');
-    return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+'<div class="cmpPop"><div class="cmpCard"><button type="button" class="control cmpClose" data-action="cmpClose">닫기 ✕</button><div class="cmpHead"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+' · 처음(1달러 = 1,000원)에는 '+esc(c.fmt(c.f(X.BASE)))+'</h3></div></div><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 아이폰 100대가 들어 있어.</p>':'')+'<p class="ask">이 사람은 달러를 <b>'+(c.upGood?'받아서 원으로 바꾸는':'원으로 사서 내야 하는')+'</b> 사람이야. 그래서 달러가 '+(c.upGood?'비싸지면 웃어.':'비싸지면 울어.')+'</p></div></div>'+thirdBtn();
+    return '<h2>같은 사람, 환율 방향만 바뀌면?</h2>'+rolePicker(true)+'<div class="cmpPop"><div class="cmpCard"><button type="button" class="control cmpClose" data-action="cmpClose">닫기 ✕</button><div class="cmpHead"><img src="'+c.img+'" alt=""><div><h2>'+title(c)+'</h2><p>'+esc(c.sit)+'</p><h3>'+esc(c.measure)+' · 처음(1달러 = 1,000원)에는 '+esc(c.fmt(c.f(X.BASE)))+'</h3></div></div><div class="roundPair">'+panels+'</div>'+(c.id===4?'<p>트럭의 상자 하나에 아이폰 100대가 들어 있어.</p>':'')+'<p class="ask">이 사람은 달러를 <b>'+(c.upGood?'받아서 원으로 바꾸는':'원으로 사서 내야 하는')+'</b> 사람이야. 그래서 환율이 오르면 '+(c.upGood?'웃어 😄':'울어 😭')+'</p></div></div>'+thirdBtn();
   }
   function endRoundControls(){
     const left=remaining(),n=hist()[round()];
