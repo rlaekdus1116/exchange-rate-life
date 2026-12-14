@@ -234,6 +234,7 @@
   function moneyInput(c,n){
     const task=moneyTask(c,round());
     if(!task)return waiting('선생님 발표를 기다려 줘.');
+    if(round()===1&&n.moneyShown)return '<section class="panel advStudent">'+(advResult(my(),1,n)||'')+'<h2 class="advBig">1,000달러를 가진 나: '+(n.dir==='up'?'유리 😄':'불리 😭')+'</h2><p>선생님 발표를 기다려 줘.</p></section>';
     return advInput(task.role,n,my().r?.[round()]?.ad != null);
   }
   function calcKey(k){
@@ -335,7 +336,8 @@
       return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="done">제출<b>'+(up+down)+' / '+all.length+'명</b></p></div><div class="toolbar">'+button('reveal','정답 공개')+'</div></div>';
     }
     const c=X.cById(state.focus||0);
-    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+moneyCount()+'<div class="toolbar">'+button('lives',round()===1?'1,000달러 결과 공개':'인생 살펴보기')+'</div></div>';
+    if(!state.lives&&round()===1&&n.moneyShown){const up=n.dir==='up';return '<div class="panel">'+newsCard(n)+'<section class="advReveal '+(up?'good':'bad')+'"><p>1,000달러를 가진 나는?</p><h2>'+(up?'유리 😄':'불리 😭')+'</h2><p class="advWhy">1,000달러 = 100만 원 → <b>'+X.comma(X.RATE[n.dir]/10)+'만 원</b>'+(up?' (달러가 비싸졌어)':' (달러가 싸졌어)')+'</p><p class="advRight">맞힌 학생 <b>'+Object.values(players).filter(p=>p.r?.[1]?.ad===(up?'good':'bad')).length+' / '+Object.values(players).length+'명</b></p></section><div class="toolbar">'+button('lives','인생 발표 시작')+'</div></div>'}
+    if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+moneyCount()+'<div class="toolbar">'+button('lives',round()===1?'정답 공개 · 유리? 불리?':'인생 살펴보기')+'</div></div>';
     const picker=rolePicker(),next=endRoundControls();
     return newsBar(n)+picker+next+(c?lifePop(c,n,false,true):'');
   }
@@ -586,7 +588,8 @@
     if(action==='sortOpen'&&phase()==='news'&&!remaining()&&!hist()[round()]?.sort){await store.setState({focus:0,hist:{[round()]:{sort:'open'}}});X.Snd.mystic();return}
     if(action==='sortShow'&&phase()==='news'&&hist()[round()]?.sort==='open'){await store.setState({hist:{[round()]:{sort:'shown'}}});X.Snd.ding();return}
     if(action==='closeLife'&&phase()==='news')await store.setState({focus:0});
-    if(action==='lives'&&phase()==='news'&&!state.lives&&!guessing(hist()[round()])){if(round()===1)await store.setState({lives:true,focus:6,hist:{1:{opened:{6:true},moneyShown:true}}});else await store.setState({lives:true,focus:0,hist:{[round()]:{moneyShown:true}}})}
+    if(action==='lives'&&phase()==='news'&&!state.lives&&!guessing(hist()[round()])){if(round()===1&&!hist()[1]?.moneyShown){await store.setState({hist:{1:{moneyShown:true}}});X.Snd.ding();return}   // 1회차: 먼저 '1,000달러 유리·불리' 정답 공개
+      if(round()===1)await store.setState({lives:true,focus:6,hist:{1:{opened:{6:true},moneyShown:true}}});else await store.setState({lives:true,focus:0,hist:{[round()]:{moneyShown:true}}})}
     if(action==='next'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'){
       if(round()===2)await store.setState({phase:'compare',compareRole:null});
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});

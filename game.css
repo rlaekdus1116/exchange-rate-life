@@ -465,3 +465,12 @@ html body .hostGrid .sortStage:has(.sortPool) .sortPool .sortCard{--sh:max(90px,
 html body .hostGrid .sortStage:has(.sortPool) .sortCard b{font-size:clamp(20px,1.9vw,34px)}
 html body .hostGrid .sortStage:has(.sortPool) .sortCard .vote{font-size:clamp(15px,1.3vw,22px)}
 html body .guessCount p.done{grid-column:1/-1;font-size:clamp(22px,2.4vw,40px)}html body .guessCount p.done b{font-size:clamp(40px,5vw,80px);color:#ffcc4c}
+
+/* 1회차 '1,000달러 유리·불리' 정답 공개 */
+.advReveal{margin:14px 0;padding:18px 24px;border-radius:14px;text-align:center;background:#213229;border:2px solid #3d5a49}
+.advReveal.good{background:#1c4a2e;border-color:#5ee08f}.advReveal.bad{background:#4a1c22;border-color:#ff5b6b}
+.advReveal>p:first-child{margin:0;font-size:clamp(20px,2vw,32px);color:#fff7e0;font-weight:800}
+.advReveal h2{margin:6px 0;font-size:clamp(56px,7vw,120px);font-weight:900;color:#fff}
+.advReveal .advWhy{font-size:clamp(20px,2.2vw,36px);color:#fff7e0;margin:0}.advReveal .advWhy b{color:#ffcc4c}
+.advReveal .advRight{margin:8px 0 0;font-size:clamp(16px,1.5vw,24px);color:#dbd5c2}
+.advStudent{text-align:center}.advStudent .advBig{font-size:clamp(30px,6vw,60px);margin:16px 0 6px}
