@@ -298,13 +298,12 @@
   function sortBoard(n){
     const all=Object.values(players),shown=n.sort==='shown',r=round();
     const right=c=>all.filter(p=>p.r?.[r]?.s?.[c.id]===X.sortAnswer(c,n)).length;
-    const votes=c=>'<small class="vote">대박 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='good').length+' · 망함 '+all.filter(p=>p.r?.[r]?.s?.[c.id]==='bad').length+'</small>';
     if(shown){
       // 학생 화면과 같은 모양(큰 사진 카드)으로 보여 준다
       const team=k=>'<section class="matchTeam '+k+'"><h3>'+LABEL[k]+'</h3><div class="matchGallery">'+X.CHARS.filter(c=>X.sortAnswer(c,n)===k).map(c=>'<article class="matchPortrait"><img src="'+c.img+'" alt=""><div><b>'+title(c)+'</b><small class="hit">맞힌 친구 '+right(c)+' / '+all.length+'</small></div></article>').join('')+'</div></section>';
       return '<section class="matchBoard revealed hostMatch"><header><h2>짝짓기 정답</h2><p>'+sortDir(n)+'</p></header><div class="matchTeams">'+team('good')+team('bad')+'</div></section>';
     }
-    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c).replace('</b></div>','</b>'+votes(c)+'</div>')).join('')+'</div></section>';
+    return '<section class="sortStage"><h2>짝짓기 · 이번 속보에 대박 난 인생, 망한 인생은?</h2><div class="sortBoxes">'+box('good','')+box('bad','')+'</div><div class="sortPool">'+cards().map(c=>chip(c)).join('')+'</div></section>';
   }
   function studentSort(n){
     const mine=my().r?.[round()]?.s,shown=n.sort==='shown';
@@ -333,7 +332,7 @@
     if(n.sort)return newsBar(n)+sortBoard(n)+'<div class="toolbar">'+endRoundControls()+'</div>';
     if(guessing(n)){
       const all=Object.values(players),up=all.filter(p=>p.r?.[round()]?.g==='up').length,down=all.filter(p=>p.r?.[round()]?.g==='down').length;
-      return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="up">▲ 상승<b>'+up+'</b></p><p class="down">▼ 하락<b>'+down+'</b></p><p>아직<b>'+(all.length-up-down)+'</b></p></div><div class="toolbar">'+button('reveal','정답 공개')+'</div></div>';
+      return '<div class="panel">'+guessHead(n)+'<div class="guessCount"><p class="done">제출<b>'+(up+down)+' / '+all.length+'명</b></p></div><div class="toolbar">'+button('reveal','정답 공개')+'</div></div>';
     }
     const c=X.cById(state.focus||0);
     if(!state.lives)return '<div class="panel">'+newsCard(n)+answerLine(n)+moneyCount()+'<div class="toolbar">'+button('lives',round()===1?'1,000달러 결과 공개':'인생 살펴보기')+'</div></div>';
