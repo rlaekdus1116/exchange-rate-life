@@ -139,8 +139,7 @@
   }
   function endRoundControls(){
     const left=remaining(),n=hist()[round()];
-    if(left)return '<p>선택한 학생이 있는 인생 '+left+'개를 더 발표해 줘.</p>';
-    if(!n?.sort)return button('sortOpen','짝짓기 · 누가 웃고 누가 울었을까?');
+    if(!n?.sort)return (left?'<p>아직 발표 안 한 인생 '+left+'개 · 넘어가면 결과만 바로 반영돼.</p>':'')+button('sortOpen',left?'발표 건너뛰고 짝짓기로 ▶':'짝짓기 · 누가 웃고 누가 울었을까?');
     if(n.sort==='open'){const all=Object.values(players),done=all.filter(p=>p.r?.[round()]?.s).length;return '<p>'+done+' / '+all.length+'명 제출</p>'+button('sortShow','정답 공개')}
     if(round()<X.ROUNDS)return button('next',round()===2?'두 회차 비교하기':'다음 회차 시작');
     // 3회차부터는 선생님이 시간·반응 보고 고른다: 한 판 더(5회차까지) / 추리판 / 최종 순위
@@ -585,17 +584,17 @@
       return;
     }
     if(action==='reveal'&&phase()==='news'&&guessing(hist()[round()])){revealGuess();return}
-    if(action==='sortOpen'&&phase()==='news'&&!remaining()&&!hist()[round()]?.sort){await store.setState({focus:0,hist:{[round()]:{sort:'open'}}});X.Snd.mystic();return}
+    if(action==='sortOpen'&&phase()==='news'&&state.lives&&!hist()[round()]?.sort){const op={};for(const c of X.CHARS)if(chosenStudents(c.id).length)op[c.id]=true;await store.setState({focus:0,hist:{[round()]:{sort:'open',opened:op}}});X.Snd.mystic();return}
     if(action==='sortShow'&&phase()==='news'&&hist()[round()]?.sort==='open'){await store.setState({hist:{[round()]:{sort:'shown'}}});X.Snd.ding();return}
     if(action==='closeLife'&&phase()==='news')await store.setState({focus:0});
     if(action==='lives'&&phase()==='news'&&!state.lives&&!guessing(hist()[round()])){if(round()===1&&!hist()[1]?.moneyShown){await store.setState({hist:{1:{moneyShown:true}}});X.Snd.ding();return}   // 1회차: 먼저 '1,000달러 유리·불리' 정답 공개
       if(round()===1)await store.setState({lives:true,focus:6,hist:{1:{opened:{6:true},moneyShown:true}}});else await store.setState({lives:true,focus:0,hist:{[round()]:{moneyShown:true}}})}
-    if(action==='next'&&phase()==='news'&&!remaining()&&hist()[round()]?.sort==='shown'){
+    if(action==='next'&&phase()==='news'&&hist()[round()]?.sort==='shown'){
       if(round()===2)await store.setState({phase:'compare',compareRole:null});
       else await store.setState(round()<X.ROUNDS?playState(round()+1):{phase:'final'});
     }
     if(action==='third'&&phase()==='compare'&&round()===2)await store.setState(playState(3));
-    if(action==='more'&&phase()==='news'&&!remaining()&&round()>=X.ROUNDS&&round()<X.MAX_ROUNDS&&hist()[round()]?.sort==='shown')await store.setState(playState(round()+1));
+    if(action==='more'&&phase()==='news'&&round()>=X.ROUNDS&&round()<X.MAX_ROUNDS&&hist()[round()]?.sort==='shown')await store.setState(playState(round()+1));
     if(action==='clue'&&phase()==='news'&&round()>=X.ROUNDS&&hist()[round()]?.sort==='shown'){await store.setState({phase:'clue',focus:0,lives:false,clue:{i:0,shown:false,items:X.makeClues()}});X.Snd.mystic();return}
     if(action==='clueShow'&&phase()==='clue'&&!clue().shown){revealClue();return}
     if(action==='clueNext'&&phase()==='clue'&&clue().shown&&(clue().i||0)+1<clue().items.length){await store.setState({clue:{i:(clue().i||0)+1,shown:false}});X.Snd.ding();return}
