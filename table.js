@@ -286,7 +286,7 @@
   const guessing=n=>n?.revealed===false;
   const guessBtns='<div class="guessBtns"><button type="button" class="up" data-guess="up">▲ 환율 상승<small>1달러가 더 비싸져</small></button><button type="button" class="down" data-guess="down">▼ 환율 하락<small>1달러가 더 싸져</small></button></div>';
   // 속보 화면 아래로 흘러가는 웃긴 자막(여기만 고치면 바뀜)
-  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..'];   // 속보 화면 아래 자막
+  const TICKER=['다연샘과 장원영을 착각한 학생 대거 출몰..','기말 시험 종암냥이 적발, 시험 0점 처리..','사회 기말시험 문제 유출, 전부 재시험','유출범은 이정원… AI 안경으로 밝혀져','세계 최고 부자 일론 이정원, 주식 폭락','2-1 단체 식중독, 범인은 신율','다연샘 주식 투자 대성공, 교사 퇴직'];   // 속보 화면 아래 자막
   function tickerHtml(){const r=round()||1,names=Object.values(players).map(p=>p?.name).filter(Boolean).sort(),who=names.length?names[((state.seed||7)+r*31)%names.length]:'종암냥이',list=TICKER.map(t=>t.replace('{학생}',who)),a=list.slice(r%list.length).concat(list.slice(0,r%list.length)).join('   ·   ');return '<div class="ticker"><span style="animation-duration:'+Math.max(14,Math.round(a.length*0.22))+'s">'+esc(a)+'</span></div>'}
   function guessHead(n){return fate(round())+'<section class="news tv guess"><div class="tvLogo"><b>JBS</b> 뉴스<i>LIVE</i></div><div class="lower"><span class="tag">속보</span><h2>'+esc(newsOf(n).t)+'</h2></div>'+tickerHtml()+'</section><h3 class="guessQ">이 뉴스 뒤에 환율은? <small>맞히면 '+X.plusMan(X.PTS.pred)+'</small></h3>'}
   // 짝짓기: 8개 인생을 이번 속보에 '웃는 쪽 / 우는 쪽'으로 나누기
@@ -344,7 +344,7 @@
     if(!guest)return '<section class="portal gardenPreview"><div><h1>환율 인생게임</h1><p>선생님 화면의 QR을 찍고 수업에 들어와.</p></div>'+lobbyBoard()+'</section><section class="gardenGallery" aria-label="인생 카드 미리보기">'+deck(false)+'</section>';
     if(!my())return entry();
     const c=choice(my()),ph=phase(),total=X.balance(myId(),my(),state);
-    const header='<header class="barline"><b>'+esc(my().name)+' · '+(ph==='clue'?'추리판':round()+'회차')+'</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'':'내 돈 <b class="myMoney">'+X.man(total)+'</b>')+'</span>'+(guest&&!listening()?button('donate','돈 보내기'):'')+'</header>';
+    const header='<header class="barline"><b>'+esc(my().name)+' · '+(ph==='clue'?'추리판':round()+'회차')+'</b><span>'+(!connected&&guest?'재연결 중 · ':'')+(listening()?'':'내 돈 <b class="myMoney">'+X.man(total)+'</b>')+'</span>'+'</header>'+(guest&&ph!=='final'?'<button type="button" class="donateFab" data-action="donate">💸 돈 보내기</button>':'');
     if(ph==='lobby')return header+'<section class="portal"><div><h1>입장 완료</h1><p>선생님이 시작하면 인생 카드가 펼쳐져.</p></div>'+lobbyBoard()+'</section>';
     if(ph==='clue')return header+clueView(false);
     if(ph==='final'){const rank=1+standings().filter(x=>x.score>total).length;return header+'<section class="stage"><h2>'+rank+'위 · '+X.man(total)+'</h2><p>내가 살아 본 인생</p><div class="result-list">'+playedRounds(state).map(r=>{const a=choice(my(),r);return a?'<article><img src="'+a.img+'" alt=""><div>'+r+'회차 · '+title(a)+'<small>'+X.plusMan(X.roundScore(my().r?.[r],hist()[r],r))+'</small></div></article>':''}).join('')+'</div>'+rule()+'</section>'}
@@ -522,6 +522,7 @@
       form.querySelector('button').disabled=true;
       const key=form.dataset.key||crypto.randomUUID();form.dataset.key=key;
       await store.setPlayer(myId(),{gift:{key,to,amount}});
+      for(let t=0;t<25&&!state.gifts?.[key];t++)await new Promise(r=>setTimeout(r,200));   // 선생님 화면이 반영할 때까지 잠깐 기다림
       dialog.innerHTML='<p>'+(state.gifts?.[key]?esc(players[to].name)+'에게 '+X.man(amount)+'을 보냈어.':'전송을 확인하지 못했어. 기부 내역과 남은 돈을 확인해 줘.')+'</p>'+button('close','닫기');return;
     }
     if(e.target.id!=='entry'||!guest)return;e.preventDefault();const name=document.querySelector('#nm').value.trim();if(name.length<2)return;const btn=e.target.querySelector('button');if(btn){btn.disabled=true;btn.textContent='입장 중…'}document.activeElement?.blur?.();joining=true;try{await store.setPlayer(myId(),{name,t:Date.now()})}finally{joining=false;schedule()}});
@@ -547,7 +548,7 @@
       dialog.innerHTML='<h2>반별 수업 기록</h2><div class="classList">'+Object.entries(classes()).map(([key,label])=>'<a class="control" href="?class='+encodeURIComponent(key)+'">'+esc(label)+'</a>').join('')+'</div><form id="newClass"><label>새 반 이름 <input name="label" required maxlength="28" placeholder="예: 3학년 1반"></label><button class="control">반 만들기</button></form>'+'<h3>'+esc(className())+' · 이전 수업</h3>'+archives().map((a,i)=>'<button class="control" data-history="'+i+'">'+esc(new Date(a.at).toLocaleString('ko-KR'))+' CSV</button>').join(' ')+button('close','닫기');dialog.showModal();return;
     }
     const past=e.target.closest('[data-history]');if(teacher&&past){const a=archives()[Number(past.dataset.history)];if(a)csv(a);return}
-    if(action==='donate'&&guest&&!listening()){
+    if(action==='donate'&&guest){
       const targets=standings().filter(x=>x.id!==myId()),balance=X.balance(myId(),my(),state);
       dialog.innerHTML='<h2>친구에게 돈 보내기</h2><p>내 돈 '+X.man(balance)+'</p>'+(targets.length&&balance>0?'<form id="giftForm"><label>받는 친구 <select name="who">'+targets.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.p.name)+'</option>').join('')+'</select></label><label>보낼 돈(만원) <input type="number" name="amount" min="1" max="'+balance+'" step="1" required value="'+Math.min(100,balance)+'"></label><button class="control">선택한 친구에게 보내기</button></form>':'<p>같은 반 친구와 보낼 돈이 있으면 보낼 수 있어.</p>')+button('close','닫기');dialog.showModal();return;
     }

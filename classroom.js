@@ -80,6 +80,11 @@ window.Classroom = (() => {
           if(!Number.isFinite(msg.at))return;
           peers.add(pub);ack.set(id,ticket);sent.delete(pub);
           const p=msg.value,existing=players[id],r=state.round||1;
+          if(existing&&p?.gift&&state.phase!=='final'){   // 게임 중 언제든 친구에게 돈 보내기 가능
+            const g=p.gift;
+            if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
+              await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});
+          }
           if(!existing&&typeof p?.name==='string'&&p.name.trim().length>=2){
             const taken=new Set(Object.values(players).map(x=>x.name));
             const base=p.name.trim().slice(0,28);let name=base,n=2;
@@ -90,11 +95,6 @@ window.Classroom = (() => {
           else if(existing&&state.phase==='clue'&&state.clue?.items&&!state.clue.shown&&p?.clue){
             const k=state.clue.i||0,it=state.clue.items[k],v=p.clue[k];
             if(it&&existing.clue?.[k]==null&&it.opts.includes(v))await store.setPlayer(id,{clue:{[k]:v}});
-          }
-          else if(existing&&p?.gift&&!['news','compare','clue'].includes(state.phase)){
-            const g=p.gift;
-            if(/^[\w-]{16,60}$/.test(g.key||'')&&!state.gifts?.[g.key]&&players[g.to]&&g.to!==id&&Number.isSafeInteger(g.amount)&&g.amount>0&&g.amount<=EX.balance(id,existing,state))
-              await store.setState({gifts:{[g.key]:{from:id,to:g.to,amount:g.amount,round:r,at:Date.now()}}});
           }
           else if(existing&&state.phase==='news'&&state.hist?.[r]?.revealed===false&&!existing.r?.[r]?.g&&['up','down'].includes(p?.r?.[r]?.g))
             await store.setPlayer(id,{r:{[r]:{g:p.r[r].g}}});

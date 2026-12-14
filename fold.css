@@ -3,3 +3,5 @@ body:not(.headOpen) :is(.barline,.fxTop,.fxHead,.studentFull){display:none!impor
 /* 메뉴 탭: 아이패드 전체화면에서 위쪽은 눌리지 않아서 왼쪽 가장자리 가운데에 둔다 */
 .headToggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:3500;writing-mode:vertical-rl;border:1px solid #f3c24a;border-left:0;border-radius:0 10px 10px 0;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:13px;padding:10px 4px;cursor:pointer;opacity:.7;touch-action:manipulation}
 .headToggle:hover{opacity:1;background:#f3c24a;color:#17241d}
+/* 학생: 메뉴를 접어도 '돈 보내기'는 늘 보이게 */
+.donateFab{position:fixed;right:10px;bottom:10px;z-index:3400;border:1px solid #f3c24a;border-radius:999px;background:#17241dee;color:#f3c24a;font:inherit;font-weight:900;font-size:15px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
