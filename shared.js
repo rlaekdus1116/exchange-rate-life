@@ -262,6 +262,10 @@ window.EX = (function () {
       src.connect(f); f.connect(g); g.connect(o2); src.start(t);
     }
     const pick = list => list[Math.floor(Math.random() * list.length)];
+    // 태블릿·아이패드는 화면을 한 번 터치해야 소리가 풀린다: 첫 터치 때 소리 장치를 깨워 둔다
+    const unlock = () => { const a = ctx(); if (!a) return; try { const b = a.createBuffer(1, 1, 22050), n = a.createBufferSource(); n.buffer = b; n.connect(a.destination); n.start(0); } catch (e) { } };
+    for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, unlock, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state === 'suspended') ac.resume().catch(() => {}); });
     return {
       get on() { return on; }, toggle() { on = !on; return on; },
       tap() { tone(vary(620), 0, .07, 'triangle', .08); },
