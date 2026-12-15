@@ -380,7 +380,7 @@
   function teacherView(){
     const ph=phase(),r=round(),n=hist()[r],picked=Object.values(players).filter(p=>choice(p)).length;
     let main='';
-    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2><p>학생은 QR을 찍고 입장해.</p>'+button('start','1회차 시작')+'</div>'+lobbyBoard()+'</section>';
+    if(ph==='lobby')main='<section class="hosthero"><div><h2>환율 인생게임</h2>'+button('start','1회차 시작')+'</div>'+lobbyBoard()+'</section>';
     else if(ph==='play'){const p=state.pick;main=fate(r)+pickClock()+'<h2>당신의 인생을 선택하세요</h2><p>지금 1달러 = 1,000원 · '+picked+' / '+Object.keys(players).length+'명 선택 완료</p><progress class="pickMeter" aria-label="역할을 선택한 학생 수" max="'+Math.max(1,Object.keys(players).length)+'" value="'+picked+'"></progress><div class="pickControls">'+(p&&!p.done?button('pickPause',p.paused?'시간 다시 가기':'시간 멈추기')+button('pickEnd','지금 마감'):'')+button('blind',state.blind?'🂠 카드 보이기':'🂠 카드 뒤집기')+button('announce','속보 발표',busy)+'</div>'+deck(false)}
     else if(ph==='news'&&n)main=spotlight(n);
     else if(ph==='compare')main=roundComparison();
